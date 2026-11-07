@@ -1,0 +1,2086 @@
+[
+  {
+    "sources_fetched": [
+      {
+        "url": "https://api.github.com/users/kausikhussain/repos?per_page=100",
+        "ok": true,
+        "note": "Response was truncated at 100k of 317k characters, but DI-UGMT appeared in the visible part: Python, not a fork, pushed 2026-10-28."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/DI-UGMT/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "25 entries, not truncated. Contains the manuscript (.tex/.pdf), 10 figure PDFs, docs/*.md, references.bib, scripts/build_paper.py, scripts/generate_figures.py and scripts/figure_data.json. There are NO training, model or evaluation source files."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/DI-UGMT",
+        "ok": true,
+        "note": "Created 2026-10-28T07:29:06Z, pushed 2026-10-28T08:50:22Z. Public, no description, no license, 0 stars, 0 forks."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/DI-UGMT/contributors",
+        "ok": true,
+        "note": "Only one contributor: kausikhussain (1 contribution)."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/README.md",
+        "ok": true,
+        "note": "The fetch tool gave a summary, not the verbatim text. The citation lists the target as IEEE Transactions on Mobile Computing (Under Review, 2026) and calls it an author-prepared manuscript, not an official IEEE publication."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/scripts/figure_data.json",
+        "ok": true,
+        "note": "Summary statistics for Tables 2-5, with evidence status SOURCE-REPORTED (transcribed from the manuscript, not checked against raw logs)."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/docs/reproducibility.md",
+        "ok": true,
+        "note": "Raw dataset not redistributed. No training code, weights, hyperparameter schedule or seeds. Only the paper and the figures can be rebuilt."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/docs/validation_report.md",
+        "ok": true,
+        "note": "QA covers formatting and cross-references only (Tectonic build, 6 pages, 10 citations resolve). It states it does not check results against raw data. One open author-review item: the teacher input for the noise loss L_n is inconsistent between Eq. 18 and Algorithm 1 step 12."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/DI_UGMT_IEEE_Final.tex",
+        "ok": true,
+        "note": "Full manuscript, extracted through the fetch tool's summarizer. The header reads IEEE Transactions on Mobile Computing, Vol. XX, No. X, Month 2026 (a template placeholder). No explicit under-review sentence was found inside the .tex."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/references.bib",
+        "ok": true,
+        "note": "10 entries. The MT2026 baseline is li2026meanteacher = arXiv:2407.13303v2 (Li, Tang, Kim, Smith)."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/scripts/generate_figures.py",
+        "ok": true,
+        "note": "Plotting only. It reads figure_data.json and draws Figs 1-6 as schematics. Its integrity check appends a hard-coded MATCH string and does not actually compare values."
+      },
+      {
+        "url": "WebSearch: \"Shift-Invariant Uncertainty-Gated Mean Teacher\" Wi-Fi indoor localization",
+        "ok": true,
+        "note": "No public preprint found under this name. The nearest hit is the unrelated prior work arXiv:2407.13303 (Li et al., Mean Teacher SSL for Wi-Fi RSSI), which is the paper DI-UGMT uses as its baseline."
+      }
+    ],
+    "projects": [
+      {
+        "name": "DI-UGMT",
+        "one_line": "Repository for an unpublished IEEE-format (IEEEtran, 6-page) manuscript that proposes a semi-supervised Mean Teacher variant for Wi-Fi RSSI fingerprint indoor localization, aimed at device heterogeneity, temporal drift and AP churn. It holds the paper source, PDF, figures and figure/build scripts, but no model or training code.",
+        "repo_url": "https://github.com/kausikhussain/DI-UGMT",
+        "live_url": "",
+        "last_activity": "2026-10-28 (created and last pushed the same day)",
+        "verified_stack": [
+          "LaTeX (IEEEtran), with references.bib",
+          "Python: scripts/build_paper.py and scripts/generate_figures.py (matplotlib, numpy; PIL in an unused function)",
+          "Tectonic v0.17.0 used to build the PDF (docs/validation_report.md)",
+          "No deep-learning framework code is present in the repo. PyTorch, TensorFlow etc. are NOT evidenced."
+        ],
+        "implemented_features": [
+          "Manuscript LaTeX source and compiled PDF: DI_UGMT_IEEE_Final.tex, DI_UGMT_IEEE_Final.pdf",
+          "Ten vector figure PDFs in figures/ (fig01-fig10)",
+          "Paper build script: scripts/build_paper.py",
+          "Figure-generation script: scripts/generate_figures.py, which plots stored values from scripts/figure_data.json",
+          "Docs: reproducibility.md, validation_report.md, page_budget_report.md, figure_mapping.csv"
+        ],
+        "planned_features": [
+          "The README citation lists the target venue as IEEE Transactions on Mobile Computing (Under Review, 2026). No evidence of submission or acceptance was found."
+        ],
+        "simulated_or_prototype_features": [
+          "The method itself (P2 standardization, structured RF perturbation, dual-criterion gate, MC-dropout teacher) is described only in the manuscript. The repo has no implementation code.",
+          "All results are SOURCE-REPORTED values transcribed into scripts/figure_data.json from the manuscript tables. The repo has no training logs, code or weights to back them.",
+          "Figs 1-6 are schematics ('conceptual diagram, not measured data' per generate_figures.py). Several carry 'NEEDS HUMAN REVIEW' notes.",
+          "validate_plotted_data() in generate_figures.py appends a hard-coded 'MATCH' status rather than actually verifying anything."
+        ],
+        "architecture_notes": "Repo layout: the root holds DI_UGMT_IEEE_Final.tex/.pdf, README.md and references.bib; docs/ holds the reproducibility, validation and page-budget reports plus figure_mapping.csv; figures/ holds fig01_deployment_shift.pdf through fig10_runtime_cost.pdf; scripts/ holds build_paper.py, generate_figures.py and figure_data.json. Method as described in DI_UGMT_IEEE_Final.tex: the input is RSSI vectors after AP filtering (tau=2, keeping n_F=428 APs). P2 standardization uses active APs only (z-scores clipped to +/-2.5 and mapped to [0.15, 0.85], inactive channels set to 0), and Theorem 1 claims invariance to additive gain bias. The student backbone's layers and widths are not specified; it has three heads (building softmax, floor softmax, 2D lon/lat coordinates), 216K parameters and a 0.88 MB footprint. The teacher is an EMA copy (alpha=0.995). MC dropout with M=5 passes (p_do=0.15) gives teacher targets and uncertainty, and the deployed teacher runs with M=1. Losses: supervised L_d = CE(building) + CE(floor) + 10.0*MSE(coords). The per-sample consistency term is the squared L2 between student softmax and mean teacher softmax for building and floor, plus 10.0 times the squared L2 on coordinates. A noise loss L_n appears in the total with no explicit equation, and its teacher input is flagged as an open inconsistency. Total = L_d + w_c(e)*[L_n + mean(stopgrad(g)*l_cons)], with ramp-up w_c(e) = exp(-5(1-e/E_SSL)^2). Gate g = w_overlap * w_unc: w_overlap = indicator(active-AP overlap with the source AP detection profile >= 0.02), and w_unc = exp(-sigma2_pos/0.005) * (1 - normalized floor entropy). RF perturbation: AP dropout p_drop=0.15 plus active-channel jitter sigma_fade=0.04 (described as about +/-4 dB). Algorithm 1: AP selection, then P2 normalization, then student pretraining on labeled data for E_pre epochs, then teacher initialized from the student. Each SSL epoch updates w_c, builds the noisy batch, runs the student and a no-grad teacher, computes the gate and total loss, steps Adam, then updates the EMA. Not reported: E_pre, E_SSL, learning rate, batch size, Adam settings, number of seeds.",
+        "engineering_details": [
+          "Dataset: UJIIndoorLoc only. 19,937 training and 1,111 validation fingerprints, 3 buildings, 108,703 m2. Validation split chronologically into Dataset B (555) and Dataset C (556). The validation phones (PHONEID 12, 15, 20, 21) do not appear in training. Source: DI_UGMT_IEEE_Final.tex and docs/reproducibility.md.",
+          "Metric: EvAAL 3D error = 50 m * building miss + 4 m * |floor diff| + 2D Euclidean error. Also median, IQR, 90th percentile, 2D error, building %, floor %, latency, memory and parameter count. Significance via paired Wilcoxon signed-rank test, sample size not stated.",
+          "Baselines: wKNN (k=5), Random Forest, SIMO-DNN (supervised), MT2026 = Li et al. arXiv:2407.13303v2. DAILOC and GUFU appear only in the latency table.",
+          "RESULTS, copied exactly from scripts/figure_data.json and DI_UGMT_IEEE_Final.tex; all SOURCE-REPORTED, not independently verifiable. Static SSL, EvAAL 3D error in m. At 25% labeled: SIMO-DNN 9.742 +/- 0.091, MT2026 9.014 +/- 0.052, DI-UGMT 8.124 +/- 0.038. At 50% labeled: SIMO-DNN 9.061 +/- 0.048, MT2026 8.721 +/- 0.045, DI-UGMT 7.645 +/- 0.031. In the tex Table 1, DI-UGMT at 25% has floor accuracy 93.79% and building 99.82%; at 50% it has floor 95.23% and building 99.91%.",
+          "RESULTS, online streaming on Dataset C (ablation): SIMO-DNN 10.492 +/- 0.088. MT2026 9.734 +/- 0.061. Ablation A 8.912 +/- 0.049 (p = 4.31e-8). Ablation B 8.625 +/- 0.055 (p = 1.12e-10). DI-UGMT 7.881 +/- 0.034 (p = 3.87e-18), floor 94.42%.",
+          "RESULTS, AP-dropout sweep at 0/20/40% dropout. SIMO-DNN 8.843 / 11.840 / 16.920. MT2026 8.379 / 11.120 / 15.840 (+89.04% at 40%). DI-UGMT 7.412 / 8.680 / 11.240 (+17.11% at 20%, +51.64% at 40%).",
+          "RESULTS, runtime (stated hardware: RTX 4090, i9-13900K). DI-UGMT CPU 0.044 ms, GPU 0.21 ms at batch size 64, update 32.15 ms, 216K parameters, 0.88 MB. MT2026 CPU 0.043 ms, GPU 0.21 ms, update 18.42 ms. DAILOC CPU 0.124 ms, GPU 0.84 ms, 257K parameters, 1.08 MB. GUFU update 91.24-99.11 s, memory 180 MB or more."
+        ],
+        "collaborators_or_team": "Manuscript authors: Sk Kausik Azad Hussain (first author), Lilu Sethi, Akash Das, Sunny K Sebu, and Bijay Shankar Tripathy (corresponding author), Dept. of CSE, Silicon Institute of Technology, Sambalpur, Odisha. The acknowledgment cites an undergraduate research initiative. The only GitHub contributor is kausikhussain.",
+        "contradictions_with_brief": [
+          "Brief says 'NOT published'. Consistent: no public preprint or publication was found. However, the README citation says 'IEEE Transactions on Mobile Computing (Under Review, 2026)'. That under-review status could not be independently verified and should not be stated on the portfolio unless the owner confirms it.",
+          "The .tex header uses the IEEE TMC journal format ('Vol. XX, No. X, Month 2026'). Describe it as an IEEE-format manuscript, not as an IEEE paper.",
+          "'Lead-authored' is supported: Hussain is listed first among five authors. The corresponding author is Bijay Shankar Tripathy, so the portfolio should not imply sole authorship.",
+          "'Multi-device distribution shift' is supported in the sense of the UJIIndoorLoc validation phones being disjoint from the training phones. Only one dataset (UJIIndoorLoc) is used, so do not claim multiple datasets or real-world deployment.",
+          "No implementation code exists in the public repo. Results cannot be reproduced from it, and the repo's own docs label every number SOURCE-REPORTED. Any portfolio statement such as 'implemented in PyTorch' or 'open-source code' is unsupported.",
+          "The title claims 'Shift-Invariant', but Theorem 1 covers only additive gain offsets on a fixed active-AP set. The abstract's 'eliminates negative transfer' and 'p < 1e-11 across all baseline regimes' do not match Table 2, where Ablation A has p = 4.31e-8. Avoid repeating these superlatives on the portfolio."
+        ]
+      }
+    ],
+    "profile_facts": [
+      {
+        "claim": "SK Kausik Hussain (as Sk Kausik Azad Hussain) is the first author on the DI-UGMT manuscript, with four co-authors from Silicon Institute of Technology, Sambalpur.",
+        "evidence_url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/DI_UGMT_IEEE_Final.tex",
+        "matches_brief": true
+      },
+      {
+        "claim": "The DI-UGMT manuscript is unpublished; no public preprint was found by web search under the method name.",
+        "evidence_url": "https://github.com/kausikhussain/DI-UGMT",
+        "matches_brief": true
+      },
+      {
+        "claim": "The README describes the paper as 'Under Review' at IEEE Transactions on Mobile Computing (2026). This is self-reported and not independently verified.",
+        "evidence_url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/README.md",
+        "matches_brief": false
+      },
+      {
+        "claim": "The public repo contains the manuscript, figures and plotting scripts only; it has no training or model code, and all numeric results are labeled SOURCE-REPORTED.",
+        "evidence_url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/docs/reproducibility.md",
+        "matches_brief": true
+      }
+    ],
+    "other_notes": "The repository is at https://github.com/kausikhussain/DI-UGMT. The full title in the .tex is 'Overcoming Device Heterogeneity and Unlabeled Distribution Mismatch in Semi-Supervised Wi-Fi Indoor Localization via Shift-Invariant Uncertainty-Gated Mean Teacher'. Recommendation for the portfolio: call it an 'IEEE-format research manuscript (unpublished), first author of five'. Name UJIIndoorLoc as the only dataset. If numbers are quoted, use the headline 7.881 m EvAAL 3D error vs 9.734 m for the Mean Teacher baseline in online streaming, and mark them as manuscript-reported. Do not claim open-source code, reproducibility, publication or acceptance. The README's 'Under Review' status should be confirmed with the owner before it is mentioned. The repo list fetch was truncated after 19 repos, but DI-UGMT was found directly, so the rest were not checked. The GitHub MCP server failed to connect (authorization header error); all GitHub data came via public WebFetch. The README, tex and JSON contents came through WebFetch's summarizing model, which declined verbatim copies. The numbers above matched across figure_data.json and the tex, but should be spot-checked against the PDF before publishing."
+  },
+  {
+    "sources_fetched": [
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "225 entries. Node/React frontend at the root, Vercel functions in /api, a Spring Boot Java backend under src/main/java, a gitlink 'Jansehat_final' with no .gitmodules (contents not resolvable), and a committed .env file"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat",
+        "ok": true,
+        "note": "fork=true, parent kunalsanga/Jansehat. Created and last pushed 2025-12-08. homepage jansehat.vercel.app. No license or description"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat/contributors",
+        "ok": true,
+        "note": "kunalsanga 52, Mugdha-Naik 17, kausikhussain 4, AdamSonja 3, Soumili24 1"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat/commits?per_page=100",
+        "ok": true,
+        "note": "All listed commits fall on 2025-12-08 (04:59Z to 20:17Z). Only the first 100k characters were read"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat/commits?author=kausikhussain&per_page=20",
+        "ok": true,
+        "note": "4 commits by kausikhussain: dfef9f9, fb52c0e, 653feea, and the merge 9b0e62d"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat/commits/dfef9f9",
+        "ok": true,
+        "note": "Changes only HospitalNavigation.jsx (+141/-45): pharmacy/hospital filter, geolocation-centred search, Google Maps directions"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat/commits/fb52c0e",
+        "ok": true,
+        "note": "Message is about pharmacy filtering, but the diff is +3444/-601 across many files, including the server.js Ollama change and the login screens. It probably includes upstream work, so it cannot all be credited to the owner. Diff partly truncated"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Jansehat/commits/653feea",
+        "ok": true,
+        "note": "i18next integration (+667/-191): HealthRecords, LoginRoleSelection, PatientLogin, i18n.js. Merged upstream as PR #8 from kausik1314/i18n-integration"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/README.md",
+        "ok": true,
+        "note": "Lists React 19/Vite/Tailwind/Express/Gemini, voice in Hindi/English/Punjabi, and a video consultation 'interface'. No SIH, team, offline or roadmap sections. Says MIT license, but the repo has no license file"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/package.json",
+        "ok": true,
+        "note": "The only package.json in the tree. There are no subfolder packages; the Java backend uses pom.xml"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/server.js",
+        "ok": true,
+        "note": "Express with POST /api/symptom-check and GET /api/health. Tries Ollama qwen2.5 first, then gemini-1.5-flash. No DB, no sockets"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/api/symptom-check.js",
+        "ok": true,
+        "note": "Vercel serverless function: Gemini gemini-1.5-flash only"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/services/aiService.js",
+        "ok": true,
+        "note": "Calls Ollama at a hardcoded localhost:11434, then the backend proxy, then client-side Gemini model rotation. Has the voice-intent prompt and a canned fallback"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/i18n.js",
+        "ok": true,
+        "note": "en, hi, pa. Punjabi is missing about 12 keys"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/videoConsultation.jsx",
+        "ok": true,
+        "note": "Simulated: local getUserMedia preview only, and the doctor 'joins' via setTimeout(3000). No RTCPeerConnection or signaling"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/rtc-test.html",
+        "ok": true,
+        "note": "Standalone SockJS/STOMP test page for localhost:8080/ws. No RTCPeerConnection"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/main/java/com/sih/telemed/telemedbackend/controller/RtcSignalingController.java",
+        "ok": true,
+        "note": "@MessageMapping('/rtc/signal') relays to /topic/rtc/{roomCode}. A comment says validation is not implemented"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/pom.xml",
+        "ok": true,
+        "note": "Spring Boot 3.5.7, Java 17: web, websocket, data-jpa, data-mongodb, security, validation, actuator, postgresql, h2, lombok"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/main/resources/application.properties",
+        "ok": true,
+        "note": "PostgreSQL at localhost:5432/telemed. Credentials committed (values not reproduced)"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/main/java/com/sih/telemed/telemedbackend/service/VillageRoutingService.java",
+        "ok": true,
+        "note": "Hardcoded map from Nabha-area village names to Nabha Civil Hospital / PHC Block 1-3"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/HealthRecords.jsx",
+        "ok": true,
+        "note": "Hardcoded dummy arrays. No fetch, no IndexedDB, no persistence"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/HospitalNavigation.jsx",
+        "ok": true,
+        "note": "Leaflet + OSM tiles, Overpass API, Google Places/Directions via backend proxy, Google embed/static maps, geolocation with Nabha fallback, conditional SW registration"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/public/static-map-sw.js",
+        "ok": true,
+        "note": "Caches only Google Static Maps image requests (cache-first with background refresh)"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/api/mapsProxy.js",
+        "ok": true,
+        "note": "GET /api/maps/nearby (Google Places Nearby) and POST /api/maps/route (Google Directions). Key kept server-side"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/App.jsx",
+        "ok": true,
+        "note": "React Router routes. No auth logic or backend calls"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/PatientSignup.jsx",
+        "ok": true,
+        "note": "No backend: console.log + alert + navigate"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/VoiceCommandMic.jsx",
+        "ok": true,
+        "note": "Web Speech API recognition + speechSynthesis. Gemini intent classification with a keyword fallback"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/vite.config.js",
+        "ok": true,
+        "note": "Only the react() plugin. No PWA plugin, no proxy"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/SymptomChecker.jsx",
+        "ok": true,
+        "note": "Calls aiService.analyzeSymptomsLocal (Ollama, localhost) with streaming. Voice input, ReactMarkdown output, 108/104 call buttons"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/ConsulationDashboard.jsx",
+        "ok": true,
+        "note": "Static mock UI (totalConsultations = 0). No data"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/MedicineAvailability.jsx",
+        "ok": true,
+        "note": "Hardcoded array of 30 medicines, client-side filter/sort, simulated 400ms loading"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/EmergencyMode.jsx",
+        "ok": true,
+        "note": "Geolocation + localStorage emergency_feed + CustomEvent. 'ASHA notified' is a hardcoded alert. IP-geolocation fallback. No SMS/Twilio/tel"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/src/components/AshaCalendar.jsx",
+        "ok": true,
+        "note": "Hardcoded events. Reads emergency_feed from localStorage (same browser only)"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/index.html",
+        "ok": true,
+        "note": "No manifest, no SW registration"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/config.js",
+        "ok": true,
+        "note": "getApiBaseUrl: same origin in prod, :3001 in dev"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/vercel.json",
+        "ok": true,
+        "note": "/api passthrough, SPA rewrite to index.html, security headers"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/Dockerfile",
+        "ok": true,
+        "note": "node:20-alpine. Runs Express server + vite preview on ports 3001/4173. No Java"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/docs/demo-script.md",
+        "ok": true,
+        "note": "No SIH/team mention. Calls video a 'call-ready UI/mock'. The offline-records claim is weak (airplane-mode 'hint')"
+      },
+      {
+        "url": "https://jansehat.vercel.app/",
+        "ok": true,
+        "note": "Only the title 'JanSehat - Quality Healthcare from Home' came back (SPA shell). Features could not be verified at runtime. No SIH mention"
+      },
+      {
+        "url": "https://api.github.com/repos/kunalsanga/Jansehat",
+        "ok": true,
+        "note": "Upstream: created 2025-12-08, pushed 2026-10-13, 2 stars, 5 forks. The upstream may have newer code than this fork; not inspected"
+      },
+      {
+        "url": "WebSearch: JanSehat Smart India Hackathon 2025 telemedicine Nabha finalist",
+        "ok": true,
+        "note": "No public source names JanSehat or confirms finalist status. Related public sources: SIH25018 'Telemedicine Access for Rural Healthcare in Nabha' (https://ingenium.aot.edu.in/year/2025/projects/sih25018-team-meteor, a different team, Team Meteor/AOT) and the SIH 2025 Grand Finale starting 2025-12-08 (https://www.newsonair.gov.in/grand-finale-of-smart-india-hackathon-2025-kicks-off)"
+      }
+    ],
+    "projects": [
+      {
+        "name": "JanSehat",
+        "one_line": "A team hackathon prototype of a multilingual (English/Hindi/Punjabi) rural telemedicine web app for the Nabha, Punjab area: an LLM symptom checker, voice navigation, hospital/pharmacy maps, an emergency flag, and mock records, medicine and video screens. A Spring Boot backend skeleton sits in the same repo but the frontend does not use it.",
+        "repo_url": "https://github.com/kausikhussain/Jansehat",
+        "live_url": "https://jansehat.vercel.app/",
+        "last_activity": "Fork pushed 2025-12-08T20:32Z. Every commit is dated 2025-12-08, which matches the SIH 2025 Grand Finale start date. The upstream kunalsanga/Jansehat was pushed 2026-10-13.",
+        "verified_stack": [
+          "React 19 (react, react-dom ^19.1.1)",
+          "Vite 7",
+          "Tailwind CSS 3 + @tailwindcss/typography",
+          "React Router DOM 7",
+          "Node.js + Express 5 (server.js), cors, dotenv, concurrently",
+          "Vercel serverless functions (/api/symptom-check.js, /api/health.js, /api/generate-image.js)",
+          "Google Gemini via @google/generative-ai (gemini-1.5-flash on the server; gemini-2.0-flash-lite, gemini-2.0-flash and gemini-2.5-flash-lite on the client)",
+          "Ollama running Qwen 2.5 (qwen2.5:latest) as a local LLM",
+          "i18next + react-i18next (+ i18next-browser-languagedetector in package.json, not used in src/i18n.js)",
+          "Leaflet + react-leaflet + leaflet-routing-machine (the routing machine is defined but not rendered)",
+          "OpenStreetMap tiles + Overpass API",
+          "Google Maps Places Nearby, Directions, Static Maps, and embed",
+          "react-markdown + remark-gfm",
+          "Web Speech API (SpeechRecognition + speechSynthesis)",
+          "Service worker (public/static-map-sw.js) for Static Maps images only",
+          "Docker (node:20-alpine)",
+          "Java 17 + Spring Boot 3.5.7 (web, websocket/STOMP, data-jpa, data-mongodb, security, validation, actuator), PostgreSQL driver, H2, Lombok: a separate backend in the same repo, not wired to the React app"
+        ],
+        "implemented_features": [
+          "AI symptom checker chat with streaming markdown output (SymptomChecker.jsx -> aiService.analyzeSymptomsLocal -> Ollama at a hardcoded http://localhost:11434/v1/chat/completions). It also has a voice-input mic and 108/104 emergency call buttons",
+          "Server symptom-check endpoints: Express POST /api/symptom-check (Ollama Qwen first, then Gemini fallback) and a Vercel function using only Gemini gemini-1.5-flash",
+          "Triage-style output: the prompt asks for POSSIBLE CONDITIONS, URGENCY LEVEL, RECOMMENDED ACTIONS, WHEN TO SEEK IMMEDIATE CARE and GENERAL ADVICE. The UI detects emergencies by parsing the URGENCY LEVEL text",
+          "Voice command navigation: Web Speech API transcript -> Gemini intent-classification prompt that returns JSON {action, confidence, parameters, detectedLanguage, languageCode, responseText} -> route navigation plus speechSynthesis replies. Falls back to keyword matching if the AI health check fails",
+          "Client-side Gemini model rotation across 3 models, with failure tracking, a 3-second rate-limit gap, and a canned fallback response (isFallback: true)",
+          "UI in 3 languages via i18next: English, Hindi, Punjabi (Punjabi partial, about 12 keys missing). Language choice saved in localStorage",
+          "Hospital/pharmacy navigation map: Leaflet with OSM tiles, browser geolocation with a fallback to hardcoded Nabha coordinates, facilities from the Overpass API and Google Places (backend proxy /api/maps/nearby) merged and de-duplicated, a driving route from Google Directions (/api/maps/route) decoded to a polyline, Google Maps directions links, and a 'View pharmacies near this hospital' button",
+          "Low-bandwidth map mode: when navigator.connection reports 2g/saveData or routing fails, it shows a Google Static Map and registers a service worker that caches Static Maps images (cache-first)",
+          "Emergency mode: captures GPS (or an IP-geolocation fallback), stores the alert in localStorage emergency_feed and fires an app:emergency event, and opens Google Maps to share location. The ASHA calendar reads that feed, but only in the same browser",
+          "Role-based login/signup screens (patient, ASHA, doctor, pharmacist), UI only",
+          "Medicine availability page with client-side search, category and prescription filters, and sorting over a hardcoded list of 30 medicines",
+          "Spring Boot backend skeleton: JPA entities (Patient, Doctor, Appointment, Encounter, Prescription, RtcSession, AshaWorker, MedicineStore, Teleslot, User), REST controllers and services, STOMP signaling relay (/app/rtc/signal -> /topic/rtc/{roomCode}), and a hardcoded village-to-hospital routing map (VillageRoutingService)"
+        ],
+        "planned_features": [
+          "Real backend persistence for signup and records (code comments: 'Here you would typically send the data to your backend'; 'In a real app ... would come from a multilingual database'; 'Example events — in real app these would come from API')",
+          "Signaling validation (RtcSignalingController comment says room and user validation is not implemented)",
+          "Connecting the React frontend to the Spring Boot backend (no frontend code calls localhost:8080 except the standalone rtc-test.html)"
+        ],
+        "architecture_notes": "There is a single Node package (root package.json) and no sub-packages. 1) The frontend is a React 19 + Vite SPA (src/main.jsx, src/App.jsx with React Router; components in src/components; src/services/aiService.js; src/i18n.js; config.js getApiBaseUrl uses the same origin in prod and :3001 in dev). 2) The Node backend is server.js (Express 5): POST /api/symptom-check, GET /api/health, and registerMapsProxy from api/mapsProxy.js (GET /api/maps/nearby -> Google Places Nearby; POST /api/maps/route -> Google Directions, key kept server-side). On Vercel these run as serverless functions under /api (api/symptom-check.js is Gemini-only). vercel.json passes /api through and rewrites everything else to index.html. Dockerfile (node:20-alpine) runs server.js on 3001 plus vite preview on 4173. 3) A separate Java Spring Boot 3.5.7 backend (pom.xml, src/main/java/com/sih/telemed/telemedbackend: controller/, service/, model/, Repository/, dto/, config/SecurityConfig + WebSocketConfig; application.properties points at local PostgreSQL 'telemed') shares the repo root. No frontend component calls it; only rtc-test.html (SockJS/STOMP to localhost:8080/ws) exercises it. AI flow: the symptom checker UI streams from a local Ollama Qwen 2.5 endpoint hardcoded to localhost:11434, so on the public Vercel site it would only work if the visitor runs Ollama locally (this could not be checked at runtime). The aiService.analyzeSymptoms path runs backend /api/symptom-check (server: Ollama then Gemini 1.5 Flash; Vercel: Gemini 1.5 Flash), then client-side Gemini 2.x model rotation, then a canned fallback. Prompts are template literals with the raw user symptoms interpolated: 'You are a helpful medical assistant providing preliminary health guidance. Analyze the following symptoms: Symptoms: ${symptoms}', followed by required bold sections and disclaimers. Voice intents use a separate 'intent classification engine' prompt that returns JSON only. Maps: Leaflet/OSM tiles plus Overpass for facilities, Google Places/Directions through the proxy, Google Static Maps and an iframe embed for low bandwidth. Offline/PWA: no manifest and no PWA plugin. The only offline piece is the static-map service worker. No IndexedDB. localStorage holds the language preference, emergency feed and notifications. The 'Jansehat_final' tree entry is a submodule gitlink without .gitmodules, so its contents are unknown.",
+        "engineering_details": [
+          "LLM provider chain in server.js: USE_OLLAMA_QWEN/OLLAMA_QWEN_MODEL (default qwen2.5:latest) at OLLAMA_BASE_URL (default http://127.0.0.1:11434)/api/generate with stream:false, falling back to Gemini 'gemini-1.5-flash'. The response includes modelSource",
+          "aiService.js Gemini model priority list: gemini-2.0-flash-lite (30 RPM), gemini-2.0-flash (15 RPM), gemini-2.5-flash-lite (15 RPM). getBestAvailableModel sorts by failure count, then priority. waitForRateLimit enforces a 3s minimum gap",
+          "Streaming Ollama client: OpenAI-compatible /v1/chat/completions with stream:true and SSE chunk parsing to an onChunk callback",
+          "Voice intent schema: action in {OPEN_HOME, OPEN_EMERGENCY, OPEN_SYMPTOM_CHECKER, OPEN_MEDICINE, OPEN_NAVIGATION, ..., CHAT, UNKNOWN}, plus confidence, parameters, detectedLanguage, languageCode and responseText. Results under 0.6 confidence trigger a spoken clarification. JSON is parsed with a regex fallback for stray code fences",
+          "Facility search merges the Overpass query (hospital/clinic/pharmacy nodes, ways and relations within 8 km of Nabha) with Google Places Nearby (7 km) and de-duplicates by name and coordinates. Directions polylines are decoded client-side (src/utils/decodePolyline.js)",
+          "Network-aware degradation: navigator.connection.effectiveType '2g' or saveData switches to a Google Static Map plus a service worker cache (static-map-cache-v1, cache-first with background revalidation)",
+          "Cross-component messaging through localStorage keys (emergency_feed, latestEmergency, event_notifications) and window CustomEvents (app:emergency, app:eventNotification)",
+          "Spring backend: STOMP @MessageMapping('/rtc/signal') relays RtcSignalMessage to /topic/rtc/{roomCode} via SimpMessagingTemplate. VillageRoutingService maps Nabha-area villages to Nabha Civil Hospital / PHC Block 1-3",
+          "Owner's verifiable commits: dfef9f9 (HospitalNavigation: nearest pharmacy search, simplified filters, Google Maps directions, +141/-45) and 653feea (i18next integration across HealthRecords, LoginRoleSelection and PatientLogin, with localStorage language persistence; merged upstream as PR #8 from kausik1314/i18n-integration). Commit fb52c0e is also attributed to the owner, but its +3444/-601 diff includes the Ollama server change and other teammates' login screens, so it appears to carry upstream work"
+        ],
+        "simulated_or_prototype_features": [
+          "Video consultation: only a local camera preview via getUserMedia. The doctor 'joins' via setTimeout(3000), the remote video is an emoji placeholder, and there is no RTCPeerConnection or signaling. docs/demo-script.md itself calls it a 'call-ready UI/mock'",
+          "Health records: hardcoded dummy arrays (medicalHistory, labResults, prescriptions, vaccinations, appointments). No fetch, no persistence, no IndexedDB",
+          "Signup/login: client-side validation, then console.log, alert and navigate. No backend or auth",
+          "Doctor consultation dashboard: static markup (totalConsultations = 0)",
+          "Medicine availability: hardcoded list of 30 items with a simulated 400ms loading delay. The checkout button has no handler",
+          "Emergency 'ASHA worker has been notified' is a hardcoded alert(). Alerts only reach the ASHA calendar in the same browser via localStorage",
+          "ASHA calendar events are hardcoded ('Example events — in real app these would come from API')",
+          "Spring Boot backend, STOMP signaling and the PostgreSQL entities exist but are not connected to the React UI. Only rtc-test.html (localhost) uses the signaling",
+          "The symptom checker UI depends on Ollama at localhost:11434, so the deployed site cannot reach it for ordinary visitors unless they run Ollama locally (not runtime-verified)"
+        ],
+        "collaborators_or_team": "A team project. This repo is a fork of kunalsanga/Jansehat. Contributors by commit count: kunalsanga 52, Mugdha-Naik 17, kausikhussain 4, AdamSonja 3, Soumili24 1. From the commit history, kunalsanga did the LLM integration, Google map navigation, voice assistant and deployment. AdamSonja added the Spring backend. Mugdha-Naik built the login and pharmacist UI. Soumili24 did the doctor UI. kausikhussain did the pharmacy search/filtering in HospitalNavigation and the i18next integration (PR #8). The README names no team. SIH team name/ID not found in the repo.",
+        "screenshots_or_media_urls": [
+          "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/Screenshot%202025-09-23%20163301.png",
+          "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/public/Screenshot%202025-09-19%20213255.png",
+          "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/public/jansehat-logo.svg"
+        ],
+        "contradictions_with_brief": [
+          "SIH 2025 National Finalist: nothing in the repo, README, docs or live site mentions SIH, a team or a problem statement ID. A web search found no public source naming JanSehat as a finalist. The Java package name 'com.sih.telemed' and commits all dated 2025-12-08 (the Grand Finale start date) are consistent with an SIH build but do not prove finalist status. The owner needs their own evidence (certificate or portal result)",
+          "Ownership: the repo is a fork of kunalsanga/Jansehat, and the owner wrote 4 of 77 commits. The site should present it as a team project and describe the owner's own contributions (i18n/multilingual support, pharmacy/hospital navigation features), not the whole app",
+          "Brief A (React, Node.js, Express, Gemini, Ollama, Qwen, i18next, Leaflet) is fully supported by code",
+          "Brief B 'WebRTC': not supported for the app. The video page uses getUserMedia for a local preview only, with no RTCPeerConnection. The only RTC-related code is an unwired Spring STOMP signaling relay and a localhost test page",
+          "Brief B 'Socket.IO': not present anywhere (no dependency, no code). The Java backend uses Spring STOMP/SockJS, which is unrelated to the frontend",
+          "Brief B 'IndexedDB': not present",
+          "Brief B 'Twilio': not present (no dependency, no API calls, no SMS)",
+          "Brief B 'offline-capable workflows': not supported beyond a service worker that caches Google Static Maps images in low-bandwidth mode. No PWA manifest, no app-shell caching, no offline record sync",
+          "Brief B 'video consultation': simulated (timer-based fake doctor join). The demo script calls it a mock",
+          "Brief B 'patient record persistence': not supported in the app. Records are hardcoded dummy data and signup saves nothing. JPA entities exist only in the disconnected Spring backend",
+          "Brief B 'AI triage': partially supported. The LLM prompt requests an URGENCY LEVEL and the UI flags emergencies from that text. It is prompt-based guidance, not a validated triage model",
+          "Live AI on jansehat.vercel.app: the chat UI targets a localhost Ollama endpoint, so 'AI symptom checker live' should not be claimed without checking it in a browser",
+          "README says MIT license, but the repo has no license file (API license: null)"
+        ]
+      }
+    ],
+    "profile_facts": [
+      {
+        "claim": "GitHub user kausikhussain forked kunalsanga/Jansehat (fork created 2025-12-08)",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/Jansehat",
+        "matches_brief": true
+      },
+      {
+        "claim": "kausikhussain wrote 4 of 77 commits to JanSehat (kunalsanga 52, Mugdha-Naik 17, AdamSonja 3, Soumili24 1)",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/Jansehat/contributors",
+        "matches_brief": false
+      },
+      {
+        "claim": "The owner's own commits: nearest pharmacy search, simplified filters and Google Maps navigation in HospitalNavigation.jsx (dfef9f9), and i18next integration with language persistence (653feea, merged upstream as PR #8 from kausik1314/i18n-integration). The owner appears to also use the GitHub handle kausik1314",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/Jansehat/commits?author=kausikhussain&per_page=20",
+        "matches_brief": true
+      },
+      {
+        "claim": "SIH 2025 National Finalist status for JanSehat could not be verified from any fetched source",
+        "evidence_url": "https://www.newsonair.gov.in/grand-finale-of-smart-india-hackathon-2025-kicks-off",
+        "matches_brief": false
+      }
+    ],
+    "other_notes": "Security hygiene worth telling the owner, and a reason not to link the raw files from the portfolio: the repo commits a .env file. A WebFetch summary of commit fb52c0e reported live-looking Gemini and Google Maps API keys in plaintext. application.properties also contains DB credentials. aiService.checkHealth exposes the last 6 characters of VITE_GEMINI_API_KEY, and any VITE_ key is bundled into the client. The keys should be rotated. Defensible portfolio wording: 'Team project (fork of kunalsanga/Jansehat) built during SIH 2025: React + Express telemedicine prototype with a Gemini / local Qwen 2.5 (Ollama) symptom checker, Gemini-powered voice navigation, English/Hindi/Punjabi UI via i18next, and Leaflet/OSM + Google Maps hospital and pharmacy finder. My contributions: multilingual i18next integration and the pharmacy/hospital navigation features.' Video consultation, health records, medicine stock and the doctor dashboard should be labelled as UI prototypes or mocks. The upstream repo kunalsanga/Jansehat was pushed as late as 2026-10-13 and may differ from this fork. It was not inspected. Live site content could not be rendered (SPA shell), so runtime behaviour is unverified."
+  },
+  {
+    "sources_fetched": [
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/README.md",
+        "ok": false,
+        "note": "404: the repo has no root README. GitHub page confirms no README is rendered."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Victus",
+        "ok": true,
+        "note": "Fork of AdamSonja/Victus. Language: TypeScript. Created 2026-02-19, pushed 2026-02-28. No description or homepage. 0 stars, 1 fork."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Victus/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "Read in 4 chunks (offsets 0, 100k, 200k, 300k). truncated=false. Most entries are committed node_modules under project/coordinator."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Victus/contributors",
+        "ok": true,
+        "note": "AdamSonja: 4 commits. kausikhussain: 2 commits."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Victus/commits?per_page=30",
+        "ok": true,
+        "note": "6 commits. AdamSonja 2026-02-19 to 2026-02-23, including 'Initial commit - Distributed AI + ZK + Blockchain'. kausikhussain 2026-02-25 ('chore: save latest changes before push') and 2026-02-28 ('Update code')."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Victus/commits/fafb682",
+        "ok": true,
+        "note": "kausikhussain commit. Adds the whole frontend/ directory (Next.js dashboard), proof.json/public.json and the /api/proof route. Modifies project/coordinator/server.js (+124/-7) and blockchain-clean/scripts/claim.js (+18). Read in two chunks; the last ~2k characters were not read."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/Victus/commits/28ff9c1",
+        "ok": true,
+        "note": "kausikhussain commit. Adds the worker dashboard page and frontend/components/worker/* panels. Modifies TrainingReward.sol (+24), deploy.js and RewardSectionPanel. Only the first 100k characters were read."
+      },
+      {
+        "url": "https://api.github.com/repos/AdamSonja/Victus",
+        "ok": true,
+        "note": "Upstream repo. Not a fork. Created 2026-02-19, last push 2026-02-23."
+      },
+      {
+        "url": "https://api.github.com/repos/AdamSonja/Victus/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "First chunk only. The upstream has no frontend/ directory, which suggests the dashboard is kausikhussain's addition."
+      },
+      {
+        "url": "https://github.com/kausikhussain/Victus",
+        "ok": true,
+        "note": "Says 'forked from AdamSonja/Victus'. 6 commits, no README, no description."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/project/README.md",
+        "ok": true,
+        "note": "Phase 1 README: Node/Express/Socket.io coordinator, Python Socket.io worker, CPU-only PyTorch, MNIST logistic regression."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/project/coordinator/server.js",
+        "ok": true,
+        "note": "Coordinator source: events, aggregation, timeouts, proof_event relay."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/project/worker/worker.py",
+        "ok": true,
+        "note": "Worker source: LogisticNet, MNIST, socket events."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/project/requirements.txt",
+        "ok": true,
+        "note": "Lists torch, torchvision, python-socketio and numpy. psutil is missing even though worker.py uses it."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/project/coordinator/package.json",
+        "ok": true,
+        "note": "Dependencies: cors, express ^4.18.2, socket.io ^4.7.0."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/package.json",
+        "ok": true,
+        "note": "next 16.1.6, react 19.2.3, socket.io-client, ethers v6, zustand, recharts, framer-motion, shadcn/radix, tailwind v4."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/app/page.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/hooks/useSocketEvents.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/hooks/useWorkerSocket.ts",
+        "ok": true,
+        "note": "Contains Math.random and hardcoded values that are displayed as live data."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/app/worker/page.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/app/api/proof/route.ts",
+        "ok": true,
+        "note": "Reads proof.json and public.json from disk. Does not generate a proof."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/lib/web3.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/frontend/README.md",
+        "ok": true,
+        "note": "Default create-next-app README."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/blockchain-clean/contracts/TrainingReward.sol",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/blockchain-clean/scripts/claim.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/blockchain-clean/scripts/deploy.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/blockchain-clean/hardhat.config.js",
+        "ok": true,
+        "note": "Solidity 0.8.28. No networks configured, so only the built-in Hardhat network is available."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/blockchain-clean/deployed.json",
+        "ok": true,
+        "note": "TrainingReward at 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512. That is the deterministic address of the second deployment on a local Hardhat node, consistent with a local-only deployment."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/blockchain-clean/README.md",
+        "ok": true,
+        "note": "Default Hardhat sample README."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/circuits/merkle_inclusion.circom",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/project/worker/merkle.py",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/project/worker/build_poseidon_merkle.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Victus/HEAD/package.json",
+        "ok": true,
+        "note": "Root package.json depends only on circomlib ^2.0.5."
+      }
+    ],
+    "projects": [
+      {
+        "name": "Victus",
+        "one_line": "A prototype for verifiable distributed training. A Node.js Socket.IO coordinator averages gradients from 3 Python/PyTorch workers training an MNIST logistic-regression model. A Circom/Groth16 Merkle-inclusion proof over the dataset gates ETH reward claims in a Hardhat Solidity contract. A Next.js dashboard shows nodes, training, proof and reward status.",
+        "repo_url": "https://github.com/kausikhussain/Victus",
+        "live_url": "",
+        "last_activity": "2026-02-28 (last push, commit 28ff9c1 by kausikhussain)",
+        "collaborators_or_team": "The repo is a FORK of AdamSonja/Victus, which created the project and wrote the coordinator, worker, Merkle/ZK circuit and contracts. Contributors: AdamSonja (4 commits), kausikhussain (2 commits). kausikhussain's commits (fafb682 on 2026-02-25, 28ff9c1 on 2026-02-28) add the entire frontend/ Next.js dashboard, which is absent from the upstream tree. They also include server.js changes (+124/-7), TrainingReward.sol (+24), claim.js (+18), deploy.js and the /api/proof route. The server.js diff lines were not inspected individually, but its frontend-facing events (identify_frontend, nodes_updated, training_update, proof_event relay) match the dashboard's needs.",
+        "verified_stack": [
+          "Python (worker.py, single_node_test/train.py)",
+          "PyTorch + torchvision, CPU-only per project/README.md (requirements.txt)",
+          "python-socketio client (requirements.txt)",
+          "numpy (requirements.txt)",
+          "psutil (imported in worker.py but missing from requirements.txt)",
+          "Node.js + Express 4 + Socket.IO 4 + cors (project/coordinator/package.json)",
+          "Next.js 16.1.6 + React 19.2.3 + TypeScript (frontend/package.json)",
+          "socket.io-client, zustand, recharts, framer-motion, shadcn/radix-ui, Tailwind CSS v4, sonner, canvas-confetti (frontend/package.json)",
+          "ethers v6 (frontend/lib/web3.ts)",
+          "Solidity 0.8.28 + Hardhat (blockchain-clean/hardhat.config.js)",
+          "Circom + circomlib Poseidon, Groth16 verifier (circuits/merkle_inclusion.circom, contracts/Verifier.sol, root package.json circomlib ^2.0.5, .zkey/.ptau/.r1cs artifacts)",
+          "MNIST dataset (raw files committed under data/ and project/worker/data/)"
+        ],
+        "implemented_features": [
+          "Coordinator-worker data-parallel training over Socket.IO: coordinator in project/coordinator/server.js (port 3001), workers in project/worker/worker.py (--url, --worker-id).",
+          "Worker registration: on connect, the worker emits 'init' with its flattened initial weights, parameter shapes and worker_id, and is named 'Worker N'. The first init seeds globalWeights. Training starts at a barrier once EXPECTED_WORKERS = 3 unique workers have connected, then the coordinator emits 'shard_assignment' {start, end} to each worker and broadcasts 'training_start'.",
+          "Data sharding: the 60,000 MNIST training samples are split into equal contiguous shards by sorted worker name (20,000 each for 3 workers), with the remainder going to the last worker.",
+          "Gradient aggregation (synchronous, centralized, parameter-server style): per step_id the coordinator sums the received gradients element-wise. When 3 arrive, or a 5000 ms timeout fires, it computes avg = sum / count_received and applies plain SGD (globalWeights -= 0.01 * avg). It then broadcasts 'weights' to all workers. Workers exchange gradients, not models, so this is not federated averaging.",
+          "Training runs for MAX_STEPS = 500 and then broadcasts 'training_complete'. The worker disconnects on that event.",
+          "Model: LogisticNet, a single nn.Linear(784, 10) layer trained with CrossEntropyLoss on MNIST (torchvision, ToTensor). Batch size is 64 within the worker's shard. The worker evaluates test accuracy every 50 steps and reports it via 'worker_metrics'.",
+          "Worker CPU limiting: torch.set_num_threads at 80% of cores, plus a 10 ms sleep when psutil CPU usage exceeds 80%.",
+          "Partial failure handling: a disconnect marks the node Offline, and step aggregation still completes via the 5 s timeout with fewer gradients. A worker that re-sends init with the same worker_id gets its shard, training_start and the latest weights again.",
+          "REST endpoint GET /node/status returns global state (status, epochs, proof status, nodes).",
+          "Dataset commitment: build_poseidon_merkle.js hashes the MNIST image+label bytes of a shard (default 0-20000) into Poseidon leaves of a depth-16 tree. It writes dataset_root.json and zk_input.json. merkle.py separately implements a SHA-256 Merkle tree, build and proof functions only.",
+          "ZK circuit: merkle_inclusion.circom proves a private leaf is included under a public root (depth 16, Poseidon(2)). Groth16 artifacts (zkey, ptau, r1cs, wasm, Verifier.sol) and a sample proof.json/public.json are committed.",
+          "Smart contract TrainingReward.sol: holds ETH for exactly 3 workers. claimReward checks that input[0] equals the stored merkleRoot and calls the Groth16 verifier, then pays an equal share. The coordinator-only distributeRewards (custom amounts) and emergencyWithdraw also exist. No events are declared.",
+          "Hardhat scripts: deploy.js deploys the Verifier and TrainingReward funded with 1 ETH. claim.js claims for a worker via a Hardhat signer and emits 'proof_event' messages to the coordinator.",
+          "Next.js dashboard (kausikhussain's addition): an overview page with Node Status, Dataset Commitment, Transactions, Training Progress, ZK Status, Accuracy Graph (recharts) and Reward panels, fed live by Socket.IO events. A /worker page has Wallet, Health, Reward, Dataset, Training, ZK, Blockchain and Logs panels. It connects a MetaMask/injected wallet via ethers BrowserProvider, calls claimReward using the proof served by /api/proof, and calls distributeRewards to split 1.0 ETH by worker batch counts.",
+          "Socket events, worker to coordinator: init, request_batch, gradients {step_id, batch_index, gradients, batch_size, loss}, worker_metrics {step_id, accuracy}.",
+          "Socket events, coordinator to worker: shard_assignment, training_start, batch_assigned {batch_index}, weights {step_id, updated_weights}, training_complete.",
+          "Socket events, dashboard to coordinator: identify_frontend. Coordinator to dashboard: connect_ack, nodes_updated, training_update, proof_generated, proof_verified, reward_released.",
+          "Socket events, CLI script to coordinator: identify_cli, proof_event {type: generated | verified | reward}."
+        ],
+        "planned_features": [
+          "project/README.md calls this 'Phase 1' with no blockchain or ZK, which implies later phases. Those were partially added in other directories. No explicit roadmap or TODO list was found."
+        ],
+        "architecture_notes": "Top-level directories:\n- project/ holds the ML system: coordinator/server.js, worker/worker.py, worker/build_poseidon_merkle.js, worker/poseidon_merkle.js, worker/merkle.py, single_node_test/train.py, requirements.txt and README.md.\n- frontend/ is a Next.js app router project: app/page.tsx, app/worker/page.tsx, app/api/proof/route.ts, hooks/useSocketEvents.ts, hooks/useWorkerSocket.ts, lib/socket.ts, lib/web3.ts, lib/api.ts, and zustand stores in store/*.\n- blockchain-clean/ is a Hardhat project: contracts/TrainingReward.sol, contracts/Verifier.sol, scripts/deploy.js and scripts/claim.js.\n- circuits/merkle_inclusion.circom holds the circuit. The root level holds ZK artifacts (.zkey, .ptau, .r1cs) and merkle_inclusion_js/ (wasm + witness generator).\n\nTraining data flow: the worker connects and sends 'init'. Once 3 workers are present, the coordinator sends 'shard_assignment' and 'training_start'. Each worker then sends 'request_batch' and receives 'batch_assigned', which comes from one global counter that is unbounded and not tied to shards. The worker maps it into its own shard with a modulo wrap, computes gradients and sends 'gradients'. The coordinator aggregates per step_id (3 gradients or a 5 s timeout), averages, applies the SGD update and broadcasts 'weights'. Workers load the weights and request the next batch. The coordinator also pushes 'training_update' to the 'frontend' room for the dashboard.\n\nProof and reward flow: build_poseidon_merkle.js produces a root and an inclusion witness input. Proof generation (snarkjs) is not scripted in the repo, but proof.json/public.json are committed. claim.js or the dashboard's web3.ts calls TrainingReward.claimReward on-chain. claim.js relays proof_event to the coordinator, which forwards proof_generated, proof_verified and reward_released to the dashboard.\n\nThe coordinator holds all state in memory, with no database or persistence. CORS and Socket.IO origin are set to '*' and there is no authentication.",
+        "engineering_details": [
+          "Coordinator constants: TOTAL_SAMPLES=60000, EXPECTED_WORKERS=3, MAX_STEPS=500, LR=0.01, a per-step aggregation timeout of 5000 ms, listening on 0.0.0.0:3001.",
+          "Update rule: globalWeights[i] -= LR * (accum[i] / count), with weights stored as a Float64Array. Averaging divides by the number of gradients actually received, so timed-out steps average fewer gradients.",
+          "Weights and gradients travel as flat JSON number arrays over Socket.IO. flatten_params/set_params on the worker convert them. Shapes are sent but unused by the coordinator.",
+          "Worker batch indexing: start = shard_start + ((batch_index * 64) % shard_size), wrapping within the shard.",
+          "Merkle leaf: Poseidon([BigInt(image bytes || label byte) mod p, 0]), with depth 16 (65,536 slots) and unused slots padded with zeros.",
+          "Circom constraint for the left/right swap: inputs[0] = current + idx*delta, inputs[1] = sibling - idx*delta. idx is constrained to a bit, and the final check is root === current[depth].",
+          "TrainingReward: rewardPerWorker = msg.value / 3. A claim requires bytes32(input[0]) == merkleRoot and verifier.verifyProof(a,b,c,input). A hasClaimed mapping prevents double payment. Payouts use .transfer.",
+          "Dashboard distributeAllRewards: fetches per-worker batch counts from /node/status, splits 1.0 ETH proportionally with BigInt math (remainder to the last worker), and calls distributeRewards.",
+          "Dashboard state is held in zustand stores (node, training, zk, reward, wallet, blockchain, worker). Toasts use sonner and animation uses framer-motion."
+        ],
+        "simulated_or_prototype_features": [
+          "Coordinator node cpuUsage is random (20 + Math.random()*40), not measured.",
+          "useWorkerSocket.ts shows random or hardcoded values as live data: a random merkle root and block number on REST sync, a hardcoded merkleRoot '0x8fa37d82...' and block 14592031 on nodes_updated, random latency-style metrics, a hardcoded 45.2 health metric, and confirmationCount 12, gasUsed '180420' and contractEventStatus 'LogRewardClaimed(address,uint256)' on proof_verified (the contract declares no such event). Batch progress is approximated as batch*64/20000.",
+          "The 'generated' proof_event carries hardcoded placeholder values (hash 0x12b45cf...89e, time 1450, gas 250000) in claim.js and web3.ts. The coordinator also falls back to '0xpre-generated'/1500/'250000'. No proof is generated live in the app, and /api/proof only reads committed proof.json/public.json files.",
+          "web3.ts emits a fallback reward amount of '0.3331' and always reports '1.0' for distributeAllRewards over the socket, regardless of actual on-chain amounts.",
+          "The coordinator relays proof_event messages from any socket without verification. 'proof_verified' in the dashboard only means a transaction was mined via the script.",
+          "Blockchain deployment appears local-only. hardhat.config.js has no networks, claim.js usage is '--network localhost', and the deployed address 0xe7f1...0512 is the standard local Hardhat deterministic address. The dashboard labels chain 80002 as 'Polygon Amoy', but there is no evidence of an Amoy deployment.",
+          "The Merkle root in deploy.js is hardcoded with the comment 'Replace with your real Merkle root'.",
+          "The worker dashboard header says 'Local GPU Compute Runtime', but all training code is CPU-only."
+        ],
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "Brief B 'FastAPI': not supported. The server is Node.js/Express + Socket.IO, and no FastAPI exists anywhere.",
+          "Brief B 'Docker': not supported. No Dockerfile or compose file is in the tree.",
+          "Brief B 'Redis': not supported. No Redis dependency or usage; state is in-memory.",
+          "Brief B 'React': true only via Next.js (React 19). Brief A's 'Next.js' is more precise.",
+          "Brief B 'CPU/GPU pooling': not supported. Training is CPU-only by README and code, and there is no GPU detection or pooling. The only resource logic is per-worker CPU thread limiting and throttling.",
+          "Brief B 'multi-node training': partially supported. Multiple worker processes connect over the network (server binds 0.0.0.0, worker takes --url), but the system is hardcoded to exactly 3 workers (EXPECTED_WORKERS=3, contract requires 3).",
+          "Brief B 'async scheduling': not supported. Training is synchronous lockstep: each step waits for 3 gradients or a 5 s timeout. Batch assignment is a simple global counter.",
+          "Brief B 'fault tolerance': overstated. There is only a 5 s step timeout and reconnect-with-same-id restoring shard and weights. There is no heartbeat (lastSeen is never checked), no shard reassignment, no retry or reconnect logic in the worker, no checkpointing and no try/except.",
+          "Brief A (Python, PyTorch, Node.js, Socket.IO, Next.js): fully supported by code. However, both briefs omit that a large part of the repo is ZK (Circom/Groth16) and blockchain (Solidity/Hardhat/ethers) reward logic.",
+          "Ownership: the repo is a fork of AdamSonja/Victus with 4 commits by AdamSonja and 2 by kausikhussain. Presenting the coordinator, worker, circuit or contracts as solely Kausik's work is not supported. The evidence points to Kausik authoring the Next.js dashboard and some coordinator and contract changes.",
+          "The 'distributed AI training infrastructure' framing is ambitious for the model trained: a single-layer logistic regression (Linear 784 to 10) on MNIST for 500 steps.",
+          "project/README.md says the worker connects on port 3000, but the code uses port 3001.",
+          "No throughput, accuracy or speed numbers appear in the repo, so none should be claimed."
+        ]
+      }
+    ],
+    "profile_facts": [
+      {
+        "claim": "GitHub user kausikhussain has a fork of AdamSonja/Victus with 2 commits of his own (2026-02-25 and 2026-02-28).",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/Victus/commits?per_page=30",
+        "matches_brief": false
+      },
+      {
+        "claim": "kausikhussain's commits added the frontend/ Next.js 16 / React 19 / TypeScript dashboard, which does not exist in the upstream repo.",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/Victus/commits/fafb682",
+        "matches_brief": true
+      },
+      {
+        "claim": "kausikhussain added the /worker dashboard page and worker panels, and modified TrainingReward.sol and deploy.js.",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/Victus/commits/28ff9c1",
+        "matches_brief": true
+      }
+    ],
+    "other_notes": "The core claims in Brief A are accurate, while Brief B's FastAPI, Docker, Redis, GPU pooling, async scheduling and fault-tolerance claims are not supported. Neither brief mentions the ZK/blockchain half of the repo. Sound portfolio wording would be: a fork, co-developed with AdamSonja, of a prototype for verifiable distributed training; synchronous data-parallel SGD with a central coordinator averaging gradients from 3 PyTorch workers over Socket.IO; a Poseidon Merkle commitment over MNIST shards with a Circom Groth16 inclusion proof gating ETH reward claims on a local Hardhat contract; and Kausik built the real-time Next.js dashboard. Some dashboard values (CPU usage, gas, confirmations, block numbers, proof timing) are hardcoded or random. They should be described as demo or prototype values, not live telemetry. Gaps: commit diffs were only partially read because of truncation, and single_node_test/train.py, poseidon_merkle.js, the Verifier.sol source and the individual frontend panel components were not fetched."
+  },
+  {
+    "sources_fetched": [
+      {
+        "url": "https://api.github.com/users/kausikhussain/repos?per_page=100",
+        "ok": true,
+        "note": "Read in 4 offset chunks. Two relevant repos: 'CrowdSheild' (misspelled, JavaScript, created 2026-08-22) and 'TechNova-S3' (Kotlin, created 2026-08-23, description 'AI-powered predictive crowd safety & real-time crowd management platform'). No repo named CrowdShield/kumbh/nashik."
+      },
+      {
+        "url": "https://github.com/kausikhussain/CrowdShield",
+        "ok": false,
+        "note": "404. The real repo name is CrowdSheild (typo)."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/CrowdSheild",
+        "ok": true,
+        "note": "JavaScript, no description/homepage, created and last pushed 2026-08-22, 0 stars"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/CrowdSheild/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "75 files: backend/ (Node/Express/ws), frontend/ (React+Vite), edge_node/edge_analyzer.py, docs/"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/CrowdSheild/HEAD/README.md",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/CrowdSheild/HEAD/backend/package.json",
+        "ok": true,
+        "note": "deps: cors, express, ws only"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/CrowdSheild/HEAD/frontend/package.json",
+        "ok": true,
+        "note": "React 19, Vite 8, lucide-react, oxlint"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/CrowdSheild/contributors",
+        "ok": false,
+        "note": "403; git log shows a single author (kausikhussain), 22 commits all timestamped 2026-08-23 02:47-02:48 IST"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/TechNova-S3",
+        "ok": true,
+        "note": "Kotlin, created 2026-08-23T15:55Z, last pushed 2026-08-23T16:50Z, 0 stars, no homepage"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/TechNova-S3/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "83 files, single Android app module, package com.example"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/README.md",
+        "ok": false,
+        "note": "404. No README in the Android repo"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/build.gradle.kts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/gradle/libs.versions.toml",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/AI_ENGINE.md",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/COMMAND_CENTER.md",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/metadata.json",
+        "ok": true,
+        "note": "Google AI Studio app metadata, declares MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/.env.example",
+        "ok": true,
+        "note": "keys: API_BASE_URL, MAPBOX_ACCESS_TOKEN, FIREBASE_PROJECT_ID, WEBSOCKET_URL, DEMO_MODE. No GEMINI_API_KEY at HEAD"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/MainActivity.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/data/SimulationEngine.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/intelligence/services/MockCrowdIntelligenceService.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/data/RouteRepository.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/intelligence/risk/RiskEngine.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/intelligence/prediction/PredictionEngine.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/intelligence/simulation/VenueGraph.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/intelligence/explainability/RiskExplanationService.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/ui/citizen/PrivacyCenterScreen.kt",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/app/src/main/java/com/example/ui/components/VenueMapCanvas.kt",
+        "ok": true
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/TechNova-S3/contributors",
+        "ok": true,
+        "note": "kausikhussain 6, AKASHDAS73 1, Lilusethi592 1"
+      },
+      {
+        "url": "git clone https://github.com/kausikhussain/TechNova-S3 and https://github.com/kausikhussain/CrowdSheild (shallow clones in scratchpad, read and grep only, nothing executed)",
+        "ok": true,
+        "note": "Used for commit history, the removed Gemini code in commit 2bd5f51, repo-wide grep, and reading CrowdSheild backend files (cv_pipeline.js, graph_router.js, anonymizer.js, digital_twin_engine.js, forecast_engine.js, edge_analyzer.py)"
+      },
+      {
+        "url": "WebSearch: TechNova S3 2026 Grand Master Round finalist CrowdShield",
+        "ok": true,
+        "note": "No public result confirms 'TechNova S3', the 'Grand Master Round', or CrowdShield's finalist status"
+      }
+    ],
+    "projects": [
+      {
+        "name": "CrowdShield (Android app, repo TechNova-S3)",
+        "repo_url": "https://github.com/kausikhussain/TechNova-S3",
+        "live_url": "",
+        "last_activity": "2026-08-23 (all 8 commits on that one day; repo created and last pushed 2026-08-23)",
+        "one_line": "A Jetpack Compose Android prototype for crowd safety at Nashik Kumbh Mela 2027. It has a citizen persona (safety map, safe route, alerts, SOS, incident report, privacy center) and a command-center persona (predictions, SOP mitigation, incidents, responders, analytics, system health). All of it runs on a scripted, hardcoded demo-scene simulation.",
+        "verified_stack": [
+          "Kotlin 2.2.10 (gradle/libs.versions.toml)",
+          "Jetpack Compose with Material3 and the Compose BOM (app/build.gradle.kts)",
+          "Kotlin Coroutines 1.10.2: a CoroutineScope with delay loops in SimulationEngine.kt and MockCrowdIntelligenceService.kt",
+          "StateFlow/SharedFlow: private MutableStateFlow exposed with asStateFlow() in data/SimulationEngine.kt and read with collectAsState() in MainActivity.kt",
+          "lifecycle-viewmodel-compose is declared as a dependency, but no ViewModel class exists in the code",
+          "Room, Retrofit, OkHttp and Moshi are declared as dependencies, but grep finds no @Entity or Retrofit usage in app/src at HEAD",
+          "firebase-bom 34.17.0, firebase-ai and firebase-appcheck-recaptcha are declared, and the google-services plugin is applied, but no code at HEAD references Firebase or Gemini",
+          "Robolectric/Roborazzi tests: EngineLogicTest.kt plus template tests",
+          "applicationId com.aistudio.crowdshield.kcsmxp and the metadata.json/assets/.aistudio files show the project was scaffolded with Google AI Studio"
+        ],
+        "implemented_features": [
+          "Two personas (Citizen and Command Center) switched in MainActivity.kt, with an AppStage enum (SPLASH, ONBOARDING, MAIN) and a CitizenNavTab bottom bar. No Navigation Compose.",
+          "Citizen screens: CitizenHomeScreen, SafetyMapScreen, SafeRouteScreen, AlertCenterScreen, IncidentReportScreen, SosEmergencyScreen, PrivacyCenterScreen, MoreScreen (ui/citizen/)",
+          "Command-center panels: CommandCenterScreen, PredictionPanel, SopMitigationPanel, IncidentOperationsPanel, ResponderManagementPanel, AnalyticsPanel, EventTimelinePanel, SystemHealthPanel, ActionReviewModal (ui/command/)",
+          "Custom Compose Canvas venue map (ui/components/VenueMapCanvas.kt): hand-drawn Godavari river and paths, zones colored by risk from density, a +0/5/10/15 min prediction timeline selector, an animated pulsing critical zone and dashed route, plus responders and incidents",
+          "Scripted demo engine (data/SimulationEngine.kt) with nine DemoScene states, auto-play, speed control (DemoControlBar), a closed-loop 'execute SOP then reroute then recover' sequence, an event stream and audit log capped at 50 entries",
+          "Multilingual strings (core/localization/AppLanguage.kt, Strings.kt)",
+          "Weighted risk-scoring function (intelligence/risk/RiskEngine.kt): density 0.35, variance 0.25, bottleneck 0.20, turbulence 0.20, +20 counter-flow penalty, mapped to SAFE/ELEVATED/HIGH/CRITICAL. A bottleneck detector is in the same file. Added by contributor Lilu Sethi and unit-tested in EngineLogicTest.kt, but not wired into the UI.",
+          "Rule-based explanation strings (RiskExplanationService.kt). Template rules, not an LLM."
+        ],
+        "planned_features": [
+          "AI_ENGINE.md: the perception/ package is a 'Placeholder for computer vision ingestion integrations'",
+          "AI_ENGINE.md: a future ML model should implement PredictionModel and replace RuleBasedPredictionModel. The doc says the current engine should not be presented as an ST-GCN.",
+          "CameraX, Navigation Compose, Firestore, Auth, location and permissions dependencies are present but commented out in app/build.gradle.kts"
+        ],
+        "simulated_or_prototype_features": [
+          "Real-time crowd intelligence: simulated. Zone densities, flow speeds and counts are hardcoded literals per DemoScene in SimulationEngine.kt. There is no sensor, camera or network input. The 'last synced' heartbeat only increments a counter.",
+          "Density and movement analysis: simulated. No CameraX (commented out) and no image analysis. MockCrowdIntelligenceService.kt generates telemetry from scenario targets for one hardcoded zone ('gate_b'). Its comments say 'Tick every second for demo purposes' and 'simplified for demo'.",
+          "Predictive risk trends: in the UI, the 5/10/15 min predicted densities are hardcoded per scene, and reason strings cite 'ST-GCN-MODEL', but no model runs. A separate rule-based linear extrapolation (PredictionEngine.kt, 'Simple trend extrapolation for demo', hand-set confidence 0.65/0.40/0.15) exists but is only reachable through MockCrowdIntelligenceService, which nothing in the UI instantiates.",
+          "Digital twin visualization: a stylized, hand-drawn Canvas map with normalized coordinates. No Mapbox or Google Maps is used, and the code never calls it a 'digital twin'. COMMAND_CENTER.md uses the term in marketing prose.",
+          "Risk-weighted evacuation routing: NOT implemented as an algorithm. RouteRepository.getSafeRouteOptions returns two hardcoded routes (8 min/620 m and 11 min/890 m). It flips which route is recommended based on whether ZONE_B is HIGH or CRITICAL, and the '-84% risk' text is typed in. VenueGraph.kt stores riskWeight on its edges, but no code reads it and there is no pathfinding.",
+          "Privacy-conscious architecture: UI text only. PrivacyCenterScreen.kt shows static claims (Gaussian face blur before CLIP-EBC, no raw video storage, 30-day purge, mTLS 1.3, 'COMPLIANT' badge) with no code behind them.",
+          "System health metrics (38 ms latency, '16.4k msgs/s' Kafka throughput, Jetson edge nodes with 10.24.101.x IPs, 'INT8 TensorRT') are static strings",
+          "SOS session uses fixed coordinates (20.0063, 73.7903) and a battery value of 84",
+          "Gemini: commit 2bd5f51 ('feat: implement Gemini crowd safety analysis', by Kausik) added a Retrofit REST client for the Gemini API (data/gemini/CrowdSafetyAnalysisRepository.kt, GeminiApiService.kt) with zone-risk analysis, mitigation, triage, assistant and advisory prompts, plus a local fallback when no key is set. The next commit, f8ff5d3 by AKASHDAS73, deleted these files, and they are absent at HEAD. That code used Retrofit/REST, not the Firebase AI Logic SDK, and no UI file called it."
+        ],
+        "architecture_notes": "Single Android module, package com.example. MainActivity.kt holds all UI state with remember/mutableStateOf and collects StateFlows from a singleton SimulationEngine.getInstance() (data/SimulationEngine.kt, about 800 lines), which acts as the data source for every screen. Repositories in data/ (RouteRepository, MockAnalyticsRepository via AnalyticsRepository.kt, CommandRepository, IncidentRepository, ResponderRepository, SystemHealthRepository) wrap that engine. A separate, decoupled 'intelligence' package (intelligence/risk/RiskEngine.kt, prediction/PredictionEngine.kt, simulation/SimulationEngines.kt, simulation/VenueGraph.kt, scenarios/ScenarioEngine.kt, services/CrowdIntelligenceService.kt interface with MockCrowdIntelligenceService.kt, explainability/RiskExplanationService.kt) was added by a teammate and is covered by EngineLogicTest.kt, but no UI code instantiates it. Models are in core/model/Models.kt and intelligence/models/Models.kt. There is no ViewModel layer, so the MVVM claim is not supported. Docs: AI_ENGINE.md (accurate about simulation) and COMMAND_CENTER.md (aspirational: Jetson edge nodes, Farnebäck optical flow, ST-GCN, LoRa mesh, 16.4k msg/s, none of which is implemented).",
+        "engineering_details": [
+          "RiskEngine weighted score: densityScore=min(100, density/5*100), varianceScore=min(100, variance/1.0*100), bottleneckScore as given, turbulence*100. raw = 0.35d + 0.25v + 0.20b + 0.20t + (counterFlow ? 20 : 0), clamped 0-100. Levels: SAFE<=25, ELEVATED 26-50, HIGH 51-75, CRITICAL>=76.",
+          "BottleneckDetection: flags a bottleneck when capacityRatio>0.8 AND density>3.0 AND flowSpeed<0.5. score=capacityRatio*density*10, capped at 100.",
+          "RuleBasedPredictionModel: linear extrapolation using the last two samples, predicted=latest+trend*horizonMinutes for 5/10/15 min. Rolling window of 20. Confidence = max(0.1, 0.9-0.05*h).",
+          "SimulationEngine: MutableStateFlow/StateFlow per state, MutableSharedFlow(replay=50) event stream, CoroutineScope(Dispatchers.Default+SupervisorJob()), auto-play delay 4500/speed ms",
+          "VenueMapCanvas: rememberInfiniteTransition pulse (0.9 to 1.3 over 1200 ms) and route dash phase animation. Zone risk thresholds 4.2/3.5/2.6 ped/m².",
+          "VenueGraph: 11 nodes and 7 directed edges with distance and riskWeight. Three nodes have no edges. No traversal algorithm."
+        ],
+        "collaborators_or_team": "3 contributors per the GitHub API and git log: kausikhussain (Kausik; initial AI Studio scaffold of about 7,260 lines in commit c8ff414, the later-removed Gemini commit, and merges), AKASHDAS73 (one commit of about 3,000 lines adding the command-center panels, repositories and SimulationEngine expansion, and deleting the Gemini files), and Lilu Sethi / lilusethi592-cpu (the intelligence engine and AI_ENGINE.md). The portfolio should not present this as solo work.",
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "CameraX: not used. Its dependencies are commented out in app/build.gradle.kts, and no camera code exists. 'Density & movement analysis with CameraX' is unsupported.",
+          "Gemini AI: no Gemini code exists at HEAD. A Retrofit-based Gemini REST integration was committed and then deleted the same day (commit 2bd5f51 added it, f8ff5d3 removed it). It was never wired into the UI.",
+          "Firebase AI Logic: the firebase-ai dependency is declared, but no code calls it. The only Gemini code that ever existed used Retrofit, not Firebase AI Logic.",
+          "MVVM: there are no ViewModel classes. State lives in MainActivity composables and a singleton SimulationEngine. 'MVVM' is not supported. StateFlow and Coroutines are supported.",
+          "Real-time crowd intelligence: all data is hardcoded scripted demo scenes, not real-time.",
+          "Predictive risk trends: UI predictions are hardcoded per scene and labelled 'ST-GCN', but no ML model exists. AI_ENGINE.md says the engine should not be presented as ST-GCN.",
+          "Risk-weighted evacuation routing: the Android app returns two hardcoded routes. No pathfinding exists, and VenueGraph's riskWeight is never read.",
+          "Digital twin: the Android app has a hand-drawn Canvas map, not a data-driven twin.",
+          "Privacy-conscious architecture: the Android app only displays privacy claims on a static screen.",
+          "'TechNova S3 2026 Grand Master Round Finalist': no source confirms finalist status. The repo name 'TechNova-S3' and a MoreScreen label 'TechNova Grand Master Architecture Specs' show the work was made for TechNova, but not the result. A web search found nothing.",
+          "Team: the brief implies sole authorship, but the repo has 3 contributors, and significant parts (the intelligence engine and command-center panels) were written by teammates.",
+          "The app was scaffolded with Google AI Studio (applicationId com.aistudio.crowdshield.kcsmxp, assets/.aistudio, metadata.json). Not a contradiction, but relevant context for authorship claims."
+        ]
+      },
+      {
+        "name": "CrowdShield web platform (repo CrowdSheild, companion/earlier version)",
+        "repo_url": "https://github.com/kausikhussain/CrowdSheild",
+        "live_url": "",
+        "last_activity": "2026-08-22/23 (22 commits, all timestamped 2026-08-23 02:47-02:48 IST, i.e. pushed as a batch)",
+        "one_line": "A Node.js/Express + WebSocket backend, React/Vite ICCC dashboard and citizen web app, and Python edge-node simulator for a crowd-crush early-warning demo aimed at Maha Kumbh 2027. Crowd and CV data are simulated, but the risk-weighted Dijkstra router and HMAC track-ID pseudonymization are real code.",
+        "verified_stack": [
+          "Node.js, Express, ws (WebSockets), cors (backend/package.json)",
+          "React 19, Vite 8, lucide-react, oxlint (frontend/package.json)",
+          "Python 3 stdlib edge simulator (edge_node/edge_analyzer.py: hashlib, urllib, random)",
+          "Node crypto HMAC-SHA256 (backend/src/privacy/anonymizer.js)"
+        ],
+        "implemented_features": [
+          "Express REST API (backend/src/routes/api.js, 281 lines) plus a WebSocketServer broadcasting telemetry every 2 s (backend/src/server.js)",
+          "Risk-weighted Dijkstra safest-route search (backend/src/routing/graph_router.js). Edge cost = distance * (1 + 1.2*max(0, density-1)^1.6) * (1 + 3.5*riskScore). Blocked edges cost Infinity. Returns path, distance, density-adjusted ETA (1.2 down to 0.4 m/s) and a generated explanation string.",
+          "Forecast engine with +5/+10/+15 min projections from the density rate of change over a 30-snapshot window, falling back to an inflow-outflow proxy (backend/src/ai/forecast_engine.js)",
+          "Physics-inspired risk engine (backend/src/ai/physics_risk_engine.js, not read in detail. The README describes a Helbing-style pressure proxy, velocity variance and turbulence index on a 5-tier scale.)",
+          "Track-ID pseudonymization with HMAC-SHA256 ('ANON-' + 10 hex chars), plus a detection sanitizer that strips biometric fields (backend/src/privacy/anonymizer.js). The edge simulator uses salted SHA-256.",
+          "Digital-twin venue data model of zones, gates, bridges and cameras with coordinates (backend/src/simulation/digital_twin_engine.js) and a what-if scenario manager (scenario_manager.js), surfaced in frontend DigitalTwinSandbox.jsx",
+          "Frontend views: ICCC dashboard, venue maps, camera grid/wall, alert triage, early-warning panel, AI model center, voice command center, event replay, edge network monitor, citizen app, i18n context",
+          "RBAC module (backend/src/auth/rbac.js), alert manager, incident summarizer, multilingual engine, replay service",
+          "Test scripts backend/tests/run_tests.js and verify_e2e_apis.js"
+        ],
+        "planned_features": [],
+        "simulated_or_prototype_features": [
+          "Computer vision: backend/src/ai/cv_pipeline.js generates random bounding boxes, confidences, velocity vectors, a 4x4 flow grid and inference latency with Math.random. Its 'YOLOv8-Crowd-Nano-Edge' model name is only a label, and no model runs.",
+          "Edge node: edge_analyzer.py runs 'process_synthetic_frame' ('Simulates edge vision inference'). It only pings /api/status and never POSTs telemetry. The offline buffer is an in-memory Python list, not SQLite.",
+          "README claims a 'local SQLite buffer' of 5,000 frames, but grep finds no sqlite in backend/src",
+          "Zone baseline metrics in scenario_manager.js are randomized",
+          "Anonymizer.getComplianceStatus() returns hardcoded booleans (dpdpActCompliant: true, 'TLS 1.3 / AES-256-GCM'). These are declarations, not verified controls."
+        ],
+        "architecture_notes": "backend/src/server.js runs Express plus a ws WebSocketServer on port 5000 and broadcasts live telemetry every 2 s. Modules: ai/ (cv_pipeline, forecast_engine, physics_risk_engine), routing/graph_router.js, simulation/ (digital_twin_engine, scenario_manager), alerts/, assistant/ (voice_safety_ai, incident_summarizer), auth/rbac.js, db/store.js (in-memory store), i18n/, offline/edge_sync_gateway.js, privacy/anonymizer.js, replay/. The frontend is a Vite React SPA (frontend/src/App.jsx, context/AppContext.jsx, services/api.js, and component folders dashboard/, digital_twin/, cameras/, citizen/, replay/, edge/, docs/TechNovaDocs.jsx). The Python edge simulator is in edge_node/. docs/ holds ARCHITECTURE.md, API_SPEC.md, PRIVACY_DPDP.md, PITCH_DECK.md and EVALUATION_MATRIX.md ('TechNova Round-2 Grand Master Traceability & Evaluation Matrix').",
+        "engineering_details": [
+          "GraphRouter.calculateEdgeCost: distance * (1 + (max(0, density-1))^1.6 * 1.2) * (1 + riskScore*3.5), with Infinity for blocked edges, solved by O(V^2) Dijkstra",
+          "Route risk level is the maximum over traversed zones: >=0.7 HIGH, >=0.45 ELEVATED, else LOW",
+          "Anonymizer.hashTrackId = 'ANON-' + HMAC-SHA256(salt, id).hex[0:10]",
+          "WebSocket broadcast via setInterval(broadcastLiveTelemetry, 2000)"
+        ],
+        "collaborators_or_team": "Single author in git log (kausikhussain). The contributors API returned 403.",
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "This repo is a JavaScript/React/Node web platform, not the Kotlin Android app the brief describes, and it contains no Gemini, Firebase or CameraX code",
+          "The digital twin venue data is 'VENUE_KUMBH_PRAYAGRAJ_2027' / 'Prayagraj Kumbh Sector 4-5 & Triveni Sangam', not Nashik (though zone and camera names such as Ram Ghat also appear)",
+          "The repo name is misspelled 'CrowdSheild', so the link https://github.com/kausikhussain/CrowdShield returns 404"
+        ]
+      }
+    ],
+    "profile_facts": [
+      {
+        "claim": "GitHub user kausikhussain owns a Kotlin repo 'TechNova-S3' described as 'AI-powered predictive crowd safety & real-time crowd management platform', created and last pushed 2026-08-23",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/TechNova-S3",
+        "matches_brief": true
+      },
+      {
+        "claim": "The Android CrowdShield repo has 3 contributors: kausikhussain (6 commits including merges), AKASHDAS73 (1), Lilusethi592 (1)",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/TechNova-S3/contributors",
+        "matches_brief": false
+      },
+      {
+        "claim": "metadata.json names the app 'CrowdShield: AI-Powered Predictive Crowd Safety and Early Warning Platform for Nashik Kumbh Mela 2027'",
+        "evidence_url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/metadata.json",
+        "matches_brief": true
+      },
+      {
+        "claim": "No public source confirms 'TechNova S3 2026 Grand Master Round Finalist'. The repos only show the project was built for TechNova (repo name TechNova-S3, a 'TechNova Grand Master Architecture Specs' label in MoreScreen.kt, and a 'TechNova Round-2 Grand Master' evaluation matrix in the web repo docs).",
+        "evidence_url": "https://raw.githubusercontent.com/kausikhussain/CrowdSheild/HEAD/docs/EVALUATION_MATRIX.md",
+        "matches_brief": false
+      },
+      {
+        "claim": "A separate web version of CrowdShield exists in the repo 'CrowdSheild' (misspelled; JavaScript, Node/React/Python), single author",
+        "evidence_url": "https://github.com/kausikhussain/CrowdSheild",
+        "matches_brief": false
+      }
+    ],
+    "other_notes": "Bottom line for the portfolio: CrowdShield exists publicly in two repos. The Android app at https://github.com/kausikhussain/TechNova-S3 matches the brief's platform, but it is a UI and demo prototype driven entirely by hardcoded, scripted simulation scenes. CameraX, Gemini and Firebase AI Logic are not used at HEAD. CameraX is commented out. A Retrofit-based Gemini integration was added and then deleted the same day. firebase-ai is declared but never called. There are no ViewModels, so the MVVM claim fails; Compose, StateFlow and Coroutines are accurate. Evacuation routing in the Android app is two hardcoded routes, and the privacy features there are display text only. The web repo https://github.com/kausikhussain/CrowdSheild has the stronger real algorithms: a risk-weighted Dijkstra router, HMAC track-ID pseudonymization, a trend-based forecast engine, and a WebSocket telemetry broadcast. Its CV and edge data are randomly generated. Safe phrasing: 'Android prototype (Kotlin, Jetpack Compose, StateFlow, Coroutines) for a crowd-safety concept for Nashik Kumbh Mela 2027, with simulated crowd scenarios, a weighted risk-scoring engine and a predictive-timeline map. Built in a 3-person team for TechNova S3.' Add 'finalist' only if the owner can supply proof such as a certificate or an organizer post. Avoid 'real-time', 'CameraX', 'Gemini-powered', 'digital twin', 'ST-GCN' and 'risk-weighted routing' for the Android app unless the scope is clearly marked as simulated or companion-web-repo work. Clones used for verification are at C:\\Users\\ksebu\\AppData\\Local\\Temp\\claude\\a1490fff410bdd8b\\760389a8-910c-4792-bbd6-50b869430447\\scratchpad\\repos\\ (read and grep only, nothing executed)."
+  },
+  {
+    "sources_fetched": [
+      {
+        "url": "https://api.github.com/repos/kausikhussain/TripSync",
+        "ok": true,
+        "note": "homepage https://trip-sync-omega.vercel.app; TypeScript; created 2026-03-06, last push 2026-04-05; no description/topics; 0 stars"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/TripSync/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "55 files, not truncated"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/TripSync/contributors",
+        "ok": true,
+        "note": "kausikhussain only, 10 commits"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/README.md",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/server/server.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/server/sockets/tripSocket.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/server/models/Trip.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/server/routes/tripRoutes.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/client/package.json",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/server/package.json",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/client/app/trip/[tripId]/page.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/client/hooks/useSocket.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/client/store/useTripStore.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/.env.example",
+        "ok": true
+      },
+      {
+        "url": "https://trip-sync-omega.vercel.app",
+        "ok": true,
+        "note": "Landing page loads: 'TripSync - Real-Time Collaborative Travel Checklist', CTAs Start a New Trip / Join with Code. Backend availability not tested."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/UberClone",
+        "ok": true,
+        "note": "homepage null; TypeScript; created 2026-03-11, last push 2026-04-11; 0 stars"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/UberClone/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "62 files, not truncated"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/UberClone/contributors",
+        "ok": true,
+        "note": "kausikhussain only, 33 commits"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/README.md",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/package.json",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/client/package.json",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/sockets/socket.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/client/src/components/Map.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/server.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/controllers/ride.controller.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/routes/payment.routes.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/client/src/pages/RiderDashboard.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/client/src/pages/DriverDashboard.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/controllers/auth.controller.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/docker/docker-compose.yml",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/models/Driver.model.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/server/models/Ride.model.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/client/src/store/useRideStore.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/UberClone/HEAD/client/.env.example",
+        "ok": true
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform",
+        "ok": true,
+        "note": "description 'An E-learning website for students, faculty and admin of college environment'; homepage https://e-learning-platform-navy.vercel.app; created 2025-04-05; last push 2026-03-06"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/git/trees/HEAD?recursive=1",
+        "ok": true,
+        "note": "Truncated: repo commits node_modules (legacy_app/node_modules); only first 100k of ~907k chars read. Used contents API and subtree listings instead."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/contents/",
+        "ok": true
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/contents/src",
+        "ok": true
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/git/trees/8ca674f10824601e79a1c0e5b5f8733d4101f5ac?recursive=1",
+        "ok": true,
+        "note": "src/app tree"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/contents/legacy_app",
+        "ok": true
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/contents/legacy_app/pravaah-backend",
+        "ok": true
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/contents/legacy_app/pravaah-backend/routes",
+        "ok": false,
+        "note": "HTTP 403 (GitHub API rate limit likely)"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/contributors",
+        "ok": true,
+        "note": "kausikhussain, 1 commit"
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/E-learning-platform/commits?per_page=20",
+        "ok": true,
+        "note": "Only 1 commit: bf54dc5 'Initialize project' 2026-03-06 by kausikhussain (name kausik1314). Pre-2026 history not present."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/README.md",
+        "ok": true,
+        "note": "Unmodified create-next-app boilerplate"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/package.json",
+        "ok": true,
+        "note": "name 'temp_next'"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/app/api/ai-recommendations/route.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/app/api/auth/login/route.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/app/api/auth/register/route.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/models/User.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/models/Course.ts",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/app/student/page.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/app/faculty/page.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/src/app/admin/page.tsx",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/legacy_app/index.html",
+        "ok": true,
+        "note": "'Pravaah LMS', footer '© 2025 Pravaah LMS' and 'Developed with by Team Phoenix Debuggers'"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/legacy_app/package.json",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/legacy_app/pravaah-backend/server.js",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/E-learning-platform/HEAD/legacy_app/script.js",
+        "ok": true
+      },
+      {
+        "url": "https://e-learning-platform-navy.vercel.app",
+        "ok": false,
+        "note": "HTTP 404 Not Found as of 2026-11-07"
+      },
+      {
+        "url": "https://www.iitbbs.ac.in/wp-content/uploads/2025/05/Press-Release-‘Pravaah-The-Cultural-Technopreneurship-Annual-Fest-of-IIT-Bhubaneswar-inaugurated-with-grandeur.pdf",
+        "ok": true,
+        "note": "IIT Bhubaneswar press release: Pravaah'25 ran 3-6 April 2025, day 2 included an 'ML Hackathon, Web Hackathon, and Startup Expo'"
+      },
+      {
+        "url": "WebSearch: \"Phoenix Debuggers\" OR \"Pravaah\" IIT Bhubaneswar hackathon 2025",
+        "ok": true,
+        "note": "No public result linking Team Phoenix Debuggers or Kausik to the hackathon or to any result/placement"
+      }
+    ],
+    "projects": [
+      {
+        "name": "TripSync",
+        "repo_url": "https://github.com/kausikhussain/TripSync",
+        "live_url": "https://trip-sync-omega.vercel.app",
+        "last_activity": "Last push 2026-04-05 (created 2026-03-06)",
+        "one_line": "Real-time collaborative group trip packing checklist: create or join a trip by a 6-character code, add, assign and check off items, log expenses, and see a shared activity feed, all synced live over Socket.io.",
+        "verified_stack": [
+          "Next.js 16.1.6 (App Router) per client/package.json (README says Next.js 14)",
+          "React 19.2.3",
+          "TypeScript",
+          "Zustand 5 (with persist middleware)",
+          "Tailwind CSS v4",
+          "shadcn/ui + Radix UI primitives",
+          "Framer Motion",
+          "socket.io-client 4.8",
+          "qrcode.react",
+          "html2pdf.js",
+          "canvas-confetti",
+          "next-themes (dark/light toggle)",
+          "date-fns",
+          "Node.js + Express 4",
+          "Socket.io 4.7",
+          "MongoDB via Mongoose 7",
+          "Vercel (frontend homepage); Render (server fallback URL https://tripsync-ubtj.onrender.com in useSocket.ts, /health endpoint comment mentions Render)"
+        ],
+        "implemented_features": [
+          "Create a trip (POST /api/trip/create) with name, start and end dates and admin name; server generates a 6-char trip code (crypto.randomBytes(3) hex, uppercased) and member IDs ('mem_' + 8 chars of a UUID)",
+          "Join a trip by code (POST /api/trip/join); rejects duplicate member names (case-insensitive)",
+          "Fetch a trip (GET /api/trip/:tripId); delete a trip (DELETE, allowed only when the query memberId equals creatorId)",
+          "Real-time sync with Socket.io rooms per trip: client emits join_trip, add_item, delete_item, toggle_item, assign_item, add_expense, delete_expense; server broadcasts member_joined, item_added, item_deleted, item_checked, item_assigned, expense_added, expense_deleted, activity_logged",
+          "Packing checklist grouped into hardcoded categories (Clothes, Electronics, Essentials, Documents); claim (self-assign) an item; delete limited in UI to admin or the person who added it",
+          "Expense log (description, amount, paidBy, date) with delete for admin or payer",
+          "Activity feed persisted on the trip document (capped at the 100 most recent entries)",
+          "Live packing progress bar (checked/total) with a confetti and toast celebration at 100%",
+          "Invite dialog with QR code linking to /join?id=<tripId>",
+          "Export dashboard to PDF via html2pdf.js",
+          "Connection status indicator ('Live Sync Active' / 'Connecting...') driven by socket connect/disconnect",
+          "Client session persistence (currentTrip, currentUser) in localStorage via Zustand persist",
+          "Dark/light theme toggle",
+          "Deployed landing page reachable at the homepage URL"
+        ],
+        "planned_features": [],
+        "simulated_or_prototype_features": [
+          "Online presence dots in the Travelers panel are explicitly mocked (the code comment says it assumes everyone is online), so there is no real presence tracking",
+          "No expense splitting or settlement: expenses are a plain list",
+          "Currency hardcoded as '$'",
+          "No real authentication: identity is a client-held memberId; there are no tokens or sessions. GET /:tripId returns all memberIds including the creator's, so admin-only delete is not actually protected",
+          "Socket handlers trust client-supplied names/IDs and do read-modify-write saves (possible lost updates under concurrency)",
+          "No reconnection handling beyond socket.io-client defaults (join_trip is re-sent on each connect)"
+        ],
+        "architecture_notes": "Monorepo with /client (Next.js) and /server (Express + Socket.io). server/server.js: Express + http server + Socket.io (CORS), /health endpoint, mounts routes/tripRoutes.js at /api/trip, calls setupSocketEvents(io) from sockets/tripSocket.js, connects Mongoose to MONGODB_URI. server/models/Trip.js: a single Trip document with embedded members[] (memberId, name, role admin|member), items[] (itemId, itemName, category, checked, addedBy, checkedBy, assignedTo), expenses[], activities[]; unique tripId. Client: client/app/{page,create,join,trip/[tripId]}/page.tsx; client/hooks/useSocket.ts holds a module-level socket (io(NEXT_PUBLIC_SERVER_URL or Render fallback)) and maps server events to store actions; client/store/useTripStore.ts is a Zustand store with dedupe-by-ID actions (so echoed events are idempotent). Data flow: UI emits socket event, server mutates Mongo doc, logs activity, broadcasts to the trip room, every client's store updates. Housekeeping leftovers: duplicate client/src/app boilerplate and a committed client/ts_errors.txt.",
+        "engineering_details": [
+          "Socket.io room-per-trip broadcast model; 7 client-to-server events and 8 server-to-client events (names above)",
+          "Activity log capped at 100 entries via a logActivity helper that prepends",
+          "Idempotent client store reducers (skip if itemId/expenseId/activityId/memberId already present)",
+          "Trip code: crypto.randomBytes(3).toString('hex').toUpperCase(), so 6 hex chars (code comment says alphanumeric); uniqueness relies on the Mongo unique index, with no retry on collision",
+          "Zustand persist with partialize to keep currentTrip and currentUser only",
+          "QR invite (qrcode.react, error level H, logo overlay); PDF export via dynamic import of html2pdf.js",
+          "Item schema declares category and checked twice (minor schema bug)"
+        ],
+        "collaborators_or_team": "Solo: GitHub contributors API lists only kausikhussain (10 commits).",
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "'Travel platform' overstates scope: the repo and live site describe a 'Real-Time Collaborative Travel Checklist' (packing list + expenses + activity feed). There is no itinerary, booking, maps or location feature.",
+          "README says Next.js 14, but client/package.json pins next 16.1.6 and React 19.2.3; cite Next.js 16 (or just 'Next.js').",
+          "No authentication exists. Do not claim secure auth or role-based access control beyond a client-side admin/member role flag.",
+          "'Who is online' presence is mocked in the code. Do not claim live presence.",
+          "No expense splitting. Do not claim bill splitting."
+        ]
+      },
+      {
+        "name": "Uber Clone (RideFlow)",
+        "repo_url": "https://github.com/kausikhussain/UberClone",
+        "live_url": "",
+        "last_activity": "Last push 2026-04-11 (created 2026-03-11)",
+        "one_line": "Ride-booking app (branded 'RideFlow' in the README) with separate rider and driver dashboards, JWT auth, Google Maps pickup/destination search and routing, geospatial driver matching in MongoDB, and Socket.io ride dispatch and live driver-location updates.",
+        "verified_stack": [
+          "React 19 + Vite 7 + TypeScript (client/package.json)",
+          "React Router 7",
+          "Zustand 5",
+          "Tailwind CSS v4 (@tailwindcss/vite)",
+          "Framer Motion",
+          "Axios",
+          "socket.io-client 4.8",
+          "Google Maps via @react-google-maps/api (GoogleMap, DirectionsRenderer, Places Autocomplete); env VITE_GOOGLE_MAPS_KEY",
+          "Node.js + Express 5.2",
+          "Socket.io 4.8",
+          "MongoDB via Mongoose 9 (2dsphere index, $nearSphere)",
+          "mongodb-memory-server (fallback when MONGO_URI is unset)",
+          "jsonwebtoken 9 (JWT)",
+          "bcrypt 6",
+          "Docker Compose (MongoDB service only)",
+          "MIT license, CONTRIBUTING.md"
+        ],
+        "implemented_features": [
+          "Register and login with bcrypt (10 salt rounds) and JWT ({id, role}, 30-day expiry); rider/driver roles; a driver profile (vehicleType, vehicleNumber, licenseNumber) is created at signup",
+          "Protected REST API: /api/auth, /api/ride (POST /ride/request, GET /ride/rider-rides, GET /ride/driver-rides, ride status by id), /api/driver (PATCH /driver/availability, PATCH /driver/location), /api/payment",
+          "Socket.io handshake authentication: JWT in socket.handshake.auth.token, verified by io.use middleware; each user joins a personal room keyed by user id",
+          "Driver matching: request_ride runs a MongoDB $nearSphere query on Driver.currentLocation (2dsphere index) for isAvailable drivers within 5 km and emits ride_request to each",
+          "Ride lifecycle over sockets: driver_accept -> ride_accepted to rider plus cancel_ride_request to other drivers; ride_status_update -> ride_status_changed; status enum REQUESTED, ACCEPTED, DRIVER_EN_ROUTE, STARTED, COMPLETED, CANCELLED; the driver is marked available again on COMPLETED",
+          "Live driver location relay: driver_location_update -> driver_location to the rider while the ride is active; also persisted as a GeoJSON Point on the Driver document",
+          "Rider UI: Google Places Autocomplete for pickup and destination, map with pickup/destination/driver markers, route drawn via Google DirectionsService/DirectionsRenderer, map pans to the driver",
+          "Driver UI: online/offline toggle, incoming request accept/reject, status buttons (Head to Pickup, Start Trip, Collect fare, Completed)",
+          "Ride history pages for rider and driver",
+          "Server-side fare formula: round(50 + km*15 + 10) INR when the client does not supply a fare",
+          "Zero-config dev database: if MONGO_URI is missing, the server starts an in-memory MongoDB via mongodb-memory-server"
+        ],
+        "planned_features": [
+          "Code comment: re-dispatch or search further when all drivers reject (driver_reject is a log-only stub)",
+          "Code comment: use the Mapbox/Google distance matrix instead of the simplified distance",
+          "Code comment: use navigator.geolocation for real driver location 'in production'"
+        ],
+        "simulated_or_prototype_features": [
+          "Payments are simulated: POST /api/payment/process waits 1.5 s via setTimeout and saves a Payment marked COMPLETED (code comments 'Simulate real payment processing delay', 'MOCK: Auto Complete'). No Stripe/Razorpay. The rider UI has no payment step.",
+          "Driver movement is simulated: the driver starts at hardcoded NYC coordinates and a setInterval moves the marker 5% toward the target every 5 s; navigator.geolocation is not used",
+          "Surge pricing is random (Math.random() > 0.4 on mount), not demand-based",
+          "Distance is a flat Euclidean approximation (degrees * 111), not haversine or road distance; the code calls it 'simplified for testing'",
+          "Fare is computed client-side and trusted by the server (only a 50 minimum is enforced); the RIDE50 promo code is validated client-side only",
+          "Driver earnings and stats are hardcoded (1250, 8 trips, 4.5 h, '+12%')",
+          "Ratings UI is not persisted (local state only)",
+          "Share-trip link uses the hardcoded domain rideflow.app/track/<id> with no matching route",
+          "Docker Compose runs only MongoDB, not the app",
+          "No authorization checks on socket events (any socket can accept or update any ride); the JWT secret has a hardcoded fallback; first-accept race is not guarded; isAvailable is not set to false on accept"
+        ],
+        "architecture_notes": "Monorepo: client/ (Vite React SPA) and server/ (Express). server/server.js: CORS (CLIENT_URL), express.json, mounts /api/auth, /api/ride, /api/driver, /api/payment; connectDB uses MONGO_URI or mongodb-memory-server; http server + Socket.io wired to sockets/socket.js. MVC-style layout: server/controllers/{auth,driver,ride}.controller.js, server/middleware/auth.middleware.js (JWT protect), server/models/{User,Driver,Ride,Payment}.model.js, server/routes/*.routes.js. Client: src/pages/{Home,Login,Signup,RiderDashboard,DriverDashboard,RideHistory,Profile,Help}.tsx, src/components/Map.tsx (Google Maps), src/services/{api.ts (Axios, VITE_API_URL), socket.ts (VITE_SOCKET_URL)}, src/store/{useAuthStore,useRideStore,useToastStore}.ts. Flow: the rider creates a Ride via REST (POST /ride/request), then emits request_ride; the server geo-queries nearby available drivers and emits ride_request to their rooms; the driver accepts; status and location events stream back to the rider's room.",
+        "engineering_details": [
+          "Socket.io JWT handshake middleware (io.use) plus per-user rooms",
+          "MongoDB geospatial matching: 2dsphere index on Driver.currentLocation; $nearSphere with $maxDistance 5000 m and isAvailable: true",
+          "Coordinates stored as GeoJSON [lng, lat]",
+          "Ride status state machine enum: REQUESTED -> ACCEPTED -> DRIVER_EN_ROUTE -> STARTED -> COMPLETED (plus CANCELLED)",
+          "mongodb-memory-server auto-fallback for zero-config local development",
+          "Google DirectionsService route rendering, Places Autocomplete with geometry -> [lng, lat]",
+          "Fare: 50 base + 15/km + 10 flat time charge (INR)"
+        ],
+        "collaborators_or_team": "Solo: GitHub contributors API lists only kausikhussain (33 commits).",
+        "screenshots_or_media_urls": [
+          "https://github.com/kausikhussain/UberClone/blob/HEAD/client/public/hero.png (in repo; contents not inspected)"
+        ],
+        "contradictions_with_brief": [
+          "No live/deployed URL: the repo homepage field is null and the README lists no deployment. Do not present it as live.",
+          "README claims Mapbox / Mapbox GL JS (and says a Mapbox token is needed), but the code uses Google Maps (@react-google-maps/api, VITE_GOOGLE_MAPS_KEY). The portfolio should say Google Maps.",
+          "'Full-stack ride booking' is supported, but payments are mocked, driver GPS movement is simulated, surge is random and earnings are hardcoded. Do not claim real payments, real-time GPS tracking from devices, or dynamic/demand pricing.",
+          "README 'Smart Fare Estimator: dynamic pricing based on distance and estimated travel time' is overstated: distance is Euclidean and the time charge is a flat 10.",
+          "README 'Instant Matching Engine connects riders with the nearest drivers': the query broadcasts to all available drivers within 5 km (not only the nearest), and the first to accept wins.",
+          "README describes Docker Compose as DevOps tooling; it only containerizes MongoDB.",
+          "README 'Payload Encryption' is actually bcrypt password hashing."
+        ]
+      },
+      {
+        "name": "E-Learning Platform (Pravaah LMS)",
+        "repo_url": "https://github.com/kausikhussain/E-learning-platform",
+        "live_url": "https://e-learning-platform-navy.vercel.app (listed in repo homepage, returned HTTP 404 on 2026-11-07)",
+        "last_activity": "Repo created 2025-04-05; only one commit in history ('Initialize project', 2026-03-06)",
+        "one_line": "College LMS with student, faculty and admin portals. It contains an original 2025 static HTML/Tailwind prototype ('Pravaah LMS' by Team Phoenix Debuggers, with a small Express/Mongoose backend) and a 2026 Next.js rewrite with JWT auth, role-based dashboards and a keyword-based course recommender.",
+        "verified_stack": [
+          "Next.js 16.1.6 (App Router, API routes) + React 19.2.3 + TypeScript (root package.json, name 'temp_next')",
+          "Tailwind CSS v4",
+          "Framer Motion, lucide-react",
+          "MongoDB via Mongoose 9 (src/lib/mongoose.ts, src/models/User.ts, src/models/Course.ts)",
+          "bcrypt + jsonwebtoken",
+          "Legacy app: static HTML pages + Tailwind CSS 2.2.19 via CDN + vanilla JS; legacy_app/pravaah-backend is Express (body-parser, cors) + Mongoose 8"
+        ],
+        "implemented_features": [
+          "Register (POST /api/auth/register) with bcrypt (10 rounds) and role student|faculty|admin; returns a JWT (1-day expiry)",
+          "Login (POST /api/auth/login) with bcrypt.compare; returns a JWT plus a user object in the response body (stored in localStorage by the client)",
+          "Role-based dashboards at /student, /faculty, /admin with client-side redirect guards (token/role read from localStorage)",
+          "Student 'AI Course Advisor' form calling POST /api/ai-recommendations",
+          "Mongoose models: User (name, email, password, role) and Course (title, description, subjectArea, facultyId, thumbnail)",
+          "Legacy 2025 prototype: static pages for home, login, register, student, faculty, admin, assignment, performance reports and contact, with bundled course PDFs (Java OOP, C, C++, web dev, app dev, Python for data science); Express backend with /api/login, /api/register, /api/contact routes"
+        ],
+        "planned_features": [
+          "Code comment in ai-recommendations: 'In a real-world scenario, you would integrate Google Gemini, OpenAI, or a custom NLP model here.'"
+        ],
+        "simulated_or_prototype_features": [
+          "'AI' recommendations are mocked: keyword matching on subjectArea returns hardcoded course lists with hardcoded match percentages after an artificial 1.5 s delay (code comments: 'Simulated AI recommendation engine', 'mock \"AI\" recommendation logic', 'Simulate AI processing delay for realism'). No LLM/ML is used.",
+          "Student dashboard courses are placeholders ('Course 1 Overview', 'Course 2 Overview' with computed fake progress 40%/70%)",
+          "Faculty dashboard stats are hardcoded (124 students, 38 pending assignments, 4 courses); Create Course / Upload Materials / View Roster / Grade Exams buttons have no handlers",
+          "Admin dashboard stats and activity logs are hardcoded (1,842 users etc.)",
+          "No course CRUD API exists even though a Course model is defined",
+          "Route protection is client-side only (localStorage); users can self-assign the admin role at registration; JWT secret has a hardcoded fallback",
+          "Legacy script.js only shows alert() dialogs (schedule/report buttons); the comment says fetch could be added"
+        ],
+        "architecture_notes": "Root is a Next.js app: src/app/{page,login,register,student,faculty,admin}/page.tsx, src/app/api/auth/{login,register}/route.ts, src/app/api/ai-recommendations/route.ts, src/components/Navbar.tsx, src/lib/{mongoose.ts,utils.ts}, src/models/{User.ts,Course.ts}. legacy_app/ holds the original multi-page HTML prototype (index, login, register, student, faculty, admin, assignment, performance-reports, contact .html, script.js, PDFs, images) plus legacy_app/pravaah-backend/ (server.js, config/, controllers/, models/, routes/) on port 5000 serving the static pages. node_modules directories and a zip.zip are committed to the repo. README is unmodified create-next-app boilerplate.",
+        "engineering_details": [
+          "Next.js Route Handlers for auth with Mongoose connection helper",
+          "JWT payload {id, role}, 1-day expiry, returned in the body (not an httpOnly cookie)",
+          "Client-side role routing: redirect to /login when there is no token, or to /<role> on role mismatch",
+          "Keyword-category recommender (tech/business/design/default buckets)"
+        ],
+        "collaborators_or_team": "Team project: the legacy footer reads 'Developed with by Team Phoenix Debuggers'. Teammate names are not listed anywhere fetched. Git history has one squashed commit by kausikhussain, so individual contributions cannot be verified from the repo.",
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "Nothing in the repo (README, code, legacy pages, backend) mentions IIT Bhubaneswar or a hackathon. Circumstantial support only: the legacy app is named 'Pravaah LMS' (Pravaah is IIT Bhubaneswar's annual fest; Pravaah'25 ran 3-6 April 2025 and included a 'Web Hackathon' per an official IIT BBS press release), and the repo was created 2025-04-05, during the fest. No public source found confirming the team's participation, placement or prize. Recommend wording such as 'Built for the Web Hackathon at Pravaah'25, IIT Bhubaneswar' only if the owner confirms it, and no award claims without proof.",
+          "It was a team project (Team Phoenix Debuggers); the portfolio should not present it as solo work and should state Kausik's specific role.",
+          "The current Next.js code is a March 2026 rewrite (single commit 2026-03-06), not the hackathon-era code. The hackathon-era version is the legacy static HTML/Tailwind CDN + Express prototype.",
+          "'AI recommendations' are explicitly simulated keyword matching. Do not claim AI/ML.",
+          "Dashboards show hardcoded/mock data; there is no course management, uploads, assignments or grading backend in the Next.js app.",
+          "The live URL in the repo homepage returns 404; do not link it as live.",
+          "README is boilerplate, with no project documentation."
+        ]
+      }
+    ],
+    "profile_facts": [
+      {
+        "claim": "GitHub user kausikhussain is the sole listed contributor on TripSync (10 commits) and UberClone (33 commits)",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/UberClone/contributors",
+        "matches_brief": true
+      },
+      {
+        "claim": "E-learning-platform has a single commit authored by kausikhussain (git author name 'kausik1314'); the legacy app credits 'Team Phoenix Debuggers'",
+        "evidence_url": "https://api.github.com/repos/kausikhussain/E-learning-platform/commits?per_page=20",
+        "matches_brief": false
+      },
+      {
+        "claim": "Pravaah'25, IIT Bhubaneswar's cultural and technopreneurship fest (3-6 April 2025), included a Web Hackathon; the E-learning repo ('Pravaah LMS') was created 2025-04-05. This is consistent with, but does not prove, the hackathon claim.",
+        "evidence_url": "https://www.iitbbs.ac.in/wp-content/uploads/2025/05/Press-Release-‘Pravaah-The-Cultural-Technopreneurship-Annual-Fest-of-IIT-Bhubaneswar-inaugurated-with-grandeur.pdf",
+        "matches_brief": true
+      },
+      {
+        "claim": "TripSync frontend is publicly deployed on Vercel at trip-sync-omega.vercel.app",
+        "evidence_url": "https://trip-sync-omega.vercel.app",
+        "matches_brief": true
+      }
+    ],
+    "other_notes": "Facts to resolve with the owner before publishing: (1) whether Team Phoenix Debuggers actually entered the Pravaah'25 Web Hackathon at IIT Bhubaneswar, any result, and Kausik's role in the team; (2) whether the UberClone README's Mapbox claim should be corrected to Google Maps; (3) whether to redeploy or remove the dead E-learning Vercel link. All three repos have no stars, forks, topics or (for two of them) descriptions. All dependency versions are as of HEAD on 2026-11-07. One GitHub API call (pravaah-backend/routes listing) failed with 403, likely rate limiting; the legacy backend routes were inferred from server.js only. The webfetch summarizer would not return verbatim source, so the code details above are from its per-file summaries of the raw files."
+  },
+  {
+    "sources_fetched": [
+      {
+        "url": "https://kausikhussain-portfolio.vercel.app/",
+        "ok": true,
+        "note": "Homepage fetched with WebFetch and as raw HTML (147,858 chars). Title: 'Sk Kausik Hussain — Engineer, Explorer, Builder'. Single-page Next.js site with anchors #work, #ai-lab, #philosophy, #skills, #about, #contact. No separate subpages found."
+      },
+      {
+        "url": "https://kausikhussain-portfolio.vercel.app/assets/Kausik-Resume.pdf",
+        "ok": true,
+        "note": "The first attempt was reset by the server; the retry returned 200 (4.1 MB, 2 pages). Contents are under profile_facts."
+      },
+      {
+        "url": "https://github.com/kausikhussain",
+        "ok": true,
+        "note": "Profile page: bio 'SIH'25 Finalist | SIT'27 CSE | Aspiring Full Stack Web Developer...', 59 repos, 8 followers."
+      },
+      {
+        "url": "https://api.github.com/users/kausikhussain/repos?per_page=100",
+        "ok": true,
+        "note": "WebFetch truncated it, so it was refetched with PowerShell Invoke-RestMethod. 59 repos. The full list is in other_notes."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/{CrowdSheild,TechNova-S3,DI-UGMT,Jansehat}",
+        "ok": true,
+        "note": "Metadata, contributors and the recursive git tree were fetched for all four."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/CrowdSheild/HEAD/{README.md, backend/package.json, frontend/package.json, backend/src/server.js, backend/src/ai/cv_pipeline.js, backend/src/ai/forecast_engine.js, backend/src/ai/physics_risk_engine.js, backend/src/db/store.js, backend/src/assistant/voice_safety_ai.js, backend/src/assistant/incident_summarizer.js, backend/src/routing/graph_router.js, backend/src/offline/edge_sync_gateway.js, docs/PITCH_DECK.md, edge_node/edge_analyzer.py}",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TechNova-S3/HEAD/{AI_ENGINE.md, COMMAND_CENTER.md, metadata.json, app/build.gradle.kts, gradle/libs.versions.toml, MainActivity.kt, data/SimulationEngine.kt, intelligence/services/MockCrowdIntelligenceService.kt, intelligence/risk/RiskEngine.kt, intelligence/prediction/PredictionEngine.kt}",
+        "ok": true,
+        "note": "The repo has no root README.md."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/DI-UGMT/HEAD/{README.md, docs/validation_report.md, docs/reproducibility.md}",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/Jansehat/HEAD/{README.md, package.json, server.js, src/services/aiService.js, src/components/videoConsultation.jsx, src/components/HealthRecords.jsx, pom.xml, src/main/resources/application.properties}",
+        "ok": true
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/kausikhussain/HEAD/README.md",
+        "ok": true,
+        "note": "GitHub profile README."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/TripSync/HEAD/{package.json, README.md, server/package.json}",
+        "ok": true
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/kausikhussain-portfolio/git/trees/HEAD?recursive=1",
+        "ok": false,
+        "note": "Blocked by the GitHub API rate limit (unauthenticated). The old portfolio's public/ asset listing was not checked."
+      },
+      {
+        "url": "https://leetcode.com/graphql (matchedUser Kausik_05 and kausikhussain)",
+        "ok": true,
+        "note": "Used instead of the HTML page. 'kausikhussain' returns 'That user does not exist.' 'Kausik_05' exists: realName KausikHussain, school 'Silicon Institute Of Technology', 112 solved (47 Easy / 56 Medium / 9 Hard), ranking 1,573,373. The fallback stats APIs were not needed and were not called."
+      },
+      {
+        "url": "https://leetcode.com/u/kausikhussain",
+        "ok": false,
+        "note": "This username does not exist on LeetCode (confirmed via GraphQL). The real handle is Kausik_05, linked from the GitHub README."
+      },
+      {
+        "url": "Link checks (HTTP status)",
+        "ok": true,
+        "note": "200: jansehat.vercel.app, jansehat-telemedicine.vercel.app, trip-sync-omega.vercel.app, veron-drab.vercel.app, github.com/kausik1314/E-learning-platform, github.com/kausikhussain/FreshKart. 404: tripsync-demo.vercel.app, victus-fitness.vercel.app, e-learning-platform-navy.vercel.app, kausikhussain.vercel.app (the og:url). The requests for github.com/kausikhussain/Uber-Clone and github.com/kausikhussain/ZamZam-Booking failed, and neither name is in the 59-repo API list (only 'UberClone' exists). linkedin.com/in/skkausik returned 403 (LinkedIn blocks bots), so it is unverified."
+      },
+      {
+        "url": "WebSearch: TechNova S3 2026 Grand Master round",
+        "ok": true,
+        "note": "No source found for a 'TechNova S3' or a 'Grand Master Round'. The only nearby match is TECHNOVA 2026 (Thiagarajar School of Management national AI challenge), and nothing ties it to Kausik."
+      },
+      {
+        "url": "WebSearch: Kausik Hussain Silicon Institute quiz club / hackathon",
+        "ok": true,
+        "note": "No result names him. The Silicon quiz club exists (faculty in charge Dr. Chinmayee Padhy), but no role for him was found."
+      },
+      {
+        "url": "WebSearch: JanSehat SIH 2025 finalist",
+        "ok": true,
+        "note": "No independent public source names JanSehat as an SIH 2025 finalist."
+      }
+    ],
+    "projects": [
+      {
+        "name": "CrowdShield (repo name misspelled 'CrowdSheild')",
+        "repo_url": "https://github.com/kausikhussain/CrowdSheild",
+        "live_url": "none listed",
+        "last_activity": "Created 2026-08-22T21:15Z; last push 2026-08-22T21:18Z (single-day upload, no later activity)",
+        "one_line": "Hackathon prototype of a crowd-safety early-warning platform for Kumbh Mela-style mass gatherings: a Node/Express + WebSocket backend that runs physics-inspired risk scoring and short-horizon forecasts on simulated zone telemetry, with a React/Vite command-center dashboard and citizen web app.",
+        "verified_stack": [
+          "Node.js (backend/package.json: express ^4.21.2, ws ^8.18.0, cors)",
+          "React 19 + Vite 8 (frontend/package.json), lucide-react, oxlint",
+          "Python 3 standard library only (edge_node/edge_analyzer.py)",
+          "Plain WebSocket via the 'ws' library (not Socket.IO)",
+          "In-memory datastore (backend/src/db/store.js): no database dependency"
+        ],
+        "implemented_features": [
+          "Express REST API mounted at /api (backend/src/routes/api.js) plus a WebSocket server that broadcasts a TELEMETRY_UPDATE payload every 2000 ms (server.js)",
+          "Weighted multi-factor risk score (PhysicsRiskEngine): density, a pressure proxy P = density x velocityVariance (Helbing-inspired), turbulence = sqrt(var)/velocity, slowdown, flow reversal, bottleneck and incidents. Weights 0.30/0.25/0.15/0.10/0.10/0.05/0.05; 5 tiers LOW/GUARDED/ELEVATED/HIGH/CRITICAL at thresholds 0.25/0.45/0.65/0.80; top-3 contributing factors returned for explainability",
+          "+5/+10/+15 min forecast (ForecastEngine): linear extrapolation of density and velocity from a 30-sample sliding window, clamped, then re-scored with the risk engine. Early-warning flag fires when current risk < 0.65 and the 10-min projection is >= 0.70 or the 15-min projection is >= 0.75",
+          "Risk-weighted Dijkstra routing over a hardcoded venue graph (backend/src/routing/graph_router.js)",
+          "Scenario manager / digital-twin simulation, replay service, alert manager, RBAC module, SHA-256 track pseudonymization (privacy/anonymizer.js, edge_analyzer.py)",
+          "Multilingual keyword-matched safety assistant with canned responses in en/hi/mr (voice_safety_ai.js)",
+          "Template-based incident briefing generator (incident_summarizer.js)",
+          "Frontend components: ICCC dashboard, venue map, camera grid, digital-twin sandbox, event replay, edge-network monitor, citizen app (SOS, safe route)",
+          "Test scripts backend/tests/run_tests.js and verify_e2e_apis.js (the README says '10 Passed'; not executed by me)"
+        ],
+        "planned_features": [],
+        "simulated_or_prototype_features": [
+          "Computer vision is simulated. cv_pipeline.js labels itself 'YOLOv8-Crowd-Nano-Edge', but it generates random bounding boxes, confidences (0.88-0.98), a 4x4 flow grid and a fake inferenceLatencyMs (18-30 ms) with Math.random. No model is loaded.",
+          "The edge node is simulated. edge_analyzer.py runs 'process_synthetic_frame' on synthetic data; its docstring mentions Farneback optical flow but no OpenCV is used. Its offline buffer is an in-memory Python list, not SQLite.",
+          "The README claims 'Local SQLite buffer queues up to 5,000 frames'. No SQLite dependency or code was found in what I read, and edge_sync_gateway.js uses simulatedLatencyMs values.",
+          "The 'Grounded GenAI' incident summarizer is string templates with hardcoded actions (e.g. 'Dispatched 8 SDRF Crowd Marshals', 'diverted 1,800 visitors'). It makes no LLM call.",
+          "The 'AI voice assistant' is keyword matching against a static knowledge base. It makes no LLM or speech-model call in the backend file.",
+          "The forecast engine names itself 'Physics-Coupled Spatio-Temporal Extrapolator v2.4 (Simulated Horizon)'. It is rule-based extrapolation, not a trained model.",
+          "All telemetry comes from scenarioManager.generateZoneTelemetry (simulation). There is no real sensor or camera ingestion. The datastore is seeded with fake incidents and SOS reports."
+        ],
+        "architecture_notes": "backend/src/server.js wires 14 service singletons (PhysicsRiskEngine, ForecastEngine, CVPipeline, GraphRouter, DigitalTwinEngine with KUNBH_VENUE_DATA, ScenarioManager, ReplayService, AlertManager, MultilingualEngine, VoiceSafetyAI, IncidentSummarizer, Anonymizer, EdgeSyncGateway, DataStore) into createApiRouter(services) at /api, plus a ws WebSocketServer on the same HTTP server (port 5000). Every 2 s, for each zone: generate simulated telemetry, evaluate risk, forecast, update router edge costs, record the observation, then broadcast zones/alerts/sosReports/edgeStatus. The client can send PING and gets PONG. Folders: backend/src/{ai,alerts,assistant,auth,db,i18n,offline,privacy,replay,routes,routing,simulation}, backend/tests, edge_node/, frontend/src/{components/{analytics,cameras,citizen,common,dashboard,digital_twin,docs,edge,incidents,layout,replay},context,services,styles}, docs/{API_SPEC,ARCHITECTURE,EVALUATION_MATRIX,PITCH_DECK,PRIVACY_DPDP}.md. PITCH_DECK.md is titled 'TechNova Championship 10-Slide Pitch Deck: CrowdShield'.",
+        "engineering_details": [
+          "Risk formula: composite = 0.30*min(1,(rho/4.0)^1.8) + 0.25*min(1,(rho*var/1.6)^1.5) + 0.15*min(1,(sqrt(var)/max(0.1,v))/0.6) + 0.10*slowdown + 0.10*flowReversal + 0.05*bottleneck + 0.05*incidents",
+          "Forecast: dRho/dt from the oldest of the last 30 samples. Projected density is clamped to [0.2, 6.5] and velocity to [0.1, 1.5]; variance is inflated as density passes 2.5. Confidence decays as 0.92 - 0.018*horizon",
+          "WebSocket message types: TELEMETRY_UPDATE (server push), PING/PONG",
+          "Privacy: SHA-256 with a static salt produces ANON-xxxxxxxxxx track IDs"
+        ],
+        "collaborators_or_team": "GitHub contributors API: only kausikhussain (20 commits). The TechNova-S3 repo (same project, Android variant) lists AKASHDAS73 and Lilusethi592, so a team likely existed, but this repo shows a sole contributor.",
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "The brief claims 'TechNova S3 2026 Grand Master Round Finalist (CrowdShield)'. The repo only shows a pitch deck titled 'TechNova Championship'. No source found states finalist status or a 'Grand Master Round', and a web search found no 'TechNova S3' event.",
+          "CrowdShield is not mentioned anywhere on the old portfolio or in the resume.",
+          "The README's claims of real-time CV (YOLOv8), SQLite offline buffering and GenAI briefings are not backed by code; these parts are simulated or templated (see simulated_or_prototype_features). Any portfolio copy should say 'simulated telemetry / prototype'."
+        ]
+      },
+      {
+        "name": "TechNova-S3 (CrowdShield Android app)",
+        "repo_url": "https://github.com/kausikhussain/TechNova-S3",
+        "live_url": "none",
+        "last_activity": "Created 2026-08-23T15:55Z; last push 2026-08-23T16:50Z",
+        "one_line": "Jetpack Compose Android prototype of CrowdShield (citizen and command-center screens) for Nashik Kumbh Mela 2027, driven entirely by an in-app simulation engine.",
+        "verified_stack": [
+          "Kotlin, Android (compileSdk 36, minSdk 24), Jetpack Compose + Material3 (app/build.gradle.kts)",
+          "Kotlin coroutines/Flow",
+          "Room, Retrofit, OkHttp, Moshi declared as dependencies",
+          "Firebase AI (firebase-ai) and App Check declared. No Gemini call was found in MainActivity.kt or SimulationEngine.kt",
+          "Robolectric + Roborazzi screenshot tests; JUnit unit test EngineLogicTest.kt",
+          "Generated from a Google AI Studio template: applicationId 'com.aistudio.crowdshield.kcsmxp', and metadata.json declares MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+        ],
+        "implemented_features": [
+          "Compose UI: splash, onboarding, citizen screens (home, safety map, safe route, SOS emergency, incident report, alert center, privacy center, more) and command screens (command center, prediction, incident operations, responder management, SOP mitigation, analytics, event timeline, system health, action review modal)",
+          "VenueMapCanvas custom-drawn venue map and a DemoControlBar for driving scenarios",
+          "SimulationEngine singleton exposing StateFlows for zones, alerts, incidents, SOP actions, responders, system health, audit log, language, persona and connectivity mode",
+          "Kotlin RiskEngine: weighted 0-100 score (density 0.35, flow variance 0.25, bottleneck 0.20, turbulence 0.20, +20 counter-flow penalty), 4 levels SAFE/ELEVATED/HIGH/CRITICAL with recommended actions; BottleneckDetection rule",
+          "RuleBasedPredictionModel: density trend extrapolation for 5/10/15-min horizons with neighbor 'spillover' reasons from VenueGraph",
+          "Localization strings (core/localization/Strings.kt)"
+        ],
+        "planned_features": [
+          "AI_ENGINE.md: 'perception/' is a placeholder for computer-vision ingestion",
+          "AI_ENGINE.md: a future ML model (e.g. ST-GCN) would implement PredictionModel to replace RuleBasedPredictionModel"
+        ],
+        "simulated_or_prototype_features": [
+          "AI_ENGINE.md explicitly says: 'Do NOT claim that the current rule engine is a fully trained Spatial-Temporal Graph Convolutional Network (ST-GCN)'. Prediction is rule-based trend extrapolation.",
+          "AI_ENGINE.md: the simulation engine generates data deterministically from scenario state; the venue graph is hardcoded with approximated capacities",
+          "The integration contract tells consumers to use MockCrowdIntelligenceService",
+          "COMMAND_CENTER.md describes Jetson AGX Orin clusters, TensorRT, Farneback optical flow, ST-GCN, Kafka/MQTT at 16.4k msgs/sec, TimescaleDB+PostGIS and LoRa mesh. None of this exists in the repo; it is aspirational architecture only.",
+          "Connectivity modes (LIVE/LIMITED/OFFLINE) are simulator states"
+        ],
+        "architecture_notes": "app/src/main/java/com/example/: MainActivity.kt (CrowdShieldApp composable, AppStage enum, CitizenNavTab), core/{localization,model}, data/{AnalyticsRepository, CommandRepository, IncidentRepository, ResponderRepository, RouteRepository, SimulationEngine (50 KB), SystemHealthRepository}, intelligence/{explainability/RiskExplanationService, models, prediction/PredictionEngine, risk/RiskEngine, scenarios/ScenarioEngine, services/{CrowdIntelligenceService, MockCrowdIntelligenceService}, simulation/{SimulationEngines, VenueGraph}}, ui/{citizen, command, components, onboarding, theme}. Docs: AI_ENGINE.md, COMMAND_CENTER.md.",
+        "engineering_details": [
+          "MockCrowdIntelligenceService exposes MutableSharedFlow streams: telemetry, risk, predictions (replay=1) and alerts (extraBufferCapacity=10)",
+          "Demo sequence: NORMAL -> CROWD_BUILDUP -> COUNTER_FLOW -> CRITICAL (>4.5 density) -> RECOVERY",
+          "The prediction confidence placeholder decays as 0.9 - 0.05*horizon"
+        ],
+        "collaborators_or_team": "Contributors API: kausikhussain (6 commits), AKASHDAS73 (1), Lilusethi592 (1). Akash Das and Lilu Sethi are also DI-UGMT co-authors.",
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "The GitHub profile README describes TechNova-S3 as using 'ML Models' and 'Crowd Density Modeling: Spatial computer vision analysis'. The code has no ML model or CV; it is rule-based and simulated, and the repo's own AI_ENGINE.md says not to claim ST-GCN.",
+          "Finalist status at 'TechNova S3 2026 Grand Master Round' is not evidenced in this repo."
+        ]
+      },
+      {
+        "name": "DI-UGMT (Wi-Fi indoor localization research paper)",
+        "repo_url": "https://github.com/kausikhussain/DI-UGMT",
+        "live_url": "none",
+        "last_activity": "Created 2026-10-28T07:29Z; last push 2026-10-28T08:50Z",
+        "one_line": "Author-prepared 6-page IEEEtran manuscript proposing a Device-Invariant Uncertainty-Gated Mean Teacher for semi-supervised Wi-Fi RSSI indoor localization under device heterogeneity and AP churn, evaluated on UJIIndoorLoc. The repo holds the LaTeX source, PDF and figure scripts.",
+        "verified_stack": [
+          "LaTeX (IEEEtran), compiled with Tectonic",
+          "Python 3.10+ scripts: scripts/build_paper.py (build + page-budget check) and scripts/generate_figures.py (matplotlib vector figures)",
+          "No PyTorch/TensorFlow or training code in the repo (25 files in total)"
+        ],
+        "implemented_features": [
+          "Manuscript DI_UGMT_IEEE_Final.tex/.pdf (6 pages; Theorem 1, Algorithm 1, 4 tables, 10 citations according to the README)",
+          "10 figure PDFs generated by generate_figures.py from scripts/figure_data.json",
+          "Build script that compiles the paper and asserts the 6-page limit"
+        ],
+        "planned_features": [
+          "Citation template lists the journal as 'IEEE Transactions on Mobile Computing (Under Review)'"
+        ],
+        "simulated_or_prototype_features": [
+          "No model, training or evaluation code is in the repo. Results (e.g. EvAAL 3D error 7.881 m, p = 3.87e-18 vs Mean Teacher; 11.240 m under 40% AP dropout vs 15.840 m; 0.88 MB / 216K params; 0.044 ms CPU inference) are stored in figure_data.json marked 'SOURCE-REPORTED' and cannot be reproduced from this repo.",
+          "The README says: 'This manuscript is currently an author-prepared research paper. It is not an official IEEE publication.'"
+        ],
+        "architecture_notes": "Root: README.md, DI_UGMT_IEEE_Final.tex, DI_UGMT_IEEE_Final.pdf, references.bib; figures/fig01..fig10 *.pdf; scripts/{build_paper.py, generate_figures.py, figure_data.json}; docs/{figure_mapping.csv, page_budget_report.md, reproducibility.md, validation_report.md}. Method per README: P^2 active-AP standardization (cancels additive device gain offsets; Theorem 1), physics-aware RF perturbation (AP dropout p=0.15, multipath jitter sigma=0.04), and a dual-criterion reliability gate (AP overlap x MC-dropout teacher uncertainty) weighting the student-teacher consistency loss. Dataset: UJIIndoorLoc (19,937 train / 1,111 validation).",
+        "engineering_details": [
+          "P2 mapping: x = 0.15 + 0.85 * (clip(z, -2.5, 2.5) + 2.5) / 5.0",
+          "The deployed teacher has M=1 deterministic pass post-training (per the README)",
+          "Statistics: paired Wilcoxon signed-rank tests (per the README)"
+        ],
+        "collaborators_or_team": "Repo contributor: kausikhussain only (1 commit). Paper authors per README: Sk Kausik Azad Hussain, Lilu Sethi, Akash Das, Sunny K Sebu, and Bijay Shankar Tripathy (corresponding author, bijay.tripathy@silicon.ac.in), Dept. of CSE, Silicon Institute of Technology, Sambalpur.",
+        "screenshots_or_media_urls": [
+          "https://github.com/kausikhussain/DI-UGMT/blob/main/DI_UGMT_IEEE_Final.pdf"
+        ],
+        "contradictions_with_brief": [
+          "Do not describe this as published or as an IEEE publication. The repo itself says it is not an official IEEE publication. 'Under review at IEEE TMC' appears only in the README's citation template and cannot be verified.",
+          "Any claim that he 'trained' or 'built' the model cannot be verified from this repo: no implementation code is present.",
+          "Not mentioned on the old portfolio or resume. The name used here is 'Sk Kausik Azad Hussain'."
+        ]
+      },
+      {
+        "name": "JanSehat (SIH 2025 telemedicine)",
+        "repo_url": "https://github.com/kausikhussain/Jansehat",
+        "live_url": "https://jansehat.vercel.app (200); https://jansehat-telemedicine.vercel.app (200, also linked on the old site)",
+        "last_activity": "Fork created 2025-12-08; last push 2025-12-08T20:32Z",
+        "one_line": "Team-built multilingual telemedicine web app (React/Vite + Express, with a separate Spring Boot backend) featuring a Gemini/Ollama-backed symptom checker, health records, medicine availability, hospital navigation and a video consultation UI. It is a fork of kunalsanga/Jansehat.",
+        "verified_stack": [
+          "React 19.1 + Vite 7, Tailwind CSS 3, react-router-dom 7, i18next / react-i18next, Leaflet + leaflet-routing-machine, react-markdown (package.json)",
+          "Express 5 server (server.js) with @google/generative-ai (Gemini) and optional Ollama Qwen2.5 via USE_OLLAMA_QWEN",
+          "Spring Boot backend (pom.xml): data-jpa, data-mongodb, security, websocket, PostgreSQL + H2 drivers, Lombok; application.properties points to PostgreSQL",
+          "Dockerfile; Vercel serverless functions in api/ (symptom-check, health, mapsProxy, generate-image)"
+        ],
+        "implemented_features": [
+          "POST /api/symptom-check: Ollama Qwen2.5 first if configured, else Gemini. The client-side aiService rotates gemini-2.0-flash-lite / gemini-2.0-flash / gemini-2.5-flash-lite and returns a fallback response on quota errors",
+          "Google Maps Places/Directions proxy (api/mapsProxy.js)",
+          "Role-based login/signup screens for patient, doctor, ASHA worker and pharmacist; pharmacist dashboard; ASHA calendar",
+          "Health records, medicine availability, hospital navigation, emergency mode, voice command mic, multilingual i18n (README lists Hindi/English/Punjabi)",
+          "Video consultation component that calls getUserMedia (camera/mic). Spring Boot has RtcSignalingController + WebSocketConfig and an RtcSession model",
+          "Spring Boot REST controllers for appointments, doctors, encounters, patients, users, RTC sessions; VillageRoutingService"
+        ],
+        "planned_features": [],
+        "simulated_or_prototype_features": [
+          "No RTCPeerConnection was found in videoConsultation.jsx (only getUserMedia). Whether end-to-end WebRTC video works was not confirmed; rtc-test.html exists but was not read.",
+          "No IndexedDB usage found in HealthRecords.jsx (only localStorage for language). The 'offline record staging in IndexedDB' claim is not confirmed.",
+          "No Socket.IO dependency in package.json. No Next.js (it is Vite). No MongoDB in the Node app (the Spring pom includes a data-mongodb starter, but the configured datasource is PostgreSQL)."
+        ],
+        "architecture_notes": "Root: server.js (Express), api/*.js (Vercel functions), src/ (React: App.jsx, components/*, services/aiService.js, i18n.js), src/main/java/com/sih/telemed/telemedbackend/ (Spring Boot: Enums, Repository, config/{SecurityConfig, WebSocketConfig}, controller/*, dto/*, model/*, service/*), pom.xml, Dockerfile, vercel.json, docs/{demo-script.md, storyboard.md}. The README's clone instructions point to github.com/kunalsanga/Jansehat.",
+        "engineering_details": [
+          "Gemini model rotation with per-model maxRpm (30/15/15) and fallback on quota errors",
+          "Ollama endpoint /api/generate with model qwen2.5:latest"
+        ],
+        "collaborators_or_team": "Fork of kunalsanga/Jansehat. Contributors API: kunalsanga 52, Mugdha-Naik 17, kausikhussain 4, AdamSonja 3, Soumili24 1. Kausik's commits are all dated 2025-12-08 (including an i18n-integration merge).",
+        "screenshots_or_media_urls": [
+          "Repo public/ has Gemini-generated and generated-image JPEGs; README image path public/images/custom/Screenshot 2025-09-19 213255.png"
+        ],
+        "contradictions_with_brief": [
+          "Kausik is a minor contributor (4 of ~77 commits) on a team repo owned by kunalsanga. Portfolio copy should say 'team project / contributed to', not sole authorship.",
+          "The old portfolio lists Next.js, Socket.IO and IndexedDB offline staging for JanSehat. None was found in the code (Vite React; no socket.io; no IndexedDB). The 'medical summarization' and '2G/3G low-bandwidth PWA' claims on the resume were not verified.",
+          "The profile README describes JanSehat as an 'ML triage classification engine' using MongoDB and Python. The code uses LLM API calls (Gemini/Ollama), not a trained triage model; there is no Python in the repo; and the DB is PostgreSQL via Spring.",
+          "SIH 2025 National Finalist status is self-claimed consistently (GitHub bio, README, resume, old site), but no independent public source was found."
+        ]
+      },
+      {
+        "name": "TripSync",
+        "repo_url": "https://github.com/kausikhussain/TripSync",
+        "live_url": "https://trip-sync-omega.vercel.app (200). The old site's link https://tripsync-demo.vercel.app returns 404",
+        "last_activity": "Last push 2026-04-05",
+        "one_line": "Real-time collaborative travel packing checklist using Next.js 14 and an Express + Socket.IO + MongoDB backend.",
+        "verified_stack": [
+          "server/package.json: express ^4.18.2, socket.io ^4.7.2, mongoose ^7.5.0, dotenv, cors",
+          "README: Next.js 14 App Router, Zustand, Framer Motion, Tailwind, shadcn/Radix"
+        ],
+        "implemented_features": [
+          "README: Socket.io real-time sync, trip creation and joining via 6-character short codes, item assignment and categories, live progress bar"
+        ],
+        "planned_features": [],
+        "simulated_or_prototype_features": [],
+        "architecture_notes": "Monorepo: /client (Next.js) and /server (Express + Socket.io), run together with concurrently from the root package.json. Client source files were not read.",
+        "engineering_details": [],
+        "collaborators_or_team": "Not checked (API rate limit).",
+        "screenshots_or_media_urls": [],
+        "contradictions_with_brief": [
+          "The resume claims 'sub-200ms real-time updates'. No benchmark evidence was found."
+        ]
+      }
+    ],
+    "profile_facts": [
+      {
+        "claim": "Education: B.Tech CSE, Silicon Institute of Technology, 2023-2027, CGPA 8.75 (self-reported on the old site and resume; no third-party verification). The old site and resume do not say 'Sambalpur'; Sambalpur appears in the DI-UGMT README affiliation. The LeetCode profile school is 'Silicon Institute Of Technology'.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/assets/Kausik-Resume.pdf",
+        "matches_brief": true
+      },
+      {
+        "claim": "Class XII and X scores are inconsistent between sources: the old site shows Class XII (Apex Senior Secondary School, 2023) 67% and Class X (Gurukul Public School, 2021) 81%; the resume shows 73% and 76%. The resume also has '[Board]' placeholders left unfilled.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/",
+        "matches_brief": false
+      },
+      {
+        "claim": "SIH 2025 National Finalist with JanSehat is claimed on the old site, resume ('SIH 2025 Finalist'), GitHub bio and profile README. No independent public source was found. The JanSehat repo is a fork of kunalsanga/Jansehat, where Kausik has 4 commits.",
+        "evidence_url": "https://github.com/kausikhussain",
+        "matches_brief": true
+      },
+      {
+        "claim": "IIT Bhubaneswar Hackathon 2025: the old site says he 'Built EduNexus in 24 hours' (an e-learning platform); the resume says 'Developed a full-stack E-learning platform during IIT Bhubaneswar Hackathon 2025'. Participation is supported by self-report only; no rank or award is claimed. The linked repo is under a different account: github.com/kausik1314/E-learning-platform. A kausikhussain/E-learning-platform repo also exists.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/",
+        "matches_brief": true
+      },
+      {
+        "claim": "TechNova S3 2026 Grand Master Round Finalist (CrowdShield) is not found on the old site, resume, GitHub bio or profile README. The only related evidence is CrowdSheild/docs/PITCH_DECK.md, titled 'TechNova Championship 10-Slide Pitch Deck: CrowdShield', and the repo name TechNova-S3. No source states finalist status or a 'Grand Master Round'.",
+        "evidence_url": "https://github.com/kausikhussain/CrowdSheild",
+        "matches_brief": false
+      },
+      {
+        "claim": "Adobe University Hackathon 2026 participation is not mentioned on the old site, resume, GitHub or anywhere fetched. Unverified.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/",
+        "matches_brief": false
+      },
+      {
+        "claim": "LeetCode: the handle is Kausik_05, not kausikhussain (that user does not exist). Kausik_05 has 112 problems solved (47 Easy, 56 Medium, 9 Hard), ranking 1,573,373, realName 'KausikHussain', school 'Silicon Institute Of Technology'. This supports '110+'. The old site makes no LeetCode claim.",
+        "evidence_url": "https://leetcode.com/u/Kausik_05/",
+        "matches_brief": true
+      },
+      {
+        "claim": "Silicon Quiz Club roles are not mentioned on the old site, resume or GitHub, and no web source names him. Unverified.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/",
+        "matches_brief": false
+      },
+      {
+        "claim": "Public contact email on the old portfolio: kausik1027@gmail.com (mailto link). The same email is in the resume and GitHub README.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/",
+        "matches_brief": true
+      },
+      {
+        "claim": "Resume PDF link on the old site: https://kausikhussain-portfolio.vercel.app/assets/Kausik-Resume.pdf (2 pages, title 'Full Stack Developer'). It publicly exposes a phone number (7327070843). The owner should confirm whether to republish it.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/assets/Kausik-Resume.pdf",
+        "matches_brief": true
+      },
+      {
+        "claim": "The old site lists certifications: Python for Data Science (Coursera, Nov 2024), Introduction to Big Data (Coursera, Jan 2025), IT Fundamentals & Cybersecurity (Mar 2025). No certificate links or credential IDs were seen.",
+        "evidence_url": "https://kausikhussain-portfolio.vercel.app/",
+        "matches_brief": false
+      },
+      {
+        "claim": "LinkedIn handle is inconsistent: the old site and resume use linkedin.com/in/skkausik; the GitHub profile README uses linkedin.com/in/kausikhussain. Neither could be verified (LinkedIn returns 403).",
+        "evidence_url": "https://raw.githubusercontent.com/kausikhussain/kausikhussain/HEAD/README.md",
+        "matches_brief": false
+      },
+      {
+        "claim": "Research co-authorship: the DI-UGMT manuscript lists 'Sk Kausik Azad Hussain' as first author with Lilu Sethi, Akash Das, Sunny K Sebu and Bijay Shankar Tripathy (Silicon Institute of Technology, Sambalpur). The repo says it is an author-prepared manuscript, not an official IEEE publication.",
+        "evidence_url": "https://github.com/kausikhussain/DI-UGMT",
+        "matches_brief": false
+      },
+      {
+        "claim": "The GitHub bio reads 'SIH'25 Finalist | SIT'27 CSE | Aspiring Full Stack Web Developer'. The account has 59 public repos (12 are forks) and 8 followers.",
+        "evidence_url": "https://github.com/kausikhussain",
+        "matches_brief": true
+      }
+    ],
+    "other_notes": "OLD PORTFOLIO (https://kausikhussain-portfolio.vercel.app/, repo kausikhussain/kausikhussain-portfolio, last push 2026-10-12)\n- Built with Next.js 16 / React 19 / Three.js / Tailwind v4, per the site's own footer and stack.\n- Design: dark technical aesthetic, monospace labels, numbered section headers, terminal-style \"AI engine\" panel, WebGL/3D motion.\n- Sections in order: Hero (badges \"SIH '25 Finalist\", \"8.75 CGPA\", \"<200ms / 60 FPS\"), Selected Work (6 filterable projects), AI Companion (Q&A chat with suggested questions; buttons href=\"#\"), Engineering Philosophy (offline-first, sub-200ms sync, high-FPS WebGL, purposeful ML), Stack & Capabilities, Background & Track Record (bio, education, milestones, certifications, GitHub contributions \"210 contributions, 14-day streak\"), Connect (email, Odisha India IST, social links, message form), Footer (c) 2026.\n- Meta description: \"Full-stack engineer building AI-powered platforms, real-time collaborative systems, and interactive 3D web experiences. Smart India Hackathon 2025 Finalist.\" The og:url points to https://kausikhussain.vercel.app, which returns 404.\n- Assets: no <img> tags or profile photo found in the HTML. The only assets are /favicon.ico and /assets/Kausik-Resume.pdf. The public/ folder listing could not be checked (GitHub API rate limit). Usable photo alternative: the GitHub avatar at https://github.com/kausikhussain.png. Reusable visual assets in the GitHub profile README repo (kausikhussain/kausikhussain/assets/): hero-signature-dark.svg, hero-signature-light.svg, about-digital-lab.svg, ai-3d-convergence.svg, capability-map.svg, footer-banner.svg, analytics/*.svg, plus the contribution snake SVGs on the 'output' branch.\n- Projects on the old site: JanSehat, TripSync, Victus (a fork of AdamSonja/Victus; the linked live URL victus-fitness.vercel.app is 404), Uber Clone (links github.com/kausikhussain/Uber-Clone, which is not in the repo list; the actual repo is 'UberClone'), EduNexus (links the kausik1314 account), Zam-Zam Booking (links kausikhussain/ZamZam-Booking, which does not exist in the repo list), and 'Quantum Möbius Chronos' (named in the nav only).\n- Old-site skills list includes PyTorch, TensorFlow, LangChain, RAG, OpenCV, Redis, Docker, Spring Boot and PostgreSQL. The resume's skills are much narrower (JS/TS/Java, React/Next, Node/Express, MongoDB, Socket.IO, WebRTC). No repo code I read used PyTorch, TensorFlow, LangChain or OpenCV.\n\nOTHER CROSS-CHECK FLAGS\n- The GitHub profile README makes claims not backed by code I read: 'Victus: automated model training' (Victus is a fork); 'sub-50ms inference'; 'Lightweight model quantization'; 'VERON ... AI-powered styling'. Treat these as unverified.\n- Portfolio URLs in circulation: kausikhussain-portfolio.vercel.app (current), kausikportfolio.vercel.app (GitHub bio), kausik-portfolio-psi.vercel.app, portfolio-2026-three-mauve.vercel.app.\n- The local working directory 'Kausik-Portfolio' shares its name with the GitHub repo kausikhussain/Kausik-Portfolio.\n\nFULL REPO LIST (59; name | fork | language | updated | homepage | description)\n1 30--Day-Challenge | no | Java | 2026-05-04 | - | -\n2 Al-Madinah | FORK | JavaScript | 2026-10-27 | - | Mushaf Al-Madinah vector edition\n3 AMA-BUS | no | TypeScript | 2026-04-09 | - | -\n4 AquaOMS | no | TypeScript | 2026-07-14 | aqua-oms.vercel.app | 20L water can ordering & management system\n5 AssetFlow | FORK | Python | 2026-07-12 | asset-flow-beige.vercel.app | -\n6 bairaneffect | FORK | - | 2026-03-23 | - | video freeze-frame/background removal effects\n7 CalC | no | C++ | 2026-03-05 | - | -\n8 CareTrack | no | TypeScript | 2026-04-19 | - | -\n9 CrowdSheild | no | JavaScript | 2026-08-22 | - | - (CrowdShield web prototype)\n10 Cyclex | FORK | JavaScript | 2026-08-17 | cyclex-lilac.vercel.app | -\n11 devdocs-ai | no | Python | 2026-11-04 | - | -\n12 devops-capstone | no | TypeScript | 2026-08-17 | - | IBM DevOps Capstone (Agile, TDD, CI/CD, Docker, Kubernetes, GitHub Actions)\n13 DI-UGMT | no | Python | 2026-10-28 | - | - (Wi-Fi indoor localization paper)\n14 DocRail_AI | FORK | - | 2025-09-22 | doc-rail-ai.vercel.app | Orchids.app project (kmrl-document-hub-clone)\n15 Drift | no | TypeScript | 2026-07-28 | drift-kappa-azure.vercel.app | -\n16 DriftX | no | TypeScript | 2026-08-24 | driftx-phi.vercel.app | -\n17 DSA2026 | no | Java | 2026-11-05 | - | -\n18 DueBook | no | TypeScript | 2026-06-01 | due-book-eta.vercel.app | -\n19 E-learning-platform | no | TypeScript | 2026-03-06 | e-learning-platform-navy.vercel.app (404) | college e-learning website for students/faculty/admin\n20 Ecliptara-Observatory | no | JavaScript | 2026-10-30 | ecliptara.vercel.app | -\n21 ERP | no | TypeScript | 2026-03-04 | - | -\n22 FitCircle | no | TypeScript | 2026-05-01 | - | -\n23 FitNexus | no | TypeScript | 2026-04-02 | - | -\n24 FluentFix | no | TypeScript | 2026-04-23 | - | -\n25 FreshKart | no | TypeScript | 2026-06-28 | fresh-kart-zeta.vercel.app | Blinkit-style grocery delivery platform\n26 FreshKart-pro | no | TypeScript | 2026-06-28 | - | quick-commerce app\n27 friday-tony-stark-demo | FORK | - | 2026-08-02 | friday.feynmanpi.com | -\n28 github-readme-stats | FORK | - | 2026-04-13 | github-readme-stats.vercel.app | -\n29 hussain-portfolio | no | TypeScript | 2026-07-29 | - | -\n30 InstaClone | no | Dart | 2026-05-03 | - | -\n31 Jansehat | FORK (kunalsanga/Jansehat) | JavaScript | 2025-12-08 | jansehat.vercel.app | -\n32 Kausik-Portfolio | no | TypeScript | 2026-04-06 | kausik-portfolio-psi.vercel.app | -\n33 kausikhussain | no | - | 2026-09-05 (pushed 2026-11-06) | kausikhussain.vercel.app (404) | profile README\n34 kausikhussain-portfolio | no | TypeScript | 2026-10-12 | kausikhussain-portfolio.vercel.app | -\n35 kausikportfolio | no | TypeScript | 2026-05-15 | kausikportfolio.vercel.app | personal portfolio\n36 MedX | no | Python | 2026-02-21 | - | -\n37 MedXChain | no | TypeScript | 2026-02-19 | - | -\n38 OrbitX | no | JavaScript | 2026-10-30 | - | -\n39 perfume-ecorce-showcase | FORK | JavaScript | 2026-11-03 | perfume-ecorce-showcase.vercel.app | ECORCE perfume site screenshots/design (no source)\n40 PocketFlow | no | TypeScript | 2026-08-17 | pocket-flow-gamma.vercel.app | -\n41 portfolio-2026 | no | HTML | 2026-05-27 | portfolio-2026-three-mauve.vercel.app | -\n42 RoyalEnfield- | no | JavaScript | 2026-07-14 | royal-enfield-dun.vercel.app | -\n43 RoyalEnfieldPremium | no | TypeScript | 2026-07-25 | re-3d.vercel.app | -\n44 School-Website | no | JavaScript | 2026-04-06 | school-website-theta-virid.vercel.app | -\n45 Seminar-SIRE-II-presentation | no | HTML | 2026-08-12 | seminar-sire-ii-presentation.vercel.app | -\n46 SiliconQuest | no | TypeScript | 2026-09-25 | siliconquest-rust.vercel.app | - (possibly quiz-club related; not checked)\n47 SkillLens | no | TypeScript | 2026-05-19 | - | -\n48 SkillSwap | FORK | JavaScript | 2026-08-17 | - | -\n49 SmartSprout | no | TypeScript | 2026-04-30 | - | -\n50 TechNova-S3 | no | Kotlin | 2026-08-23 | - | AI-powered predictive crowd safety & real-time crowd management platform\n51 TripSync | no | TypeScript | 2026-04-05 | trip-sync-omega.vercel.app | -\n52 UberClone | no | TypeScript | 2026-04-11 | - | -\n53 VariomeX_V1 | FORK | TypeScript | 2026-04-16 | - | -\n54 VeriomeX-UI | no | TypeScript | 2026-04-13 | veriome-x-ui.vercel.app | privacy-first genomic data ownership (IPFS, smart contracts, ZK proofs)\n55 VERON | no | TypeScript | 2026-08-29 | veron-drab.vercel.app | premium men's fashion platform with 3D/animations\n56 VeRoNx2 | no | TypeScript | 2026-10-16 | - | -\n57 Victus | FORK (AdamSonja/Victus) | TypeScript | 2026-02-28 | - | -\n58 Zentro | no | JavaScript | 2026-05-22 | - | -\n59 ZeroToElite | no | Java | 2026-10-23 | - | -\n\nScratch copies of the fetched raw files and the resume are under C:\\Users\\ksebu\\AppData\\Local\\Temp\\claude\\a1490fff410bdd8b\\760389a8-910c-4792-bbd6-50b869430447\\scratchpad\\raw and C:\\Users\\ksebu\\AppData\\Local\\Temp\\claude\\a1490fff410bdd8b\\760389a8-910c-4792-bbd6-50b869430447\\scratchpad\\old"
+  },
+  {
+    "sources_fetched": [
+      {
+        "url": "https://zam-zam-booking-site.vercel.app/",
+        "ok": true,
+        "note": "WebFetch and raw HTML download both worked (56 KB SSR HTML). Next.js markers: /_next/static/chunks/*, turbopack-*.js, self.__next_f (App Router RSC payload), /_next/image. Title 'Zam Zam Traders - Premium Cement'."
+      },
+      {
+        "url": "https://zam-zam-booking-site.vercel.app/_next/static/chunks/*.js (11 homepage chunks + 2 route chunks)",
+        "ok": true,
+        "note": "Downloaded and searched the client JS for cart, checkout, payment and API logic."
+      },
+      {
+        "url": "https://zam-zam-booking-site.vercel.app/checkout",
+        "ok": true,
+        "note": "200. Its chunk 090ebc9a4e5402a1.js holds the checkout and payment UI."
+      },
+      {
+        "url": "https://zam-zam-booking-site.vercel.app/orders/history",
+        "ok": true,
+        "note": "200. Its chunk adc61d45a3712fab.js fetches /api/orders."
+      },
+      {
+        "url": "https://zam-zam-booking-site.vercel.app/api/orders",
+        "ok": true,
+        "note": "One unauthenticated GET returned 200 with JSON order records, including customer name, phone, address and PIN (apparently the owner's test data). I stopped probing after the auto-mode classifier denied a follow-up request, so I did not count or analyse the records."
+      },
+      {
+        "url": "https://school-website-theta-virid.vercel.app/",
+        "ok": true,
+        "note": "WebFetch saw only the title, because the page is a client-rendered SPA. The raw HTML shows Vite markers: <div id=\"root\">, /assets/index-aAWLJq5O.js (type=module), /assets/index--NZN-wEH.css."
+      },
+      {
+        "url": "https://school-website-theta-virid.vercel.app/assets/index-aAWLJq5O.js",
+        "ok": true,
+        "note": "177 KB bundle. I pulled the UI strings, config object and handlers out of it. It bundles React 18.3.1."
+      },
+      {
+        "url": "https://api.github.com/users/kausikhussain/repos?per_page=100&sort=updated",
+        "ok": false,
+        "note": "HTTP 403 (GitHub API rate limit or blocked)."
+      },
+      {
+        "url": "https://github.com/kausikhussain?tab=repositories",
+        "ok": true,
+        "note": "Page 1, 30 of 59 repos. Nothing matches Zam Zam, cement, traders or booking."
+      },
+      {
+        "url": "https://github.com/kausikhussain?tab=repositories&page=2",
+        "ok": true,
+        "note": "Page 2, 29 repos. Includes School-Website (JavaScript, updated Apr 6, 2026). No Zam Zam repo."
+      },
+      {
+        "url": "https://github.com/kausikhussain/School-Website",
+        "ok": true,
+        "note": "Homepage link points to the live Vercel URL. 5 commits, no README, 0 stars, 2 forks. Top level: public, src, index.html, main.jsx, test.jsx, package.json, tailwind.config.js, postcss.config.js, vite.config.js, vercel.json, .npmrc, and node_modules committed to the repo."
+      },
+      {
+        "url": "https://api.github.com/repos/kausikhussain/School-Website/git/trees/HEAD?recursive=1",
+        "ok": false,
+        "note": "HTTP 403."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/kausikhussain/School-Website/HEAD/package.json",
+        "ok": true,
+        "note": "name 'creator-platform' (looks like a leftover from a template). Dependencies: react ^18.2.0, react-dom, lucide-react. Dev dependencies: vite ^8.0.3, @vitejs/plugin-react, tailwindcss ^3.3.0, postcss, autoprefixer."
+      },
+      {
+        "url": "https://github.com/kausikhussain/School-Website/tree/main/src",
+        "ok": true,
+        "note": "Folders: components, data, pages, sections."
+      },
+      {
+        "url": "https://github.com/kausikhussain/School-Website/commits/main",
+        "ok": true,
+        "note": "All 5 commits are by kausikhussain. 'Initial website upload' on Jan 23, 2026, then 4 Vercel build-fix commits on Apr 6, 2026."
+      },
+      {
+        "url": "https://github.com/kausikhussain/zam-zam-booking-site",
+        "ok": false,
+        "note": "404. The repo is absent or private."
+      },
+      {
+        "url": "https://github.com/search?q=zam+zam+traders&type=repositories",
+        "ok": true,
+        "note": "Found fazil2007/zam-zam-traders (homepage zam-zam-traders.vercel.app, not the same deployment). Nothing on the page links it to kausikhussain."
+      },
+      {
+        "url": "https://github.com/fazil2007/zam-zam-traders",
+        "ok": true,
+        "note": "Owner fazil2007. 7 commits. Folders: ai/, backend/, database/, docs/, frontend/. kausikhussain is not mentioned. The relationship to the kausik deployment cannot be established."
+      }
+    ],
+    "projects": [
+      {
+        "name": "Zam Zam Traders (deployed as zam-zam-booking-site)",
+        "one_line": "An Amazon-style e-commerce storefront for 'Zam Zam Traders', a construction-materials seller (mainly 50 kg cement bags, with TMT bars in the category menu) delivering in Rajendrapur (PIN 756020). It has a cart, checkout, a payment step and order history. It is a shop, not a booking or appointment site.",
+        "verified_stack": [
+          "Next.js App Router (self.__next_f RSC payload, /_next/static/chunks, next/image via /_next/image)",
+          "Turbopack build (turbopack-*.js chunk), which suggests a recent Next.js version (15/16); the exact version is not confirmed",
+          "React, with React Compiler output present (react.memo_cache_sentinel memo-cache pattern in compiled components)",
+          "Tailwind CSS (utility class names in the compiled JSX)",
+          "lucide-react icons (ShoppingCart, CheckCircle)",
+          "Next.js API routes /api/payment/create, /api/payment/verify and /api/orders (called from client code; /api/orders answered GET with 200 JSON)",
+          "Razorpay Checkout integration path in client code (loads https://checkout.razorpay.com/v1/checkout.js when the server responds with gateway 'razorpay')",
+          "Browser localStorage for the cart (key 'zamzam-cart')"
+        ],
+        "implemented_features": [
+          "Home page: hero 'Build with Confidence', tagline '#1 Trusted Supplier in Rajendrapur', CTAs 'Shop Cement' (#products) and 'View Testimonials' (#testimonials)",
+          "Feature cards: '100% Authentic', 'Same Day Delivery', 'Top Rated Brands' (UltraTech, Jindal, Ramco), '100% Secure UPI Checkout'",
+          "Product grid 'Featured Cement Products': UltraTech ₹375, Jindal Panther ₹350, Ramco Super Steel ₹370, ACC Gold Water Shield ₹410, Ambuja Plus Roof Special ₹395 (all 50 kg)",
+          "Add to Cart with a cart drawer (subtotal, FREE delivery, 'Proceed to Checkout'). Cart state uses React Context and is saved to localStorage 'zamzam-cart'",
+          "/checkout page: delivery address form (Receiver Name, Mobile Number, Delivery Address, PIN Code), payment method choice (UPI apps, Debit/Credit card, Net Banking), client-side checks via alert(), and an order summary with 'GST (Included - 18%)'",
+          "Checkout POSTs {customerDetails, items} to /api/payment/create. If the server returns gateway 'razorpay', the Razorpay modal opens and the result is POSTed to /api/payment/verify (razorpay_order_id, payment_id, signature), then the user is sent to /checkout/success or /checkout/failure",
+          "/orders/history page: GET /api/orders, then status filter tabs (ALL, Pending Payment, Paid & Confirmed, Dispatched, Delivered, Failed, Refunded) and order cards (Order Placed, Total Paid, Order ID, Delivery Information)",
+          "Header in Amazon style: delivery location, category dropdown (All, Cement, TMT Bars), 'Hello, Sign in' / 'Account & Lists', 'Returns & Orders' link, cart count"
+        ],
+        "planned_features": [],
+        "architecture_notes": "Single Next.js App Router app on Vercel. The home page (/) is server-rendered with product cards. Client components use a CartContext provider (createContext plus a useEffect that syncs to localStorage 'zamzam-cart'). Routes seen: /, /checkout, /checkout/success, /checkout/failure, /orders/history. Server API routes (code not visible, inferred from client fetch calls in chunk 090ebc9a4e5402a1.js and adc61d45a3712fab.js): POST /api/payment/create returns {orderId, gateway, keyId, amount, razorpayOrderId}; POST /api/payment/verify returns {success}; GET /api/orders returns {orders:[...]}. The client keeps a gateway state that defaults to 'simulated', so the payment path depends on the server's gateway response. Where orders are persisted on the server could not be determined because no source repo is public.",
+        "collaborators_or_team": "Unknown. No public repo under kausikhussain. The site shows no developer credit. A similarly named repo, fazil2007/zam-zam-traders (homepage zam-zam-traders.vercel.app, a different deployment, folders ai/backend/database/frontend), exists under another user and does not mention kausikhussain. Any link between the two is unverified.",
+        "contradictions_with_brief": [
+          "The brief calls it a 'Booking Site', but the live site is an e-commerce store for cement and building materials with cart, checkout and payment. It has no booking or appointment form.",
+          "Calling it a 'freelance' or client project is not supported by anything on the site: no client attribution, no developer credit, and no contact phone, email or address. The checkout prefills the owner's own details (name 'Sk Kausik Azad Hussain', phone, and address 'Silicon Institute of Technology, Sason, Sambalpur'), and the receiver-name placeholder is 'Kausik Azad'. This looks like a self-built demo or prototype rather than a live client shop. Ask the owner whether a real client exists before labelling it freelance work.",
+          "There is no public GitHub repo matching this site on github.com/kausikhussain, so the source cannot be linked or checked."
+        ],
+        "engineering_details": [
+          "The cart persists via localStorage key 'zamzam-cart' inside a React Context provider.",
+          "Razorpay script is loaded at runtime: options {key: keyId, amount: 100*amount, currency 'INR', name 'Zam Zam Traders', order_id: razorpayOrderId, prefill name/contact}. The handler POSTs the signature trio to /api/payment/verify, which suggests server-side signature verification. The server code was not seen, so this is not confirmed.",
+          "Simulated payment screens when the gateway is not 'razorpay': a mock GPay UPI screen ('Authorize Payment (Simulate Success)' / 'Decline Payment (Simulate Failure)'), a mock SBI net-banking login ('This is a secure simulated environment to test payment confirmations. Logins are sandboxed.'), and a mock 3-D Secure OTP page (test OTP 123456).",
+          "Order lifecycle statuses: Pending Payment, Paid & Confirmed, Dispatched, Delivered, Failed, Refunded.",
+          "PRIVACY/SECURITY FLAG: GET /api/orders is unauthenticated and returned order records containing a customer name, phone number, address and PIN. The checkout also hardcodes the owner's real name, phone and address as default prefill. Fix this before featuring the live link in a portfolio."
+        ],
+        "simulated_or_prototype_features": [
+          "The payment flow is explicitly simulated by default. The UI includes buttons labelled 'Authorize Payment (Simulate Success)' and 'Decline Payment (Simulate Failure)', a sandboxed bank login, and a fixed demo OTP '123456'.",
+          "Real Razorpay is only wired as a conditional path. Whether the deployed server returns gateway 'razorpay' (live keys) was not verified.",
+          "'Hello, Sign in' / 'Account & Lists' is display only. No auth routes or auth library were found in the chunks.",
+          "Most footer links, social links, 'See delivery options' and 'Learn about secure payments' point to '#'.",
+          "Claims such as '#1 Trusted Supplier', 'Same Day Delivery', 'Building India's Future Since 2023' and '© 2023-2026, ZamZamTraders.com, Inc.' are site copy, not verified business facts.",
+          "The 'View Testimonials' button targets #testimonials. The fetched home page content showed no testimonials section."
+        ],
+        "last_activity": "Unknown (no repo). The site footer reads '© 2023-2026'.",
+        "live_url": "https://zam-zam-booking-site.vercel.app/",
+        "repo_url": "",
+        "screenshots_or_media_urls": [
+          "https://zam-zam-booking-site.vercel.app/BACKGND.jpg.png",
+          "https://zam-zam-booking-site.vercel.app/ultratechCement.png",
+          "https://zam-zam-booking-site.vercel.app/jindal-panther-cement.avif",
+          "https://zam-zam-booking-site.vercel.app/Ramco_Super_Steel.png"
+        ]
+      },
+      {
+        "name": "Believers Church Residential School website (School-Website)",
+        "one_line": "A single-page marketing website for 'Believers Church Residential School' (BCRS), a co-educational residential school in Brajrajnagar. It has sections for about, vision and mission, academics, news, a gallery and a footer with a newsletter box. All content is static and front-end only.",
+        "verified_stack": [
+          "React 18 (package.json react ^18.2.0; bundle reports 18.3.1)",
+          "Vite (package.json scripts; vite ^8.0.3; live HTML has /assets/index-*.js module script and div#root)",
+          "Tailwind CSS 3 with PostCSS and Autoprefixer (devDependencies; tailwind.config.js, postcss.config.js)",
+          "lucide-react icons",
+          "Vercel hosting (vercel.json; repo homepage link set to the live URL)"
+        ],
+        "implemented_features": [
+          "Top bar and sticky nav with smooth-scroll section links: Home, About, Vision & Mission, Academics, Student Life, Contact. Mobile hamburger menu",
+          "Hero section: 'Welcome to' Believers Church Residential School, tagline 'Nurturing Confident, Compassionate, and Capable Leaders', subline 'Holistic Education | Values-Based Learning | Residential Excellence', buttons 'Explore Academics' and 'Virtual Tour'",
+          "'Our Vision & Mission' section with vision text, mission list and core values (Compassion, Excellence, Integrity, Growth)",
+          "'Why Students Choose BCRS' feature cards: Academic Excellence, Character & Values, Co-Curricular Activities, Safe Environment",
+          "Stats strip with hardcoded values: 500+ Active Students, 98% Academic Success, 25:1 Student-Teacher Ratio, 100% Holistic Development",
+          "'Principal's Message' section with a 'Schedule a Meeting with Principal' button",
+          "'Latest Updates & News' with three news cards (Science & Technology Lab opening, Annual Sports Day, Annual Prize Distribution), dated Jan 2026, using images whose filenames come from WhatsApp",
+          "'Campus Gallery' of about 20 images with category filter tabs (Campus, Sports, Events, Academics), a lightbox modal, and previous/next navigation with wrap-around",
+          "Footer: contact block, Quick Links (Curriculum, Admission Process, Events Calendar, Student Portal, Parent Portal), Resources (Academic Calendar, Campus Facilities, Student Handbook, Fee Structure), a newsletter email input with client-side validation (checks the value contains '@') and a 3-second success message, social icons, and the credit 'Designed with ❤️ for Excellence in Education'"
+        ],
+        "planned_features": [],
+        "architecture_notes": "Vite + React SPA. index.html at the repo root has div#root, and main.jsx calls createRoot inside StrictMode. src/ contains components/, data/, pages/ and sections/ (per the GitHub tree page). The content (school config with name, shortName 'BCRS', phone, email, address, established 2010, tagline; stats; vision/mission; features; news; quick links; principal message; gallery list) is held as static JS data objects in the bundle, consistent with a data/ folder. Images live in public/ (commit 'fix: move static images to public directory for Vite build'). No backend, no API calls, no form submission endpoint. The repo commits node_modules and has no README. package.json name is 'creator-platform', which looks like a leftover from a template.",
+        "collaborators_or_team": "Only kausikhussain appears as committer (5 commits). The GitHub page shows no contributors list. The repo has 2 forks.",
+        "contradictions_with_brief": [
+          "Calling it 'freelance' or a commissioned client project is not supported by any evidence. The site carries placeholder contact data (phone '+91 (0) XXXX XXXX XX', email 'info@believersschool.edu', address 'Believers Church Residential School, Brajrajnagar, [State]') and has no developer credit. It reads as an unfinished demo or concept for the school rather than a delivered production site. Ask the owner whether the school commissioned or uses it.",
+          "The school name and location are real-sounding, but nothing on the site or in the repo shows the school endorses or uses it.",
+          "The stats (500+ students, 98% success, 25:1 ratio) and the established year 2010 are hardcoded copy. They are not verified facts about the school and should not appear in the portfolio as achievements."
+        ],
+        "engineering_details": [
+          "Section navigation turns nav labels into element ids (lowercase, whitespace to '-') and calls scrollIntoView({behavior:'smooth'}).",
+          "The gallery uses a useState-held selected image and category filter. The lightbox steps prev/next with findIndex and wraps at both ends.",
+          "Newsletter form: an onSubmit handler with preventDefault, a basic '@' check, alert(), and a success flag cleared by setTimeout after 3 seconds. Nothing is sent to a server.",
+          "The deploy history shows Vercel build fixes: .npmrc legacy-peer-deps for an ERESOLVE error, vite binary permission, and static assets moved to public/."
+        ],
+        "simulated_or_prototype_features": [
+          "Most interactive buttons are alert() stubs rather than real functionality: 'Enquire Now button clicked! Redirecting to admissions form...', 'Explore Curriculum clicked! Loading curriculum details...', 'Virtual Tour clicked! Starting campus tour...', 'Admissions Form opened!', 'Contacting Principal's Office...', 'View All News clicked! Loading all updates...', 'Following on {network}! Redirecting to social media...', 'Loading: {resource}', and Privacy Policy / Terms of Service / Contact Us alerts.",
+          "There is no admissions, enquiry or contact form that submits anywhere. The newsletter subscription is client-side only.",
+          "News 'read more' opens an alert with the title, category and date. There are no article pages.",
+          "Student Portal and Parent Portal are links only. No portal exists."
+        ],
+        "last_activity": "Apr 6, 2026 (last commit; initial upload Jan 23, 2026)",
+        "live_url": "https://school-website-theta-virid.vercel.app/",
+        "repo_url": "https://github.com/kausikhussain/School-Website",
+        "screenshots_or_media_urls": []
+      }
+    ],
+    "profile_facts": [
+      {
+        "claim": "The GitHub account kausikhussain has 59 public repositories (as of the fetch date).",
+        "evidence_url": "https://github.com/kausikhussain?tab=repositories",
+        "matches_brief": true
+      },
+      {
+        "claim": "No public repo on github.com/kausikhussain matches the Zam Zam site. github.com/kausikhussain/zam-zam-booking-site returns 404.",
+        "evidence_url": "https://github.com/kausikhussain/zam-zam-booking-site",
+        "matches_brief": false
+      },
+      {
+        "claim": "The public repo kausikhussain/School-Website matches the school site; its homepage link points to school-website-theta-virid.vercel.app.",
+        "evidence_url": "https://github.com/kausikhussain/School-Website",
+        "matches_brief": true
+      },
+      {
+        "claim": "The Zam Zam checkout code hardcodes the owner's details as the default delivery prefill (name 'Sk Kausik Azad Hussain', address 'Silicon Institute of Technology, Sason, Sambalpur'). This links the site to the owner but also suggests it is a self-built demo rather than a client deployment.",
+        "evidence_url": "https://zam-zam-booking-site.vercel.app/checkout",
+        "matches_brief": true
+      }
+    ],
+    "other_notes": "1) Fix before showcasing: GET https://zam-zam-booking-site.vercel.app/api/orders is unauthenticated and returned order JSON with a customer's name, phone, address and PIN. The checkout also hardcodes the owner's real name, phone and address as default prefill. Recommend the owner protect or remove the endpoint and clear the prefill before the portfolio links to the live site. I made one read-only GET; a second request to summarise the records was denied by the auto-mode classifier, so I did not inspect the data further.\n\n2) Neither site shows a client attribution or developer credit. The school site uses placeholder contact details, and its CTAs are alert() stubs. The Zam Zam payment flow is labelled 'Simulate Success/Failure' by default. The portfolio should describe these as demo or concept builds (e.g. 'concept website for a local school', 'e-commerce prototype for a cement supplier with simulated payments and optional Razorpay path') unless the owner gives evidence that they were paid client work that was delivered.\n\n3) A GitHub repo fazil2007/zam-zam-traders (a different Vercel URL, zam-zam-traders.vercel.app) exists under another user. It may or may not be related; ask the owner. Do not claim it.\n\n4) The GitHub REST API (users/repos, git/trees) returned 403, so I could not list the School-Website file tree recursively or read its contributors via the API. I used the HTML pages and raw.githubusercontent instead.\n\nScratch copies of the downloaded HTML and JS are in C:\\Users\\ksebu\\AppData\\Local\\Temp\\claude\\a1490fff410bdd8b\\760389a8-910c-4792-bbd6-50b869430447\\scratchpad\\sites"
+  }
+]
