@@ -35,4 +35,9 @@ Research date: 2026-11-07.
 5. **CrowdShield stack.** The brief lists CameraX, Gemini AI and Firebase AI Logic. None is used in code at HEAD, so the site lists them as *planned*.
 6. **JanSehat stack.** The second brief listed WebRTC, Socket.IO, IndexedDB and Twilio. None is present, so they are not listed.
 7. **Victus stack.** The second brief listed FastAPI, Docker and Redis. None is present, so they are not listed.
+9. **Zam Zam privacy hold.** An unauthenticated `GET /api/orders` on the live store returned customer names, phones and addresses, and the checkout pre-fills the owner's phone. The portfolio does not link the site until both are fixed (see `docs/verification/zam-zam-traders.md`).
+10. **DI-UGMT.** Co-authors' consent to being named. The preferred method name ("Shift-Invariant" in the title vs "Device-Invariant" in the README). The plain-text equations, spot-checked against the PDF. Whether and when code will be released.
+11. **Victus.** Confirm the coordinator relay and contract changes attributed to Kausik's commits `fafb682` and `28ff9c1`.
+12. **School website and E-Learning.** Whether BCRS commissioned or uses the site. Teammate credits for Team Phoenix Debuggers.
+13. **TripSync.** Whether the Render backend (`tripsync-ubtj.onrender.com`) is still running, so the live demo actually syncs.
 8. **Old résumé PDF** (`/assets/Kausik-Resume.pdf` on the old site) exposes a phone number. The new site generates its résumé PDF from content without a phone number.

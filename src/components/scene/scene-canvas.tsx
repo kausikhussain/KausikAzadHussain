@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor, View } from "@react-three/drei";
-import type { WebGLRenderer } from "three";
+import { PerspectiveCamera, type WebGLRenderer } from "three";
 import { featuredProjects } from "@/content";
 import { NeuralLattice } from "./neural-lattice";
 import { CLUSTER_COUNT } from "./lattice-geometry";
@@ -56,9 +56,20 @@ function useDocumentHidden() {
   );
 }
 
-/** Draws the main scene full-frame (see file header). */
+/**
+ * Draws the main scene full-frame (see file header).
+ * It also re-asserts the main camera's aspect: drei's View clears its rectangle on
+ * mount using the camera it captured before the constellation's own camera took
+ * over, which would otherwise leave the main camera with the panel's aspect and
+ * stretch the whole lattice horizontally.
+ */
 function MainPass() {
   useFrame(({ gl, scene, camera, size }) => {
+    const aspect = size.width / Math.max(1, size.height);
+    if (camera instanceof PerspectiveCamera && Math.abs(camera.aspect - aspect) > 1e-4) {
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    }
     gl.setScissorTest(false);
     gl.setViewport(0, 0, size.width, size.height);
     gl.autoClear = true;

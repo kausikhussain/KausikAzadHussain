@@ -71,9 +71,10 @@ export function LinkButtons({ links, className }: { links: Link[]; className?: s
 /** Larger link cards for the closing "Links" section. */
 export function LinkCards({ links }: { links: Link[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    // minmax(0,1fr): an implicit `auto` column would grow to the URL's width and overflow phones.
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
       {links.map((link) => (
-        <li key={link.href}>
+        <li key={link.href} className="min-w-0">
           <a
             href={link.href}
             target="_blank"

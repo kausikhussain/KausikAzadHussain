@@ -100,26 +100,29 @@ const s = (patch: Partial<SceneState>): SceneState => ({ ...BASE, ...patch });
  * (projects → clusters, research → teacher/student twins, contact → one node).
  */
 export const SCENE_STATES: Record<SceneStateKey, SceneState> = {
-  // Large on the right half, slowly turning: the identity moment.
-  // x ≈ 0.5 centres it in the hero's right-hand viewfinder (see sections/hero.tsx).
-  hero: s({ x: 0.5, scale: 0.88, yaw: -0.75, tilt: 0.14, sway: 0.28 }),
-  // Drifts left behind the narrative and calms down.
-  about: s({ x: -0.5, y: 0.04, z: -1.5, scale: 0.9, yaw: -0.35, tilt: 0.08, sway: 0.14, intensity: 0.55, edges: 0.7, pulses: 0.45, flow: 0.55 }),
-  // Recedes so the skill constellation can take focus.
-  expertise: s({ z: -5, scale: 0.85, yaw: -0.2, tilt: 0.05, sway: 0.1, intensity: 0.22, edges: 0.45, pulses: 0.2, flow: 0.4, density: 0.8 }),
-  // Four clusters, one per featured project.
-  projects: s({ z: -1.2, yaw: 0, tilt: 0.06, sway: 0.07, intensity: 0.6, edges: 0.7, pulses: 0.55, flow: 0.7, cluster: 1 }),
+  // The identity moment: a contained sculpture in the hero's right-hand viewfinder
+  // (sections/hero.tsx frames roughly the right 33–40% of the viewport), slowly turning.
+  hero: s({ x: 0.575, y: 0, scale: 0.98, yaw: -0.42, tilt: 0.14, sway: 0.12 }),
+  // Behind content the lattice is ambience only (~25–35% of hero intensity), and it
+  // stays in the right-hand margin, away from the text column. SceneRoot also lays a
+  // scrim over the left of the layer once the hero has scrolled away.
+  about: s({ x: 0.62, y: 0.02, z: -3, scale: 0.85, yaw: -0.3, tilt: 0.1, sway: 0.1, intensity: 0.32, edges: 0.6, pulses: 0.4, flow: 0.55 }),
+  // Recedes almost entirely so the skill constellation (same canvas, drawn in the panel) owns
+  // the moment; the content scrim lifts here, so this must stay near-invisible on its own.
+  expertise: s({ x: 0.6, z: -10, scale: 0.8, yaw: -0.2, tilt: 0.06, sway: 0.08, intensity: 0.1, edges: 0.35, pulses: 0.12, flow: 0.4, density: 0.6 }),
+  // Four clusters, one per featured project (tinted with their accents).
+  projects: s({ x: 0.58, z: -3, scale: 0.85, yaw: -0.12, tilt: 0.08, sway: 0.06, intensity: 0.34, edges: 0.6, pulses: 0.45, flow: 0.7, cluster: 1 }),
   // Ordered teacher / student twins (DI-UGMT's Mean-Teacher structure).
-  research: s({ x: 0.38, z: -1.2, scale: 0.9, yaw: -0.42, tilt: 0.1, sway: 0.08, intensity: 0.62, edges: 0.85, pulses: 0.6, flow: 0.8, grid: 1 }),
+  research: s({ x: 0.6, z: -3, scale: 0.82, yaw: -0.4, tilt: 0.1, sway: 0.06, intensity: 0.34, edges: 0.7, pulses: 0.45, flow: 0.8, grid: 1 }),
   // A faint, distant field behind the long-form sections.
-  achievements: s({ x: 0.15, y: 0.05, z: -8, scale: 0.8, yaw: -0.6, sway: 0.2, intensity: 0.32, edges: 0.5, pulses: 0.35, flow: 0.5, density: 0.7 }),
-  journey: s({ x: -0.25, y: -0.05, z: -9, scale: 0.8, yaw: -0.9, tilt: 0.12, sway: 0.2, intensity: 0.28, edges: 0.45, pulses: 0.3, flow: 0.45, density: 0.65 }),
-  // The assistant: the field wakes up a little, signals flow faster.
-  kai: s({ x: 0.3, z: -6, scale: 0.85, yaw: -0.5, sway: 0.18, intensity: 0.4, edges: 0.6, pulses: 0.75, flow: 1.1, density: 0.75 }),
+  achievements: s({ x: 0.64, y: 0.04, z: -8, scale: 0.8, yaw: -0.55, sway: 0.12, intensity: 0.26, edges: 0.5, pulses: 0.3, flow: 0.5, density: 0.65 }),
+  journey: s({ x: 0.62, y: -0.04, z: -9, scale: 0.8, yaw: -0.75, tilt: 0.12, sway: 0.12, intensity: 0.24, edges: 0.45, pulses: 0.28, flow: 0.45, density: 0.6 }),
+  // The assistant: the field wakes a little, signals flow faster.
+  kai: s({ x: 0.6, z: -6, scale: 0.85, yaw: -0.5, sway: 0.12, intensity: 0.3, edges: 0.55, pulses: 0.65, flow: 1.1, density: 0.75 }),
   // Everything converges toward a single bright node.
-  contact: s({ y: 0.02, z: -2, yaw: -0.3, sway: 0.1, intensity: 0.95, edges: 0.3, pulses: 0.3, flow: 0.6, converge: 1 }),
-  // Non-home routes: faint, slow, low density.
-  ambient: s({ z: -7, scale: 0.9, yaw: -0.6, tilt: 0.12, sway: 0.22, intensity: 0.3, edges: 0.5, pulses: 0.35, flow: 0.35, density: 0.45 }),
+  contact: s({ x: 0.58, y: 0.02, z: -3, yaw: -0.3, sway: 0.08, intensity: 0.5, edges: 0.3, pulses: 0.3, flow: 0.6, converge: 1 }),
+  // Non-home routes: faint, slow, low density, in the right margin.
+  ambient: s({ x: 0.62, z: -8, scale: 0.9, yaw: -0.55, tilt: 0.12, sway: 0.12, intensity: 0.24, edges: 0.5, pulses: 0.3, flow: 0.35, density: 0.45 }),
 };
 
 /**

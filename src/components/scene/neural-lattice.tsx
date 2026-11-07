@@ -44,8 +44,8 @@ const LAMBDA: Record<keyof SceneState, number> = {
 
 /** Look per theme. Light theme draws ink on paper with normal blending, so it needs a little more alpha. */
 const LOOK = {
-  dark: { node: 0.85, edge: 0.12, pulse: 0.95, blending: THREE.AdditiveBlending },
-  light: { node: 0.7, edge: 0.15, pulse: 0.8, blending: THREE.NormalBlending },
+  dark: { node: 0.9, edge: 0.17, pulse: 0.95, blending: THREE.AdditiveBlending },
+  light: { node: 0.75, edge: 0.2, pulse: 0.8, blending: THREE.NormalBlending },
 } as const;
 
 interface NeuralLatticeProps {
@@ -152,8 +152,18 @@ export function NeuralLattice({
     else Object.assign(target, SCENE_STATES.ambient);
     if (layout === "narrow") adaptForCompact(target, target);
 
-    // 2 — Damp the live state toward it. First frame starts dim and slightly small: a quiet entrance.
-    if (!current.current) current.current = { ...target, intensity: 0, edges: 0, pulses: 0, scale: target.scale * 0.92 };
+    // 2 — Damp the live state toward it. The first frame starts a little dimmer and smaller than the
+    // target (the DOM wrapper is crossfading from the static lattice at the same time), so the
+    // entrance is quiet but never reads as empty.
+    if (!current.current) {
+      current.current = {
+        ...target,
+        intensity: target.intensity * 0.6,
+        edges: target.edges * 0.6,
+        pulses: 0,
+        scale: target.scale * 0.96,
+      };
+    }
     const c = current.current;
     for (const key of SCENE_STATE_FIELDS) c[key] = damp(c[key], target[key], LAMBDA[key], dt);
 
@@ -173,6 +183,8 @@ export function NeuralLattice({
         const material = (child as THREE.Points | THREE.LineSegments).material;
         if (material && !Array.isArray(material)) material.blending = blending;
       }
+      // The very first palette needs no dip: show it at full strength straight away.
+      if (th.applied === null) th.fade = 1;
       th.applied = p;
     }
     const look = th.applied && !th.applied.dark ? LOOK.light : LOOK.dark;
@@ -217,7 +229,7 @@ export function NeuralLattice({
     u.uFocusDist.value = cam.position.z - c.z;
     u.uAspect.value = aspect;
     u.uPixelRatio.value = state.viewport.dpr;
-    u.uSize.value = layout === "wide" ? 8 : 7;
+    u.uSize.value = layout === "wide" ? 9 : 7.5;
     u.uPointer.value.set(pt.x, pt.y);
     u.uPointerActive.value = pt.active;
   });

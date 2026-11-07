@@ -121,13 +121,14 @@ export function distribute(total: number, weights: readonly number[]): number[] 
 function clusterCentres(layout: LatticeLayout): { centres: [number, number, number][]; radius: number } {
   if (layout === "wide") {
     return {
+      // Compact enough to sit in the right-hand margin like the hero sculpture.
       centres: [
-        [-4.4, 0.55, -0.3],
-        [-1.5, -0.5, 0.5],
-        [1.5, 0.45, -0.5],
-        [4.4, -0.5, 0.3],
+        [-2.7, 0.55, -0.3],
+        [-0.9, -0.5, 0.45],
+        [0.9, 0.5, -0.45],
+        [2.7, -0.5, 0.3],
       ],
-      radius: 1.05,
+      radius: 0.8,
     };
   }
   return {
@@ -163,8 +164,11 @@ export function generateLattice({ nodeCount, pulseCount, layout, seed = LATTICE_
     LAYER_PROFILE.map((p) => p.weight),
   );
 
-  const span = layout === "wide" ? 3.7 : 3.3;
-  const radiusScale = layout === "wide" ? 1 : 0.78;
+  // Layers are thin, slightly bowed sheets (narrow in w) spaced far enough apart that,
+  // seen at the hero's three-quarter angle, each one reads as its own band of nodes.
+  const span = layout === "wide" ? 2.2 : 2.5;
+  const radiusScale = layout === "wide" ? 1.15 : 0.78;
+  const sheet = 0.3;
 
   // Canonical coordinates, kept for clustering / grid assignment.
   const cu = new Float32Array(n);
@@ -193,9 +197,9 @@ export function generateLattice({ nodeCount, pulseCount, layout, seed = LATTICE_
       rr *= 1 + (rng() - 0.5) * 0.14;
       const theta = i * GOLDEN_ANGLE + l * 0.9 + (rng() - 0.5) * 0.28;
       const v = R * rr * Math.cos(theta);
-      const w = R * 0.82 * rr * Math.sin(theta);
+      const w = R * sheet * rr * Math.sin(theta);
       // Layers bow slightly like lenses, plus a little thickness.
-      const u = uLayer - 0.28 * rr * rr + (rng() - 0.5) * 0.22;
+      const u = uLayer - 0.12 * rr * rr + (rng() - 0.5) * 0.1;
 
       cu[idx] = u;
       cv[idx] = v;
@@ -226,25 +230,30 @@ export function generateLattice({ nodeCount, pulseCount, layout, seed = LATTICE_
       // Compare positions normalised by layer radius, so layers of different size map topologically.
       const av = cv[a] / Ra;
       const aw = cw[a] / Ra;
-      // Find the 4 nearest candidates in the next layer.
+      // Rank candidates in the next layer by topological distance. A wide-ish neighbourhood
+      // makes links fan out at varied angles (a network), not run in parallel (hair).
+      const isHub = hub[a] > 0;
+      const keep = isHub ? 28 : 10;
       const best: { i: number; d: number }[] = [];
       for (let b = b0; b < b1; b++) {
         const dv = cv[b] / Rb - av;
         const dw = cw[b] / Rb - aw;
         const d = dv * dv + dw * dw;
-        if (best.length < 4) {
+        if (best.length < keep) {
           best.push({ i: b, d });
           best.sort((x, y) => x.d - y.d);
-        } else if (d < best[3].d) {
-          best[3] = { i: b, d };
+        } else if (d < best[keep - 1].d) {
+          best[keep - 1] = { i: b, d };
           best.sort((x, y) => x.d - y.d);
         }
       }
-      const k = Math.min(best.length, 1 + (rng() < 0.6 ? 1 : 0) + (rng() < 0.18 ? 1 : 0));
-      // Pick k distinct candidates, biased toward the nearest.
+      // Ordinary nodes: mostly one link (some none, a few two), biased toward near candidates.
+      // Hubs fan out to 5: these fans are what make it read as a network.
+      const roll = rng();
+      const k = Math.min(best.length, isHub ? 5 : roll < 0.2 ? 0 : roll < 0.88 ? 1 : 2);
       const pool = best.slice();
       for (let j = 0; j < k; j++) {
-        const pick = Math.min(pool.length - 1, Math.floor(rng() * rng() * pool.length));
+        const pick = Math.min(pool.length - 1, Math.floor(rng() * (isHub ? 1 : rng()) * pool.length));
         edgeList.push(a, pool[pick].i);
         pool.splice(pick, 1);
       }
@@ -273,14 +282,31 @@ export function generateLattice({ nodeCount, pulseCount, layout, seed = LATTICE_
     c[2] += base[i * 3 + 2];
     c[3] += 1;
   }
+  // Per-cluster spread on each axis: directions are normalised by it so the (thin, tall)
+  // source slices contract into round galaxies rather than lines.
+  const spread = Array.from({ length: CLUSTER_COUNT }, () => [0, 0, 0]);
+  for (let i = 0; i < n; i++) {
+    const c = centroid[clusterId[i]];
+    const cnt = Math.max(1, c[3]);
+    const sp = spread[clusterId[i]];
+    for (let j = 0; j < 3; j++) sp[j] += (base[i * 3 + j] - c[j] / cnt) ** 2 / cnt;
+  }
+  for (const sp of spread) for (let j = 0; j < 3; j++) sp[j] = Math.sqrt(sp[j]) || 1;
+
   const { centres, radius: clusterRadius } = clusterCentres(layout);
   const cluster = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const c = centroid[clusterId[i]];
     const cnt = Math.max(1, c[3]);
-    let dx = base[i * 3] - c[0] / cnt;
-    let dy = base[i * 3 + 1] - c[1] / cnt;
-    let dz = base[i * 3 + 2] - c[2] / cnt;
+    const sp = spread[clusterId[i]];
+    // Blend the node's (spread-normalised) direction from its group centroid with a random
+    // direction: coherent enough to contract rather than shuffle, round enough to read as a galaxy.
+    const rz = rng() * 2 - 1;
+    const rphi = rng() * Math.PI * 2;
+    const rr = Math.sqrt(1 - rz * rz);
+    let dx = 0.45 * ((base[i * 3] - c[0] / cnt) / sp[0]) + rr * Math.cos(rphi);
+    let dy = 0.45 * ((base[i * 3 + 1] - c[1] / cnt) / sp[1]) + rr * Math.sin(rphi);
+    let dz = 0.45 * ((base[i * 3 + 2] - c[2] / cnt) / sp[2]) + rz;
     const len = Math.hypot(dx, dy, dz) || 1;
     dx /= len;
     dy /= len;
