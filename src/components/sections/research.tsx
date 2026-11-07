@@ -615,9 +615,9 @@ export function Research() {
       title="Teaching a model to doubt its teacher."
       intro={project.tagline}
     >
-      <div className="grid gap-14 lg:grid-cols-12 lg:gap-x-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-12 lg:gap-x-12">
         {/* Manuscript card */}
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <RevealGroup className="space-y-8" stagger={0.08}>
             <RevealItem>
               <p className="inline-flex max-w-full items-start gap-2.5 rounded-xl border border-dashed border-warning/50 bg-warning/[0.06] px-3.5 py-2.5 text-sm leading-snug text-foreground">
@@ -659,7 +659,7 @@ export function Research() {
         </div>
 
         {/* Method schematic */}
-        <Reveal className="lg:col-span-7" delay={0.1}>
+        <Reveal className="min-w-0 lg:col-span-7" delay={0.1}>
           <figure>
             <div className="relative rounded-2xl border border-hairline bg-surface/60 p-4 sm:p-6 md:p-8">
               <div className="mb-4 flex items-center justify-between gap-4">
@@ -698,8 +698,8 @@ export function Research() {
       </div>
 
       {/* Method steps + equations */}
-      <div className="mt-20 grid gap-14 border-t border-hairline pt-12 md:mt-28 lg:grid-cols-12 lg:gap-x-12">
-        <div className="lg:col-span-5">
+      <div className="mt-20 grid grid-cols-[minmax(0,1fr)] gap-14 border-t border-hairline pt-12 md:mt-28 lg:grid-cols-12 lg:gap-x-12">
+        <div className="min-w-0 lg:col-span-5">
           <Reveal>
             <p className="label-mono">Method at a glance · {String(research.method.length).padStart(2, "0")} parts</p>
           </Reveal>
@@ -718,7 +718,7 @@ export function Research() {
         </div>
 
         {equations.length > 0 ? (
-          <RevealGroup className="grid content-start gap-5 lg:col-span-7" stagger={0.1}>
+          <RevealGroup className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 lg:col-span-7" stagger={0.1}>
             {equations.map((eq, i) => (
               <RevealItem key={eq.label}>
                 <figure className="overflow-hidden rounded-2xl border border-hairline bg-surface/60">

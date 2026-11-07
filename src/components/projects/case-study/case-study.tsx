@@ -97,7 +97,12 @@ export function CaseStudy({ project }: { project: Project }) {
             <CaseSection id="objectives" index={n("objectives")} eyebrow="Objectives" title="What it set out to do">
               <RevealGroup as="ol" className="grid gap-px overflow-hidden rounded-2xl border border-hairline bg-hairline md:grid-cols-2">
                 {project.objectives.map((o, i) => (
-                  <RevealItem as="li" key={o} className="flex gap-5 bg-background p-6 md:p-7">
+                  <RevealItem
+                    as="li"
+                    key={o}
+                    // An odd trailing item spans both columns so the hairline grid has no empty cell.
+                    className="flex gap-5 bg-background p-6 md:p-7 md:[&:last-child:nth-child(odd)]:col-span-2"
+                  >
                     <span className="font-mono text-[0.7rem] tabular-nums text-[var(--accent-ink)]">
                       {String(i + 1).padStart(2, "0")}
                     </span>

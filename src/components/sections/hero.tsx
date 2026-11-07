@@ -346,7 +346,8 @@ function HeroBackdrop() {
         <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-foreground/25" />
         <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-foreground/25" />
         <span className="label-mono absolute left-6 top-0 -translate-y-1/2 text-[0.6rem]">fig. 01</span>
-        <span className="label-mono absolute bottom-0 right-6 translate-y-1/2 text-[0.6rem]">signal → system</span>
+        {/* Bottom-left, so it never sits under the floating KAI launcher (bottom-right). */}
+        <span className="label-mono absolute bottom-0 left-6 translate-y-1/2 text-[0.6rem]">signal → system</span>
       </div>
     </div>
   );

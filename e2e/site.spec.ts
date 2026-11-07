@@ -21,6 +21,14 @@ test.describe("routes", () => {
       expect(res?.status()).toBe(200);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("main#main")).toBeVisible();
+      // No horizontal overflow: on phones an over-wide element widens the layout viewport
+      // and pushes the header controls off-screen.
+      const { inner, scroll } = await page.evaluate(() => ({
+        inner: window.innerWidth,
+        scroll: document.documentElement.scrollWidth,
+      }));
+      expect(inner, "layout viewport wider than device").toBe(page.viewportSize()?.width);
+      expect(scroll).toBeLessThanOrEqual(inner);
       // WebGL warnings in headless are not app errors.
       expect(errors.filter((e) => !/webgl|GPU|THREE\./i.test(e))).toEqual([]);
     });
