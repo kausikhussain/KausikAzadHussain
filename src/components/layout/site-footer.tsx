@@ -1,0 +1,129 @@
+import Link from "next/link";
+import { ArrowUpRight, Download } from "lucide-react";
+import { navItems, profile } from "@/content";
+import { BrandIcon, type BrandName } from "@/components/sections/hero";
+
+/*
+ * Server component. `hero.tsx` is a client module, so only its *component* (BrandIcon) can be
+ * rendered from here: plain values such as SOCIALS / BRAND_LABELS would arrive as client
+ * references on the server. The social list is therefore derived from content locally.
+ */
+const SOCIAL_LINKS: { name: BrandName; label: string; href: string }[] = [
+  { name: "github", label: "GitHub", href: profile.links.github },
+  { name: "linkedin", label: "LinkedIn", href: profile.links.linkedin },
+  { name: "leetcode", label: "LeetCode", href: profile.links.leetcode },
+];
+
+/** Short commit hash on Vercel builds; a neutral label elsewhere. Read at build time, not per request. */
+const BUILD_ID = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "local";
+
+const RESUME_FILENAME = `${profile.name.replace(/\s+/g, "-")}-Resume.pdf`;
+
+const linkClass =
+  "group inline-flex min-h-10 items-center gap-2 text-sm text-ink-soft transition-colors hover:text-foreground";
+
+export function SiteFooter() {
+  return (
+    <footer className="no-print relative z-10 border-t border-hairline bg-background">
+      <div aria-hidden className="hairline-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+
+      <div className="container-x relative pb-10 pt-20 md:pb-12 md:pt-28">
+        {/* Sign-off */}
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <p className="label-mono flex items-center gap-3">
+              <span className="text-signal">∎</span>
+              <span aria-hidden className="h-px w-8 bg-hairline" />
+              <span>Sign-off</span>
+            </p>
+            <p className="display mt-6 text-[clamp(2.75rem,8vw,6.5rem)] text-foreground">
+              Let&apos;s build something <em className="text-gradient-signal pr-[0.06em]">meaningful</em>.
+            </p>
+          </div>
+          <div className="lg:col-span-4 lg:pb-3">
+            <p className="label-mono">Write to me</p>
+            <a
+              href={`mailto:${profile.email}`}
+              className="group mt-3 inline-flex items-center gap-2 text-lg text-foreground [overflow-wrap:anywhere] md:text-xl"
+            >
+              <span className="underline decoration-hairline decoration-1 underline-offset-[6px] transition-colors group-hover:decoration-signal">
+                {profile.email}
+              </span>
+              <ArrowUpRight
+                aria-hidden
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal"
+              />
+            </a>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{profile.availability}.</p>
+          </div>
+        </div>
+
+        {/* Index */}
+        <div className="mt-20 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-hairline pt-10 md:grid-cols-4">
+          <nav aria-label="Footer" className="col-span-2 md:col-span-2">
+            <p className="label-mono">Index</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+              {navItems.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.href} className={linkClass}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/projects" className={linkClass}>
+                  All projects
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          <div>
+            <p className="label-mono">Elsewhere</p>
+            <ul className="mt-4">
+              {SOCIAL_LINKS.map(({ name, label, href }) => (
+                <li key={name}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <BrandIcon name={name} className="size-3.5 text-muted-foreground group-hover:text-foreground" />
+                    {label}
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="label-mono">Résumé</p>
+            <ul className="mt-4">
+              <li>
+                <Link href="/resume" className={linkClass}>
+                  View online
+                </Link>
+              </li>
+              <li>
+                <a href="/resume/pdf" download={RESUME_FILENAME} className={linkClass}>
+                  <Download aria-hidden className="size-3.5 text-muted-foreground group-hover:text-signal" />
+                  Download PDF
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Colophon */}
+        <div className="mt-16 flex flex-col gap-4 border-t border-hairline pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
+          <p>
+            © {profile.name}. Designed &amp; engineered by {profile.name}.
+          </p>
+          <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em]">
+            Next.js · React · Three.js · Motion <span aria-hidden className="text-signal">/</span> build {BUILD_ID}
+          </p>
+          <a href="#main" className="inline-flex min-h-10 items-center gap-1.5 self-start transition-colors hover:text-foreground md:self-auto">
+            Back to top <span aria-hidden>↑</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}

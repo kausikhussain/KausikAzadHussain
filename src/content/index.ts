@@ -5,5 +5,5 @@
 export * from "./types";
 export { profile } from "./profile";
 export { skillClusters } from "./skills";
-export { siteConfig, navItems, kaiCopy } from "./site";
+export { siteConfig, navItems, kaiCopy, type NavItem } from "./site";
 export { projects, getProject, featuredProjects, projectSlugs, categoryLabels, statusLabels } from "./projects";

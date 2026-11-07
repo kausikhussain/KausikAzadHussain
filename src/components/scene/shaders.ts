@@ -300,8 +300,8 @@ uniform float uIntensity;  // global fade-in
 uniform float uPixelRatio;
 
 attribute vec3 aOffset;    // satellite offset from its cluster core (0 for cores)
-attribute vec4 aOrbit;     // orbit axis xyz, angular speed
-attribute vec4 aInfo;      // cluster index, kind (0 core / 1 satellite), level (skill depth), phase
+attribute vec4 aOrbit;     // orbit axis xyz (unit), angular speed
+attribute vec4 aInfo;      // cluster index, kind (0 core / 1 satellite / 2 dust), level or line weight, phase
 
 vec3 rotateAround(vec3 v, vec3 k, float a) {
   float c = cos(a);
@@ -314,7 +314,7 @@ float clusterGlow() {
 }
 
 vec3 starPosition() {
-  return position + rotateAround(aOffset, normalize(aOrbit.xyz), uTime * aOrbit.w + aInfo.w);
+  return position + rotateAround(aOffset, aOrbit.xyz, uTime * aOrbit.w + aInfo.w);
 }
 `;
 
@@ -330,15 +330,18 @@ varying float vAlpha;
 void main() {
   vec4 mv = modelViewMatrix * vec4(starPosition(), 1.0);
   gl_Position = projectionMatrix * mv;
-  float g = clusterGlow();
-  float isCore = 1.0 - aInfo.y;
+  float isCore = 1.0 - step(0.5, aInfo.y);
+  float isDust = step(1.5, aInfo.y);
+  float g = clusterGlow() * (1.0 - isDust);
   float level = aInfo.z;
-  // Inactive clusters dim slightly while another one is in focus.
-  float dim = mix(1.0, 0.55, uFocus * (1.0 - g));
-  float size = uSize * mix(level, 2.1, isCore) * (1.0 + g * 0.45);
+  // Inactive clusters dim while another one is in focus; background dust is unaffected.
+  float dim = mix(1.0, 0.5, uFocus * (1.0 - g) * (1.0 - isDust));
+  float size = uSize * mix(level, 2.1, isCore) * (1.0 + g * 0.45) * mix(1.0, 0.45, isDust);
   gl_PointSize = size * uPixelRatio * (10.0 / max(-mv.z, 0.1));
   float twinkle = 0.88 + 0.12 * sin(uTime * 1.7 + aInfo.w * 9.0);
-  vAlpha = uIntensity * dim * twinkle * mix(0.45 + 0.5 * level, 1.0, isCore) * (0.85 + g * 0.6);
+  float alpha = mix(0.45 + 0.5 * level, 1.0, isCore) * (0.85 + g * 0.6);
+  alpha = mix(alpha, 0.22 * level, isDust);
+  vAlpha = uIntensity * dim * twinkle * alpha;
   vec3 sat = mix(uNodeColor, uSignalB, g * 0.35);
   vColor = mix(sat, mix(uSignalA, uNodeColor, g * 0.25), isCore);
 }
@@ -372,7 +375,8 @@ void main() {
   gl_Position = projectionMatrix * mv;
   float g = clusterGlow();
   float dim = mix(1.0, 0.5, uFocus * (1.0 - g));
-  vAlpha = uIntensity * uLineOpacity * dim * (1.0 + g * 2.2);
+  // aInfo.z is the line weight: 1 for core → skill links, fainter for core ↔ core links.
+  vAlpha = uIntensity * uLineOpacity * dim * (1.0 + g * 2.2) * aInfo.z;
   vColor = mix(uLineColor, uSignalA, g * 0.6);
 }
 `;

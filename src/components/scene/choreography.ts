@@ -101,7 +101,8 @@ const s = (patch: Partial<SceneState>): SceneState => ({ ...BASE, ...patch });
  */
 export const SCENE_STATES: Record<SceneStateKey, SceneState> = {
   // Large on the right half, slowly turning: the identity moment.
-  hero: s({ x: 0.46, yaw: -0.75, tilt: 0.14, sway: 0.28 }),
+  // x ≈ 0.5 centres it in the hero's right-hand viewfinder (see sections/hero.tsx).
+  hero: s({ x: 0.5, scale: 0.88, yaw: -0.75, tilt: 0.14, sway: 0.28 }),
   // Drifts left behind the narrative and calms down.
   about: s({ x: -0.5, y: 0.04, z: -1.5, scale: 0.9, yaw: -0.35, tilt: 0.08, sway: 0.14, intensity: 0.55, edges: 0.7, pulses: 0.45, flow: 0.55 }),
   // Recedes so the skill constellation can take focus.

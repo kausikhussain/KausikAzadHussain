@@ -86,7 +86,7 @@ export function ProjectCard({
           className="absolute inset-x-0 top-0 z-10 h-px origin-left scale-x-[0.18] bg-[var(--project-accent)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-x-100 group-focus-visible/card:scale-x-100"
         />
 
-        {compact ? <AccentPanel project={project} num={num} /> : <Thumbnail project={project} num={num} />}
+        {compact ? <AccentPanel project={project} num={num} /> : <Thumbnail project={project} />}
 
         <div className={cn("flex flex-1 flex-col", compact ? "gap-3 p-5 md:p-6" : "gap-4 p-6 md:p-7")}>
           <p className="label-mono flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -135,8 +135,12 @@ export function ProjectCard({
   );
 }
 
-/** Feature thumbnail: the project's illustrative visual in a hairline frame. */
-function Thumbnail({ project, num }: { project: Project; num: string }) {
+/**
+ * Feature thumbnail: the project's illustrative visual in a hairline frame.
+ * `interactive={false}` because the whole card is one link: the visual must not contain
+ * its own buttons. The visual renders its own "Illustrative" corner tag.
+ */
+function Thumbnail({ project }: { project: Project }) {
   return (
     <div
       aria-hidden
@@ -147,14 +151,13 @@ function Thumbnail({ project, num }: { project: Project; num: string }) {
       }}
     >
       <div className="pointer-events-none absolute inset-0 transition-transform duration-[1.1s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.035]">
-        <ProjectVisual visual={project.visual} accent={project.accent} className="h-full w-full" />
+        <ProjectVisual
+          visual={project.visual}
+          accent={project.accent}
+          interactive={false}
+          className="h-full w-full"
+        />
       </div>
-      <span className="label-mono pointer-events-none absolute left-4 top-3.5 text-[0.62rem] text-foreground/70">
-        Fig. {num}
-      </span>
-      <span className="label-mono pointer-events-none absolute right-4 top-3.5 text-[0.62rem] text-foreground/70">
-        Illustrative
-      </span>
     </div>
   );
 }

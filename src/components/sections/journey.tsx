@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, type MotionValue } from "motion/react";
+import { motion, useScroll, useSpring, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ArrowUp, GraduationCap, Users } from "lucide-react";
 import { Section } from "@/components/layout/section";
 import { Reveal } from "@/components/motion/reveal";

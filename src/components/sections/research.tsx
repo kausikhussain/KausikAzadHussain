@@ -2,15 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import {
-  animate,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { animate, motion, useInView, useMotionValue, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ArrowRight, FileText } from "lucide-react";
 import { Section } from "@/components/layout/section";
 import { DURATION, EASE_OUT_EXPO, Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";

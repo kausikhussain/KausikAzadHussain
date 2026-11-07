@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Section } from "@/components/layout/section";
 import { DURATION, EASE_OUT_EXPO, Reveal } from "@/components/motion/reveal";

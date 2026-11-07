@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ArrowUpRight } from "lucide-react";
 import { getProject, skillClusters, type SkillCluster } from "@/content";
 import { Section } from "@/components/layout/section";

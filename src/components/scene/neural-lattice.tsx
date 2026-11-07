@@ -10,6 +10,7 @@ import {
   createLatticeUniforms,
   disposeGeometries,
   disposeMaterials,
+  type LatticeUniforms,
 } from "./lattice-buffers";
 import {
   SCENE_STATES,
@@ -18,13 +19,9 @@ import {
   lerpState,
   type SceneState,
 } from "./choreography";
+import { HALF_HEIGHT, fitScale } from "./framing";
 import type { ScenePalette } from "./use-scene-palette";
 import type { ScrollSignal } from "./use-scroll-choreography";
-
-/** Camera framing shared with the static fallback (see static-lattice.tsx). */
-export const CAMERA_Z = 16;
-export const CAMERA_FOV = 32;
-const HALF_HEIGHT = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)) * CAMERA_Z;
 
 /** Damping speeds per state field (higher = snappier). Formations morph slower than placement. */
 const LAMBDA: Record<keyof SceneState, number> = {
@@ -51,15 +48,6 @@ const LOOK = {
   light: { node: 0.7, edge: 0.15, pulse: 0.8, blending: THREE.NormalBlending },
 } as const;
 
-/** Visible half-width at which the composition was designed (16:10). Narrower viewports scale down. */
-const DESIGN_HALF_WIDTH = { wide: 7.34, narrow: 2.3 } as const;
-
-export function fitScale(layout: LatticeLayout, aspect: number) {
-  const halfW = HALF_HEIGHT * aspect;
-  const min = layout === "wide" ? 0.75 : 0.7;
-  return THREE.MathUtils.clamp(halfW / DESIGN_HALF_WIDTH[layout], min, 1);
-}
-
 interface NeuralLatticeProps {
   layout: LatticeLayout;
   nodeCount: number;
@@ -70,7 +58,8 @@ interface NeuralLatticeProps {
   isHome: boolean;
   /** 0..1 density cap from the performance monitor. */
   densityCap: number;
-  scroll: RefObject<ScrollSignal>;
+  /** Written by the scroll observer, read (and its velocity decayed) by the render loop. */
+  scrollRef: RefObject<ScrollSignal>;
 }
 
 /**
@@ -86,7 +75,7 @@ export function NeuralLattice({
   palette,
   isHome,
   densityCap,
-  scroll,
+  scrollRef,
 }: NeuralLatticeProps) {
   const accentKey = accents.join(",");
   const data = useMemo(() => generateLattice({ nodeCount, pulseCount, layout }), [nodeCount, pulseCount, layout]);
@@ -100,7 +89,10 @@ export function NeuralLattice({
   useEffect(() => () => disposeGeometries(geometries), [geometries]);
   useEffect(() => () => disposeMaterials(materials), [materials]);
 
-  const group = useRef<THREE.Group>(null);
+  // GPU objects are created once (memo) for JSX, but mutated per frame only through
+  // these scene-graph refs: render output stays pure.
+  const groupRef = useRef<THREE.Group>(null);
+  const nodesRef = useRef<THREE.Points>(null);
   const current = useRef<SceneState | null>(null);
   const scratch = useRef<SceneState>({ ...SCENE_STATES.hero });
   const flowTime = useRef(0);
@@ -143,17 +135,19 @@ export function NeuralLattice({
   }, []);
 
   useFrame((state, rawDelta) => {
-    const g = group.current;
-    if (!g) return;
+    const g = groupRef.current;
+    const nodes = nodesRef.current;
+    if (!g || !nodes) return;
     // Clamp delta so returning to a background tab never produces a jump.
     const dt = Math.min(rawDelta, 1 / 20);
     const damp = THREE.MathUtils.damp;
-    const u = uniforms;
+    // All four materials share one uniforms object, so writing through any of them updates every program.
+    const u = (nodes.material as THREE.ShaderMaterial).uniforms as unknown as LatticeUniforms;
     const time = state.clock.elapsedTime;
 
     // 1 — Target state from the scroll position (or the ambient variant off the home page).
     const target = scratch.current;
-    const signal = scroll.current;
+    const signal = scrollRef.current;
     if (isHome) lerpState(SCENE_STATES[signal.from], SCENE_STATES[signal.to], signal.t, target);
     else Object.assign(target, SCENE_STATES.ambient);
     if (layout === "narrow") adaptForCompact(target, target);
@@ -173,11 +167,12 @@ export function NeuralLattice({
       u.uSignalA.value.set(p.signalA);
       u.uSignalB.value.set(p.signalB);
       u.uEdgeColor.value.set(p.node).lerp(u.uSignalB.value, 0.3);
+      // Light theme draws ink on paper: additive light would vanish, so switch to normal blending.
       const blending = p.dark ? LOOK.dark.blending : LOOK.light.blending;
-      materials.nodes.blending = blending;
-      materials.edges.blending = blending;
-      materials.pulses.blending = blending;
-      materials.seed.blending = blending;
+      for (const child of g.children) {
+        const material = (child as THREE.Points | THREE.LineSegments).material;
+        if (material && !Array.isArray(material)) material.blending = blending;
+      }
       th.applied = p;
     }
     const look = th.applied && !th.applied.dark ? LOOK.light : LOOK.dark;
@@ -228,9 +223,9 @@ export function NeuralLattice({
   });
 
   return (
-    <group ref={group}>
+    <group ref={groupRef}>
       <lineSegments geometry={geometries.edges} material={materials.edges} frustumCulled={false} renderOrder={1} />
-      <points geometry={geometries.nodes} material={materials.nodes} frustumCulled={false} renderOrder={2} />
+      <points ref={nodesRef} geometry={geometries.nodes} material={materials.nodes} frustumCulled={false} renderOrder={2} />
       <points geometry={geometries.pulses} material={materials.pulses} frustumCulled={false} renderOrder={3} />
       <points geometry={geometries.seed} material={materials.seed} frustumCulled={false} renderOrder={4} />
     </group>

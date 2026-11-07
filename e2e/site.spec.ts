@@ -33,6 +33,7 @@ test.describe("routes", () => {
 });
 
 test("internal links resolve", async ({ page, request }) => {
+  test.setTimeout(180_000); // crawls every internal link on three pages
   const seen = new Set<string>();
   for (const route of ["/", "/projects", "/resume"]) {
     await page.goto(route);
@@ -72,8 +73,9 @@ test("KAI answers in labelled offline mode without keys", async ({ page }) => {
   const input = dialog.getByRole("textbox");
   await input.fill("How can I contact Kausik?");
   await input.press("Enter");
-  await expect(dialog.getByText(/offline answer/i)).toBeVisible({ timeout: 15_000 });
-  await expect(dialog.getByText(/kausik1027@gmail\.com/)).toBeVisible();
+  // The label appears in the panel header and on the answer itself.
+  await expect(dialog.getByText(/offline answer/i).first()).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.getByText(/kausik1027@gmail\.com/).first()).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
@@ -108,9 +110,15 @@ test("theme toggle switches theme", async ({ page, isMobile }) => {
 });
 
 test("reduced motion: content is visible without animation", async ({ browser }) => {
+  test.setTimeout(90_000);
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
+  await page.waitForTimeout(1500);
+  // Hydration must match for reduced-motion visitors (no React #418).
+  expect(errors).toEqual([]);
   await expect(page.locator("h1")).toBeVisible();
   await page.locator("#projects").scrollIntoViewIfNeeded();
   await expect(page.locator("#projects h2").first()).toBeVisible();

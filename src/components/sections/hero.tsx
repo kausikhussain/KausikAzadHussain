@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode, PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { profile } from "@/content";
 import { DURATION, EASE_OUT_EXPO, RevealText } from "@/components/motion/reveal";
