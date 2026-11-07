@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Download } from "lucide-react";
 import { navItems, profile } from "@/content";
 import { BrandIcon, type BrandName } from "@/components/sections/hero";
+import { BackToTop, CopyrightNotice } from "./footer-client";
 
 /*
  * Server component. `hero.tsx` is a client module, so only its *component* (BrandIcon) can be
@@ -114,14 +115,14 @@ export function SiteFooter() {
         {/* Colophon */}
         <div className="mt-16 flex flex-col gap-4 border-t border-hairline pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>
-            © {profile.name}. Designed &amp; engineered by {profile.name}.
+            <CopyrightNotice name={profile.name} />
+            <span aria-hidden className="mx-2 text-foreground/25">/</span>
+            Designed &amp; engineered by {profile.shortName}.
           </p>
           <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em]">
             Next.js · React · Three.js · Motion <span aria-hidden className="text-signal">/</span> build {BUILD_ID}
           </p>
-          <a href="#main" className="inline-flex min-h-10 items-center gap-1.5 self-start transition-colors hover:text-foreground md:self-auto">
-            Back to top <span aria-hidden>↑</span>
-          </a>
+          <BackToTop className="-ml-1 self-start md:ml-0 md:self-auto" />
         </div>
       </div>
     </footer>

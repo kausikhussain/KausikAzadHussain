@@ -4,7 +4,7 @@ export const siteConfig = {
   name: "SK Kausik Hussain",
   /** Canonical production origin. Override with NEXT_PUBLIC_SITE_URL. */
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://kausikhussain-portfolio.vercel.app").replace(/\/$/, ""),
-  title: "SK Kausik Hussain — AI Engineer & Full Stack Developer",
+  title: "SK Kausik Hussain — Creative Developer, AI/ML & Full-Stack Engineer",
   description:
     "Portfolio of SK Kausik Hussain, a Computer Science undergraduate building AI-powered applications, real-time systems, distributed training prototypes and immersive web experiences.",
   keywords: [
@@ -25,11 +25,12 @@ export interface NavItem {
   href: string;
 }
 
-/** Order mirrors the page: Hero → About → Expertise → Projects → Research → Achievements → Journey → KAI → Contact */
+/** Order mirrors the page: Hero → About → Expertise → Projects → Lab → Research → Open source → Achievements → Journey → KAI → Contact */
 export const navItems: NavItem[] = [
   { id: "about", label: "About", href: "/#about" },
   { id: "expertise", label: "Expertise", href: "/#expertise" },
   { id: "projects", label: "Projects", href: "/#projects" },
+  { id: "lab", label: "Lab", href: "/#lab" },
   { id: "research", label: "Research", href: "/#research" },
   { id: "achievements", label: "Achievements", href: "/#achievements" },
   { id: "journey", label: "Journey", href: "/#journey" },

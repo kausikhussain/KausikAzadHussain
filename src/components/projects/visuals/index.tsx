@@ -10,6 +10,8 @@ import { RideDispatch } from "./ride-dispatch";
 import { LmsRoles } from "./lms-roles";
 import { Storefront } from "./storefront";
 import { SiteSections } from "./site-sections";
+import { RagPipeline } from "./rag-pipeline";
+import { ConsentLedger } from "./consent-ledger";
 import type { VisualProps } from "./shared";
 
 export type { VisualProps } from "./shared";
@@ -23,6 +25,8 @@ export {
   LmsRoles,
   Storefront,
   SiteSections,
+  RagPipeline,
+  ConsentLedger,
 };
 
 /**
@@ -67,5 +71,9 @@ export function ProjectVisual({
       return <Storefront {...props} />;
     case "site-sections":
       return <SiteSections {...props} />;
+    case "rag-pipeline":
+      return <RagPipeline {...props} />;
+    case "consent-ledger":
+      return <ConsentLedger {...props} />;
   }
 }

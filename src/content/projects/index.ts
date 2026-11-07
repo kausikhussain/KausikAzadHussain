@@ -8,6 +8,8 @@ import { uberClone } from "./uber-clone";
 import { eLearningPlatform } from "./e-learning-platform";
 import { zamZamTraders } from "./zam-zam-traders";
 import { schoolWebsite } from "./school-website";
+import { devdocsAi } from "./devdocs-ai";
+import { variomex } from "./variomex";
 
 export const projects: Project[] = [
   crowdshield,
@@ -19,6 +21,8 @@ export const projects: Project[] = [
   eLearningPlatform,
   zamZamTraders,
   schoolWebsite,
+  devdocsAi,
+  variomex,
 ].sort((a, b) => a.order - b.order);
 
 export const projectSlugs = projects.map((p) => p.slug);

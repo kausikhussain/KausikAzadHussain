@@ -200,7 +200,7 @@ export function Journey() {
   const orgs = groupByOrg(profile.leadership);
 
   return (
-    <Section id="journey" index="06" eyebrow="Journey" title="Learning and leading, in parallel.">
+    <Section id="journey" index="08" eyebrow="Journey" title="Learning and leading, in parallel.">
       <div ref={ref} className="grid gap-20 lg:grid-cols-2 lg:gap-x-20">
         <Track
           id="journey-education"

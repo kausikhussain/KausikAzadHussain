@@ -24,6 +24,13 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-planned: var(--planned);
+  /* Direction A ("Monolith Observatory") material palette */
+  --color-charcoal: var(--charcoal);
+  --color-cobalt: var(--cobalt);
+  --color-violet: var(--violet);
+  --color-silver: var(--silver);
+  --color-warm: var(--warm);
+  --font-grotesk: var(--font-archivo), "Arial Black", ui-sans-serif, system-ui, sans-serif;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -111,6 +118,11 @@
 
   --grain-opacity: 0.05;
   --glow: 0 0 0 transparent;
+  --charcoal: #d9d4c8;
+  --cobalt: #2342b8;
+  --violet: #5b47c9;
+  --silver: #6b7180;
+  --warm: #b4581c;
   color-scheme: light;
 }
 
@@ -148,6 +160,11 @@
 
   --grain-opacity: 0.07;
   --glow: 0 0 40px -8px rgb(76 201 255 / 0.35);
+  --charcoal: #12151d;
+  --cobalt: #2f56ff;
+  --violet: #8b7bff;
+  --silver: #b8bfcc;
+  --warm: #ff9a5c;
   color-scheme: dark;
 }
 
@@ -235,6 +252,60 @@
 
   .container-x {
     @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10;
+  }
+  /* Wider stage for full-bleed cinematic compositions. */
+  .container-wide {
+    @apply mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-12;
+  }
+
+  /* Oversized expanded grotesk for manifestos and chamber titles. */
+  .display-grotesk {
+    font-family: var(--font-grotesk);
+    font-weight: 800;
+    font-stretch: 125%;
+    font-variation-settings: "wdth" 125;
+    letter-spacing: -0.035em;
+    line-height: 0.86;
+    text-transform: uppercase;
+  }
+  /* Outlined variant for layered typography behind/over 3D. */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--foreground) 55%, transparent);
+  }
+  /* Brushed-metal text: cool silver sheen. */
+  .text-metal {
+    background: linear-gradient(180deg, var(--foreground) 0%, var(--silver) 55%, color-mix(in oklab, var(--silver) 60%, var(--background)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Materials. Use for contrast and depth, never everywhere. */
+  .mat-brushed {
+    background-color: var(--charcoal);
+    background-image:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%, rgb(0 0 0 / 0.25));
+    border: 1px solid var(--hairline);
+  }
+  .mat-frost {
+    background: color-mix(in oklab, var(--surface-2) 55%, transparent);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  .mat-edge-glow {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 30px 80px -40px color-mix(in oklab, var(--signal) 45%, transparent);
+  }
+  /* Atmospheric radial light, positioned with --x/--y custom properties. */
+  .atmosphere {
+    background:
+      radial-gradient(60% 50% at var(--x, 70%) var(--y, 40%), color-mix(in oklab, var(--cobalt) 22%, transparent), transparent 70%),
+      radial-gradient(40% 35% at calc(var(--x, 70%) - 30%) calc(var(--y, 40%) + 35%), color-mix(in oklab, var(--violet) 12%, transparent), transparent 70%);
   }
 }
 

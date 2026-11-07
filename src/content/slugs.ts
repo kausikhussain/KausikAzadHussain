@@ -12,4 +12,6 @@ export const KNOWN_PROJECT_SLUGS = [
   "e-learning-platform",
   "zam-zam-traders",
   "school-website",
+  "devdocs-ai",
+  "variomex",
 ] as const;

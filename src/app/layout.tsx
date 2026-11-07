@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Archivo, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { siteConfig, profile } from "@/content";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SceneRoot } from "@/components/scene/scene-root";
+import { IntroLoader } from "@/components/intro/intro-loader";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { Cursor } from "@/components/motion/cursor";
 import { KaiProvider } from "@/components/kai/kai-context";
 import { KaiRoot } from "@/components/kai/kai-root";
 import { personJsonLd } from "@/lib/seo";
@@ -17,6 +20,13 @@ const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
+  display: "swap",
+});
+/** Expanded grotesk for oversized manifesto/display type (variable width axis). */
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -53,10 +63,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${archivo.variable}`}
     >
       <body className="grain min-h-dvh overflow-x-clip">
         <ThemeProvider>
+          <SmoothScroll>
           <KaiProvider>
             <a
               href="#main"
@@ -64,6 +75,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
               Skip to content
             </a>
+            {/* First-visit "signal → system" intro; renders nothing on the server. */}
+            <IntroLoader />
             <SceneRoot />
             <SiteHeader />
             <main id="main" className="relative z-10">
@@ -71,7 +84,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </main>
             <SiteFooter />
             <KaiRoot />
+            <Cursor />
           </KaiProvider>
+          </SmoothScroll>
         </ThemeProvider>
         <script
           type="application/ld+json"

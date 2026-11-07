@@ -13,6 +13,8 @@ const VISUALS = [
   "lms-roles",
   "storefront",
   "site-sections",
+  "rag-pipeline",
+  "consent-ledger",
 ];
 
 describe("project content integrity", () => {

@@ -610,7 +610,7 @@ export function Research() {
   return (
     <Section
       id="research"
-      index="04"
+      index="05"
       eyebrow="Research"
       title="Teaching a model to doubt its teacher."
       intro={project.tagline}

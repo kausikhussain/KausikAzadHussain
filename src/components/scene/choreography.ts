@@ -13,7 +13,9 @@ export const SECTION_IDS = [
   "about",
   "expertise",
   "projects",
+  "lab",
   "research",
+  "github",
   "achievements",
   "journey",
   "kai",
@@ -112,6 +114,10 @@ export const SCENE_STATES: Record<SceneStateKey, SceneState> = {
   expertise: s({ x: 0.6, z: -10, scale: 0.8, yaw: -0.2, tilt: 0.06, sway: 0.08, intensity: 0.1, edges: 0.35, pulses: 0.12, flow: 0.4, density: 0.6 }),
   // Four clusters, one per featured project (tinted with their accents).
   projects: s({ x: 0.58, z: -3, scale: 0.85, yaw: -0.12, tilt: 0.08, sway: 0.06, intensity: 0.34, edges: 0.6, pulses: 0.45, flow: 0.7, cluster: 1 }),
+  // The Lab's experiments draw their own instruments, so the lattice steps far back.
+  lab: s({ x: 0.66, z: -9, scale: 0.78, yaw: -0.3, tilt: 0.08, sway: 0.08, intensity: 0.16, edges: 0.4, pulses: 0.2, flow: 0.5, density: 0.55 }),
+  // Open-source activity: a calm, distant field with steady signal flow.
+  github: s({ x: 0.64, y: -0.02, z: -8, scale: 0.8, yaw: -0.6, tilt: 0.1, sway: 0.1, intensity: 0.24, edges: 0.5, pulses: 0.35, flow: 0.7, density: 0.6 }),
   // Ordered teacher / student twins (DI-UGMT's Mean-Teacher structure).
   research: s({ x: 0.6, z: -3, scale: 0.82, yaw: -0.4, tilt: 0.1, sway: 0.06, intensity: 0.34, edges: 0.7, pulses: 0.45, flow: 0.8, grid: 1 }),
   // A faint, distant field behind the long-form sections.

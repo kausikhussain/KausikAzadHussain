@@ -106,7 +106,9 @@ export type ProjectVisual =
   | "ride-dispatch"
   | "lms-roles"
   | "storefront"
-  | "site-sections";
+  | "site-sections"
+  | "rag-pipeline"
+  | "consent-ledger";
 
 export interface ResearchDetail {
   fullTitle: string;
@@ -189,6 +191,18 @@ export interface SkillCluster {
   }[];
 }
 
+/** A technical domain in the Expertise "technology universe". */
+export interface SkillDomain {
+  id: string;
+  label: string;
+  /** One line on what the domain means in Kausik's work. */
+  tagline: string;
+  /** SkillCluster ids whose skills belong to this domain. */
+  clusters: string[];
+  /** Case-study slugs that best evidence this domain. */
+  projects: string[];
+}
+
 export interface Achievement {
   id: string;
   title: string;
@@ -223,6 +237,9 @@ export interface Profile {
   shortName: string;
   title: string;
   roles: string[];
+  /** Oversized hero manifesto, one entry per line. */
+  manifesto: string[];
+  /** Supporting statement under the manifesto. */
   headline: string;
   intro: string;
   location: string;

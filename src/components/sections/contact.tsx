@@ -84,7 +84,7 @@ export function ContactSection() {
   return (
     <Section
       id="contact"
-      index="08"
+      index="10"
       eyebrow="Contact"
       title="Have an interesting idea? Let's build something meaningful."
       headerClassName="max-w-4xl"

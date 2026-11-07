@@ -8,9 +8,11 @@ export const profile: Profile = {
   name: "SK Kausik Hussain",
   legalName: "Sk Kausik Azad Hussain",
   shortName: "Kausik",
-  title: "AI Engineer · Full Stack Developer · Creative Technologist",
-  roles: ["AI Engineer", "Full Stack Developer", "Creative Technologist"],
-  headline: "Building intelligent systems. Engineering meaningful experiences.",
+  title: "Creative Developer · AI/ML Engineer · Full-Stack Developer",
+  roles: ["Creative Developer", "AI/ML Engineer", "Full-Stack Developer"],
+  manifesto: ["Engineering the future.", "Designing what's next."],
+  headline:
+    "I build intelligent systems, immersive digital experiences and technology that transforms ideas into reality.",
   intro:
     "Computer Science undergraduate building AI-powered applications, real-time software systems, distributed computing prototypes and immersive digital experiences.",
   location: "Jajpur, Odisha, India",

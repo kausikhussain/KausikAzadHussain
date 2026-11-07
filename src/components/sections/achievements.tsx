@@ -164,7 +164,7 @@ export function Achievements() {
   const groups = groupByYear(profile.achievements);
 
   return (
-    <Section id="achievements" index="05" eyebrow="Recognition" title="Where the work was tested.">
+    <Section id="achievements" index="07" eyebrow="Recognition" title="Where the work was tested.">
       <div className="relative">
         {/* Spine: hairline track + a signal line that draws in with scroll */}
         <div

@@ -9,6 +9,37 @@ import { projectSlugs } from "../src/content/projects";
 
 const ROUTES = ["/", "/projects", "/resume", ...projectSlugs.map((s) => `/projects/${s}`)];
 
+// The first-visit intro is covered by its own test below; skip it everywhere else.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem("intro:seen", "1");
+    } catch {}
+  });
+});
+
+test("intro plays on first visit, is skippable and reveals the hero", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const skip = page.getByRole("button", { name: /skip intro/i });
+  await test.step("first visit shows the intro", async () => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(skip).toBeVisible({ timeout: 5_000 });
+  });
+  await test.step("any key skips it", async () => {
+    // A click can race the ~1.5 s auto-exit, which detaches the button.
+    await page.keyboard.press("Escape");
+    await expect(skip).toBeHidden({ timeout: 3_000 });
+    await expect(page.locator("h1")).toBeVisible();
+  });
+  await test.step("second load in the same session: no intro", async () => {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(800);
+    await expect(skip).toHaveCount(0);
+  });
+  await ctx.close();
+});
+
 test.describe("routes", () => {
   for (const route of ROUTES) {
     test(`${route} renders with one h1 and no console errors`, async ({ page }) => {

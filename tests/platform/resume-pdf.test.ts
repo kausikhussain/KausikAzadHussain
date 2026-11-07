@@ -21,7 +21,7 @@ describe("résumé data", () => {
     expect(data.links.map((l) => l.label)).toEqual(["Portfolio", "GitHub", "LinkedIn", "LeetCode"]);
     expect(data.featured.length).toBeGreaterThan(0);
     for (const p of data.featured) expect(["Solo", "Team"]).toContain(p.team);
-    expect(data.skills.flatMap((g) => g.items)).not.toContain("FastAPI"); // listed as "familiar"
+    expect(data.skills.flatMap((g) => g.items)).not.toContain("WebRTC"); // listed as "familiar"
   });
 
   it("maps characters the built-in PDF fonts can't draw", () => {

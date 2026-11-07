@@ -68,7 +68,7 @@ export function KaiSection() {
   return (
     <Section
       id="kai"
-      index="07"
+      index="09"
       eyebrow={`Ask ${kaiCopy.name}`}
       title={`Meet ${kaiCopy.name}, the portfolio that answers back.`}
       intro={

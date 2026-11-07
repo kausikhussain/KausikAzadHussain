@@ -1,19 +1,26 @@
 "use client";
 
-import type { ReactNode, PointerEvent as ReactPointerEvent } from "react";
+import {
+  createContext,
+  Fragment,
+  useContext,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { profile } from "@/content";
-import { DURATION, EASE_OUT_EXPO, RevealText } from "@/components/motion/reveal";
+import { DURATION, EASE_OUT_EXPO } from "@/components/motion/reveal";
+import { useIntroGate } from "@/components/intro/intro-state";
 import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------------------------------------------
  * Derived copy. Every fact comes from `profile`; only presentation is decided here.
  * -----------------------------------------------------------------------------------------------*/
 
-/** Word in the headline that gets the italic + signal treatment. Purely stylistic: if the headline
- *  changes and the word is gone, the headline simply renders without emphasis. */
+/** Word in the statement that gets the italic + signal treatment. Purely stylistic: if the headline
+ *  changes and the word is gone, the statement simply renders without emphasis. */
 const EMPHASIS = "intelligent";
 
 /** "Computer Science & Engineering" → "CSE" */
@@ -41,34 +48,35 @@ function buildStatusLine(): string {
 
 const STATUS_LINE = buildStatusLine();
 
-/** The headline split into sentences (one per line) and words, with a running index for the stagger. */
-const HEADLINE_LINES: { word: string; index: number; emphasised: boolean }[][] = (() => {
-  let index = 0;
-  const sentences = profile.headline.split(". ").map((s, i, all) => (i < all.length - 1 ? `${s}.` : s));
-  return sentences.map((sentence) =>
-    sentence.split(" ").map((word) => ({
-      word,
-      index: index++,
-      emphasised: word.replace(/[^a-z]/gi, "").toLowerCase() === EMPHASIS,
-    })),
-  );
-})();
+/** The statement as words, flagged for emphasis. */
+const STATEMENT_WORDS = profile.headline.split(" ").map((word) => ({
+  word,
+  emphasised: word.replace(/[^a-z]/gi, "").toLowerCase() === EMPHASIS,
+}));
 
-/* Entrance timeline (seconds). The whole hero settles in roughly 1.6s. */
+/** Accessible name of the h1: the full name, then the statement. */
+const HERO_TITLE = `${profile.name} — ${profile.headline}`;
+
+/*
+ * Entrance timeline (seconds after the gate opens). Everything has started by 0.75 s and settles by
+ * ~1.5 s. The gate opens right after hydration, or, on a first visit, as the intro overlay starts
+ * to wipe away (`intro:done`), so the hero is revealed into motion rather than already settled.
+ */
 const T = {
   status: 0,
-  name: 0.08,
-  headline: 0.18,
-  wordStagger: 0.055,
-  roles: 0.55,
-  intro: 0.65,
-  actions: 0.78,
-  chrome: 0.95,
+  nameLabel: 0.04,
+  name: 0.1,
+  roles: 0.3,
+  statement: 0.38,
+  wordStagger: 0.03,
+  intro: 0.5,
+  actions: 0.6,
+  chrome: 0.75,
 } as const;
 
 /* -------------------------------------------------------------------------------------------------
  * Brand icons. lucide-react v1 ships no brand marks, so these are inline (simple-icons geometry).
- * Exported so the contact section uses the exact same marks.
+ * Exported so the contact section and footer use the exact same marks.
  * -----------------------------------------------------------------------------------------------*/
 
 export type BrandName = "github" | "linkedin" | "leetcode";
@@ -104,10 +112,18 @@ export const SOCIALS: { name: BrandName; href: string }[] = [
 ];
 
 /* -------------------------------------------------------------------------------------------------
- * Motion helpers
+ * Motion helpers. Every entrance is driven by one gate (see `useIntroGate`), shared via context,
+ * so the whole hero waits for the intro together and never longer than ~1.7 s.
  * -----------------------------------------------------------------------------------------------*/
 
-/** Fade + rise on mount (the hero is always in view at load). Static with reduced motion. */
+const GateContext = createContext(true);
+
+function useEntrance() {
+  const ready = useContext(GateContext);
+  return ready ? "show" : "hidden";
+}
+
+/** Fade + rise. Static with reduced motion. */
 function Rise({
   delay,
   children,
@@ -120,6 +136,7 @@ function Rise({
   as?: "div" | "span" | "p";
 }) {
   const reduce = useReducedMotion();
+  const animate = useEntrance();
   if (reduce) {
     const Static = as;
     return <Static className={className}>{children}</Static>;
@@ -128,12 +145,76 @@ function Rise({
   return (
     <Comp
       className={className}
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: DURATION.base, ease: EASE_OUT_EXPO, delay }}
+      initial="hidden"
+      animate={animate}
+      variants={{
+        hidden: { opacity: 0, y: 16 },
+        show: { opacity: 1, y: 0, transition: { duration: DURATION.base, ease: EASE_OUT_EXPO, delay } },
+      }}
     >
       {children}
     </Comp>
+  );
+}
+
+/**
+ * Line-mask reveal: the content slides up from behind a clip. One mask per call, so a whole word
+ * keeps its kerning (per-letter splitting would break pairs like "KA").
+ */
+function Mask({
+  delay,
+  duration = DURATION.slow,
+  children,
+  className,
+  innerClassName,
+}: {
+  delay: number;
+  duration?: number;
+  children: ReactNode;
+  className?: string;
+  innerClassName?: string;
+}) {
+  const reduce = useReducedMotion();
+  const animate = useEntrance();
+  if (reduce) {
+    return (
+      <span className={cn("inline-block", className)}>
+        <span className={cn("inline-block", innerClassName)}>{children}</span>
+      </span>
+    );
+  }
+  return (
+    <span className={cn("inline-block overflow-hidden", className)}>
+      <motion.span
+        className={cn("inline-block will-change-transform", innerClassName)}
+        initial="hidden"
+        animate={animate}
+        variants={{
+          hidden: { y: "110%" },
+          show: { y: "0%", transition: { duration, ease: EASE_OUT_EXPO, delay } },
+        }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+/** A hairline that draws from the left. */
+function DrawLine({ delay, className }: { delay: number; className?: string }) {
+  const reduce = useReducedMotion();
+  const animate = useEntrance();
+  if (reduce) return <span className={className} />;
+  return (
+    <motion.span
+      className={cn("origin-left", className)}
+      initial="hidden"
+      animate={animate}
+      variants={{
+        hidden: { scaleX: 0 },
+        show: { scaleX: 1, transition: { duration: DURATION.slow, ease: EASE_OUT_EXPO, delay } },
+      }}
+    />
   );
 }
 
@@ -188,138 +269,160 @@ function MagneticLink({
  * -----------------------------------------------------------------------------------------------*/
 
 export function Hero() {
+  const ready = useIntroGate();
+
   return (
-    <section
-      id="hero"
-      aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden"
-    >
-      <HeroBackdrop />
+    <GateContext.Provider value={ready}>
+      <section
+        id="hero"
+        aria-labelledby="hero-title"
+        className="relative isolate flex min-h-[100svh] flex-col overflow-hidden"
+      >
+        <HeroBackdrop />
 
-      <div className="container-x relative flex flex-1 flex-col justify-center pb-16 pt-28 md:pt-32 lg:pb-20">
-        <div className="max-w-2xl lg:max-w-none lg:w-[64%]">
-          {/* Status row */}
-          <Rise delay={T.status} className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <p className="label-mono text-ink-soft">{STATUS_LINE}</p>
-            <p className="inline-flex h-7 items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-success">
-              <span aria-hidden className="relative flex size-1.5">
-                <span className="absolute inset-0 rounded-full bg-success opacity-60 motion-safe:animate-[ping_2.6s_cubic-bezier(0,0,0.2,1)_infinite]" />
-                <span className="relative size-1.5 rounded-full bg-success" />
-              </span>
-              <span aria-hidden>Open to SWE &amp; AI roles</span>
-              <span className="sr-only">{profile.availability}</span>
-            </p>
-          </Rise>
-
-          {/* One h1 for the page: the name plus the headline. The visual layer is decorative;
-              screen readers get the plain sentence. */}
-          <h1 id="hero-title" className="mt-9 md:mt-12">
-            <span className="sr-only">
-              {profile.name}. {profile.headline}
-            </span>
-            <span aria-hidden="true" className="block">
-              <Rise
-                as="span"
-                delay={T.name}
-                className="flex items-center gap-3 text-[0.95rem] font-medium tracking-tight text-foreground md:text-lg"
-              >
-                <span className="h-px w-8 bg-signal" />
-                {profile.name}
-              </Rise>
-              <span className="display mt-5 block text-[clamp(2.9rem,6.4vw,6.75rem)] leading-[0.94] md:mt-6">
-                {HEADLINE_LINES.map((line, lineIndex) => (
-                  <span key={lineIndex} className={cn("block", lineIndex > 0 && "text-ink-soft")}>
-                    {line.map(({ word, index, emphasised }, wordIndex) => (
-                      <span key={`${word}-${index}`}>
-                        <RevealText
-                          text={word}
-                          animateOnMount
-                          delay={T.headline + index * T.wordStagger}
-                          className={emphasised ? "italic text-gradient-signal pr-[0.06em]" : undefined}
-                          wordClassName={emphasised ? "text-gradient-signal pr-[0.06em]" : undefined}
-                        />
-                        {wordIndex < line.length - 1 ? " " : null}
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </span>
-            </span>
-          </h1>
-
-          <Rise delay={T.roles} className="mt-8 md:mt-10">
-            <p className="font-mono text-[0.78rem] tracking-[0.08em] text-ink-soft md:text-sm">
-              {profile.roles.join(" / ")}
-            </p>
-          </Rise>
-
-          <Rise delay={T.intro} className="mt-4">
-            <p className="max-w-[34rem] text-base leading-relaxed text-muted-foreground md:text-lg">{profile.intro}</p>
-          </Rise>
-
-          <Rise delay={T.actions} className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-            <div className="flex flex-wrap items-center gap-3">
-              <MagneticLink
-                href="#projects"
-                className="group inline-flex h-12 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-sm font-medium text-signal-ink shadow-[var(--glow)] transition-colors hover:bg-signal/90"
-              >
-                Explore my work
-                <span className="grid size-8 place-items-center rounded-full bg-signal-ink/10 transition-transform duration-500 ease-out-expo group-hover:rotate-45">
-                  <ArrowDownRight aria-hidden className="size-4" />
+        <div className="container-x relative flex flex-1 flex-col justify-center pb-14 pt-28 md:pt-32 lg:pb-16">
+          <div className="min-w-0 max-w-2xl lg:w-[60%] lg:max-w-none">
+            {/* Status row */}
+            <Rise delay={T.status} className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <p className="label-mono text-ink-soft">{STATUS_LINE}</p>
+              <p className="inline-flex h-7 items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-success">
+                <span aria-hidden className="relative flex size-1.5">
+                  <span className="absolute inset-0 rounded-full bg-success opacity-60 motion-safe:animate-[ping_2.6s_cubic-bezier(0,0,0.2,1)_infinite]" />
+                  <span className="relative size-1.5 rounded-full bg-success" />
                 </span>
-              </MagneticLink>
-              <MagneticLink
-                href="#contact"
-                className="group inline-flex h-12 items-center gap-2 rounded-full border border-foreground/20 px-6 text-sm font-medium text-foreground transition-colors hover:border-foreground/50 hover:bg-foreground/5"
-              >
-                Let&apos;s connect
-                <ArrowRight
-                  aria-hidden
-                  className="size-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5"
-                />
-              </MagneticLink>
-            </div>
+                <span aria-hidden>Open to SWE &amp; AI roles</span>
+                <span className="sr-only">{profile.availability}</span>
+              </p>
+            </Rise>
 
-            <span aria-hidden className="hidden h-8 w-px bg-hairline sm:block" />
+            {/* One h1 for the page. Visually it leads with KAUSIK; its accessible name is the
+                full name plus the statement, which is drawn (aria-hidden) further down. */}
+            <h1 id="hero-title" className="mt-10 md:mt-12">
+              <span className="sr-only">{HERO_TITLE}</span>
+              <span aria-hidden="true" className="block">
+                <Rise as="span" delay={T.nameLabel} className="label-mono flex items-center gap-3 text-ink-soft">
+                  <DrawLine delay={T.nameLabel} className="block h-px w-8 bg-signal" />
+                  {profile.name}
+                </Rise>
+                {/* Sized on the mask itself so its em-based padding matches the glyphs. Caps of
+                    Instrument Serif run ~3.1em for six letters: 24vw keeps it inside a 360px
+                    column with room to spare; 14.5vw keeps it inside the 60% column on desktop. */}
+                <Mask
+                  delay={T.name}
+                  className="display mt-3 block whitespace-nowrap pt-[0.04em] text-[clamp(4rem,24vw,9.5rem)] uppercase leading-[0.86] tracking-[-0.03em] text-foreground md:mt-4 lg:text-[clamp(7rem,14.5vw,11rem)] lg:tracking-[-0.035em]"
+                >
+                  {profile.shortName}
+                </Mask>
+              </span>
+            </h1>
 
-            <ul className="flex items-center gap-1.5" aria-label="Profiles">
-              {SOCIALS.map(({ name, href }) => (
-                <li key={name}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${BRAND_LABELS[name]} (opens in a new tab)`}
-                    className="grid size-11 place-items-center rounded-full border border-transparent text-muted-foreground transition-colors hover:border-hairline hover:text-foreground"
+            {/* Roles. Phones: a stacked credits block (the joined line would wrap mid-list with a
+                dangling separator). sm+: one line, joined with signal-coloured " · ". */}
+            <Rise delay={T.roles} className="mt-5 md:mt-7">
+              <p className="flex flex-col gap-y-1 font-mono text-[0.72rem] uppercase leading-snug tracking-[0.14em] text-ink-soft sm:flex-row sm:flex-wrap sm:items-baseline sm:text-[0.78rem]">
+                {profile.roles.map((role, i) => (
+                  <Fragment key={role}>
+                    {i > 0 ? (
+                      <span aria-hidden className="hidden whitespace-pre text-signal sm:inline">
+                        {" · "}
+                      </span>
+                    ) : null}
+                    <span className="whitespace-nowrap">{role}</span>
+                  </Fragment>
+                ))}
+              </p>
+            </Rise>
+
+            {/* Statement: already part of the h1's accessible name, so hidden from AT here. */}
+            <p
+              aria-hidden="true"
+              className="display mt-7 max-w-[19ch] text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.02] text-foreground sm:max-w-[22ch] md:mt-9"
+            >
+              {STATEMENT_WORDS.map(({ word, emphasised }, i) => (
+                <Fragment key={`${word}-${i}`}>
+                  <Mask
+                    delay={T.statement + i * T.wordStagger}
+                    duration={0.95}
+                    className="-mb-[0.14em] pb-[0.14em] align-bottom"
+                    innerClassName={emphasised ? "italic text-gradient-signal pr-[0.08em]" : undefined}
                   >
-                    <BrandIcon name={name} className="size-[1.05rem]" />
-                  </a>
-                </li>
+                    {word}
+                  </Mask>
+                  {i < STATEMENT_WORDS.length - 1 ? " " : null}
+                </Fragment>
               ))}
-            </ul>
-          </Rise>
-        </div>
-      </div>
+            </p>
 
-      {/* Bottom chrome: scroll cue + figure caption */}
-      <Rise delay={T.chrome} className="container-x relative flex items-end justify-between pb-6 md:pb-8">
-        <a
-          href="#about"
-          className="group -ml-2 flex min-h-11 items-center gap-4 rounded-md px-2 py-1"
-          aria-label="Scroll to About"
-        >
-          <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-hairline">
-            <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-transparent via-signal to-transparent motion-safe:animate-scroll-cue motion-reduce:hidden" />
-          </span>
-          <span aria-hidden className="label-mono transition-colors group-hover:text-foreground">
-            Scroll
-          </span>
-        </a>
-        <p aria-hidden className="label-mono hidden text-[0.62rem] md:block">
-          fig. 01 — neural lattice · illustrative
-        </p>
-      </Rise>
-    </section>
+            <Rise delay={T.intro} className="mt-6">
+              <p className="max-w-[34rem] text-base leading-relaxed text-muted-foreground md:text-[1.05rem]">
+                {profile.intro}
+              </p>
+            </Rise>
+
+            <Rise delay={T.actions} className="mt-9 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <MagneticLink
+                  href="#projects"
+                  className="group inline-flex h-12 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-sm font-medium text-signal-ink shadow-[var(--glow)] transition-colors hover:bg-signal/90"
+                >
+                  Explore My Work
+                  <span className="grid size-8 place-items-center rounded-full bg-signal-ink/10 transition-transform duration-500 ease-out-expo group-hover:rotate-45">
+                    <ArrowDownRight aria-hidden className="size-4" />
+                  </span>
+                </MagneticLink>
+                <MagneticLink
+                  href="#about"
+                  className="group inline-flex h-12 items-center gap-2 rounded-full border border-foreground/20 px-6 text-sm font-medium text-foreground transition-colors hover:border-foreground/50 hover:bg-foreground/5"
+                >
+                  About Me
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5"
+                  />
+                </MagneticLink>
+              </div>
+
+              <span aria-hidden className="hidden h-8 w-px bg-hairline sm:block" />
+
+              <ul className="flex items-center gap-1.5" aria-label="Profiles">
+                {SOCIALS.map(({ name, href }) => (
+                  <li key={name}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${BRAND_LABELS[name]} (opens in a new tab)`}
+                      className="grid size-11 place-items-center rounded-full border border-transparent text-muted-foreground transition-colors hover:border-hairline hover:text-foreground"
+                    >
+                      <BrandIcon name={name} className="size-[1.05rem]" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Rise>
+          </div>
+        </div>
+
+        {/* Bottom chrome: scroll cue + figure caption */}
+        <Rise delay={T.chrome} className="container-x relative flex items-end justify-between pb-6 md:pb-8">
+          <a
+            href="#about"
+            className="group -ml-2 flex min-h-11 items-center gap-4 rounded-md px-2 py-1"
+            aria-label="Scroll to About"
+          >
+            <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-hairline">
+              <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-transparent via-signal to-transparent motion-safe:animate-scroll-cue motion-reduce:hidden" />
+            </span>
+            <span aria-hidden className="label-mono transition-colors group-hover:text-foreground">
+              Scroll
+            </span>
+          </a>
+          <p aria-hidden className="label-mono hidden text-[0.62rem] md:block">
+            fig. 01 — neural lattice · illustrative
+          </p>
+        </Rise>
+      </section>
+    </GateContext.Provider>
   );
 }
 

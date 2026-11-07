@@ -30,6 +30,8 @@ const ALL: ProjectVisualKind[] = [
   "lms-roles",
   "storefront",
   "site-sections",
+  "rag-pipeline",
+  "consent-ledger",
 ];
 
 /** Visuals that offer controls when interactive, and a control each one must expose. */
@@ -40,6 +42,8 @@ const CONTROLS: Partial<Record<ProjectVisualKind, RegExp>> = {
   "realtime-sync": /^Passport packed$/i,
   "ride-dispatch": /^Replay dispatch$/i,
   "lms-roles": /^Sign in as Faculty$/i,
+  "rag-pipeline": /^Replay retrieval for: How do I rotate the API key\?$/i,
+  "consent-ledger": /^Approve the researcher's access request$/i,
 };
 
 function root(container: HTMLElement) {
@@ -136,6 +140,31 @@ describe("interactions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in as Admin" }));
     expect(screen.getByRole("button", { name: "Sign in as Admin" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(/routed to \/admin/i)).toBeInTheDocument();
+  });
+
+  it("rag-pipeline: picking a sample question replays retrieval with validated citations", () => {
+    render(<ProjectVisual visual="rag-pipeline" accent="#5eead4" />);
+    const q = screen.getByRole("button", { name: "Replay retrieval for: Which ports does the stack use?" });
+    fireEvent.click(q);
+    expect(q).toHaveAttribute("aria-pressed", "true");
+    // Reduced-motion still shows the citation step; offline provider is labelled simulated.
+    expect(screen.getAllByText("md·p1·c0").length).toBeGreaterThan(0);
+    expect(screen.getByText(/simulated · extractive quote/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Replay retrieval for: How do I rotate the API key?" }));
+    expect(screen.getByText(/not retrieved/i)).toBeInTheDocument();
+  });
+
+  it("consent-ledger: approve / reject drive the request and append to the audit log", () => {
+    render(<ProjectVisual visual="consent-ledger" accent="#f0abfc" />);
+    const group = screen.getByRole("group", { name: /illustrative/i });
+    // Planned layers are clearly labelled as not built.
+    expect(within(group).getByText(/planned · not built/i)).toBeInTheDocument();
+    expect(within(group).getByText("ZK variant proof")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reject the researcher's access request" }));
+    expect(within(group).getByText("Access rejected")).toBeInTheDocument();
+    expect(within(group).getAllByText("Rejected").length).toBeGreaterThan(0);
+    // Decision taken: buttons are disabled until the next request.
+    expect(screen.getByRole("button", { name: "Approve the researcher's access request" })).toBeDisabled();
   });
 
   it("lms-roles: the course advisor is labelled as keyword matching, not AI", () => {

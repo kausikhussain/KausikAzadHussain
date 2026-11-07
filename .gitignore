@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# parallel preview build dirs
+/.next-*/
+/e2e/.results/
