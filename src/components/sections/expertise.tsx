@@ -1,314 +1,292 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
-import { ArrowUpRight } from "lucide-react";
-import { getProject, skillClusters, type SkillCluster } from "@/content";
-import { Section } from "@/components/layout/section";
 import { Reveal, DURATION, EASE_OUT_EXPO } from "@/components/motion/reveal";
-import { SkillConstellation } from "@/components/scene/skill-constellation";
-import { useCapabilities } from "@/lib/hooks/use-capabilities";
+import { OrbitStage } from "@/components/expertise/orbit-stage";
+import { DomainPanel } from "@/components/expertise/domain-panel";
+import { DepthGlyph } from "@/components/expertise/depth-glyph";
+import { DEPTH_INFO, DEPTH_ORDER, buildUniverse } from "@/components/expertise/universe-data";
 import { cn } from "@/lib/utils";
 
-type Depth = SkillCluster["skills"][number]["depth"];
-
-/** Honest depth markers (mirrors the definitions documented in src/content/skills.ts). */
-const DEPTH: Record<Depth, { label: string; level: number; description: string }> = {
-  core: { label: "Core", level: 3, description: "Used substantially across several shipped projects" },
-  working: { label: "Working", level: 2, description: "Used in at least one real project; comfortable building with it" },
-  familiar: { label: "Familiar", level: 1, description: "Studied or used lightly; would ramp up quickly" },
-};
+/** Derived once from `skillDomains` + `skillClusters` (content is static). */
+const UNIVERSE = buildUniverse();
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function DepthMarker({ depth }: { depth: Depth }) {
-  const { label, level } = DEPTH[depth];
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span aria-hidden className="flex items-center gap-[3px]">
-        {[1, 2, 3].map((n) => (
-          <span
-            key={n}
-            className={cn("h-2.5 w-[3px] rounded-full", n <= level ? "bg-signal" : "bg-foreground/15")}
-          />
-        ))}
-      </span>
-      <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">{label}</span>
-    </span>
-  );
-}
-
 /**
- * Expertise: skill clusters as an accessible tab interface, mirrored by the decorative
- * 3D constellation. Both are driven by the same `activeId` state.
+ * Expertise, "technology universe": five domain systems in an interactive SVG orbit.
+ * The accessible interface is the vertical tablist + tabpanel; the orbit mirrors it (aria-hidden).
+ * Selecting a domain flies its system to the centre; hovering/pinning a technology traces it
+ * across every domain and case study that shares it.
  */
 export function Expertise() {
-  const clusters = skillClusters;
-  const [activeId, setActiveId] = useState<string>(clusters[0]?.id ?? "");
+  const { systems, links, techDomains, technologyCount, caseStudyCount } = UNIVERSE;
+  const [selected, setSelected] = useState(0);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const reduce = useReducedMotion();
-  const caps = useCapabilities();
 
-  const activeIndex = Math.max(
-    0,
-    clusters.findIndex((cluster) => cluster.id === activeId),
-  );
-  const active = clusters[activeIndex];
+  const system = systems[selected];
+  const highlight = hovered ?? pinned;
+  const highlightDomains = highlight ? (techDomains.get(highlight) ?? []) : [];
+  const inspectedTech = highlight
+    ? systems[highlightDomains.includes(selected) ? selected : (highlightDomains[0] ?? selected)]?.technologies.find(
+        (t) => t.name === highlight,
+      )
+    : undefined;
+
   const tabId = (id: string) => `${baseId}-tab-${id}`;
   const panelId = `${baseId}-panel`;
 
-  /** Keep the selected chip visible inside the mobile horizontal scroller without moving the page. */
-  const revealTab = (index: number) => {
-    const scroller = scrollerRef.current;
-    const tab = tabRefs.current[index];
-    if (!scroller || !tab || scroller.scrollWidth <= scroller.clientWidth) return;
-    const left = tab.offsetLeft - (scroller.clientWidth - tab.offsetWidth) / 2;
-    scroller.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
-  };
-
-  const selectIndex = (index: number, focus: boolean) => {
-    const wrapped = (index + clusters.length) % clusters.length;
-    setActiveId(clusters[wrapped].id);
-    if (focus) tabRefs.current[wrapped]?.focus({ preventScroll: true });
-    revealTab(wrapped);
-  };
-
-  const selectId = (id: string) => {
-    const index = clusters.findIndex((cluster) => cluster.id === id);
-    if (index >= 0) selectIndex(index, false);
+  const select = (index: number, focus = false) => {
+    const next = (index + systems.length) % systems.length;
+    setSelected(next);
+    setPinned(null);
+    setHovered(null);
+    if (focus) tabRefs.current[next]?.focus();
   };
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    let next: number | null = null;
-    switch (event.key) {
-      case "ArrowRight":
-      case "ArrowDown":
-        next = activeIndex + 1;
-        break;
-      case "ArrowLeft":
-      case "ArrowUp":
-        next = activeIndex - 1;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = clusters.length - 1;
-        break;
-    }
-    if (next === null) return;
+    const keys: Record<string, number> = {
+      ArrowDown: selected + 1,
+      ArrowRight: selected + 1,
+      ArrowUp: selected - 1,
+      ArrowLeft: selected - 1,
+      Home: 0,
+      End: systems.length - 1,
+    };
+    if (!(event.key in keys)) return;
     event.preventDefault();
-    selectIndex(next, true);
+    select(keys[event.key], true);
   };
 
-  if (!active) return null;
-
-  const coreCount = active.skills.filter((s) => s.depth === "core").length;
-
-  const panelBody = (
-    <>
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className="display text-[2.4rem] leading-none text-foreground md:text-5xl">{active.label}</h3>
-        <span className="label-mono shrink-0">
-          {pad(activeIndex + 1)} / {pad(clusters.length)}
-        </span>
-      </div>
-      <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-muted-foreground md:text-lg">{active.blurb}</p>
-      <p className="label-mono mt-6">
-        {active.skills.length} skills{coreCount > 0 ? ` · ${coreCount} core` : ""}
-      </p>
-
-      <ul className="mt-4 border-t border-hairline">
-        {active.skills.map((skill) => {
-          const evidence = (skill.projects ?? [])
-            .map((slug) => {
-              const project = getProject(slug);
-              return project ? { slug, title: project.title } : null;
-            })
-            .filter((p): p is { slug: string; title: string } => p !== null);
-          return (
-            <li
-              key={skill.name}
-              className="grid gap-3 border-b border-hairline py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6"
-            >
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                <span className="text-base font-medium text-foreground">{skill.name}</span>
-                <DepthMarker depth={skill.depth} />
-              </div>
-              {evidence.length > 0 ? (
-                <ul aria-label={`Case studies using ${skill.name}`} className="flex flex-wrap gap-1.5 sm:justify-end">
-                  {evidence.map(({ slug, title }) => (
-                    <li key={slug}>
-                      <Link
-                        href={`/projects/${slug}`}
-                        className="group/chip inline-flex h-8 items-center gap-1 rounded-full border border-hairline px-3 text-xs text-ink-soft transition-colors hover:border-signal/50 hover:text-foreground pointer-coarse:h-10"
-                      >
-                        {title}
-                        <ArrowUpRight
-                          aria-hidden
-                          className="size-3 opacity-60 transition-transform duration-300 group-hover/chip:-translate-y-px group-hover/chip:translate-x-px group-hover/chip:opacity-100"
-                        />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground/70 sm:text-right">
-                  No case study linked
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
+  if (!system) return null;
 
   return (
-    <Section
+    <section
       id="expertise"
-      index="02"
-      eyebrow="Expertise"
-      title="Skills, mapped to the work that proves them."
-      intro="No percentage bars. Every skill carries an honest depth marker and links to the case studies where it is actually used."
+      aria-labelledby="expertise-title"
+      className="relative scroll-mt-20 overflow-x-clip py-24 md:py-36"
     >
-      <div className="grid gap-14 lg:grid-cols-12 lg:gap-14">
-        <div className="min-w-0 lg:col-span-7">
-          {/* Cluster selector: horizontal chips on small screens, an indexed two-column list on desktop. */}
-          <Reveal y={12}>
-            <div
-              ref={scrollerRef}
-              role="tablist"
-              aria-label="Skill clusters"
-              aria-orientation="horizontal"
-              onKeyDown={onTabKeyDown}
-              className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-2.5rem),transparent)] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-0 lg:overflow-visible lg:px-0 lg:pb-0 lg:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+      {/* Chamber atmosphere: cobalt light pooled behind the orbit, hairline grid fragment, ghost word. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 bg-background/45 md:bg-background/25" />
+        <div className="atmosphere absolute inset-0 opacity-90 [--x:30%] [--y:58%]" />
+        <div className="hairline-grid absolute right-0 top-0 h-[36rem] w-[60%] opacity-40 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+        <span className="display-grotesk text-outline absolute -right-[4vw] top-[34%] select-none whitespace-nowrap text-[clamp(7rem,22vw,24rem)] leading-none opacity-[0.22]">
+          Orbit
+        </span>
+      </div>
+
+      <div className="container-wide relative">
+        {/* Header */}
+        <header className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <div className="lg:col-span-12">
+            <Reveal y={12}>
+              <p className="label-mono flex flex-wrap items-center gap-3">
+                <span className="text-signal">02</span>
+                <span aria-hidden className="h-px w-8 bg-hairline" />
+                <span>Expertise</span>
+                <span aria-hidden className="text-muted-foreground/60">/ Chamber · orbital system</span>
+              </p>
+            </Reveal>
+            <h2
+              id="expertise-title"
+              className="display-grotesk mt-6 text-[clamp(2.6rem,8.6vw,9.25rem)] text-foreground"
             >
-              {clusters.map((cluster, i) => {
-                const selected = cluster.id === active.id;
-                return (
-                  <button
-                    key={cluster.id}
-                    ref={(el) => {
-                      tabRefs.current[i] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={tabId(cluster.id)}
-                    aria-selected={selected}
-                    aria-controls={panelId}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => selectIndex(i, false)}
+              <span className="block">Technology</span>
+              <span className="block text-metal">
+                Universe<span className="text-signal">.</span>
+              </span>
+            </h2>
+          </div>
+          <div className="lg:col-span-12">
+            <Reveal delay={0.1} className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+              <p className="display text-[1.7rem] italic leading-[1.1] text-foreground md:text-[2.1rem] lg:col-span-6 lg:text-[2.4rem]">
+                Five domains, each orbited by the technologies behind it, and anchored to the case studies that
+                prove it.
+              </p>
+              <p className="max-w-[40ch] text-sm leading-relaxed text-muted-foreground md:text-base lg:col-span-3 lg:col-start-7">
+                No percentage bars. Orbit radius is an honest depth marker: core, working or familiar.
+              </p>
+              <dl className="grid grid-cols-3 border-y border-hairline lg:col-span-3">
+                {[
+                  { term: "Domains", value: systems.length },
+                  { term: "Technologies", value: technologyCount },
+                  { term: "Case studies", value: caseStudyCount },
+                ].map(({ term, value }, i) => (
+                  <div key={term} className={cn("py-3", i > 0 && "border-l border-hairline pl-4")}>
+                    <dt className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground">{term}</dt>
+                    <dd className="display-grotesk mt-1 text-2xl text-foreground md:text-3xl">{pad(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
+          </div>
+        </header>
+
+        <div className="mt-12 grid gap-8 md:mt-16 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8">
+          {/* Domain selector */}
+          <div
+            role="tablist"
+            aria-label="Expertise domains"
+            aria-orientation="vertical"
+            onKeyDown={onTabKeyDown}
+            className="grid gap-1.5 lg:col-span-5 lg:col-start-8 lg:row-start-1"
+          >
+            {systems.map((s, i) => {
+              const isSelected = i === selected;
+              const isTraced = highlightDomains.includes(i);
+              return (
+                <button
+                  key={s.id}
+                  ref={(el) => {
+                    tabRefs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={tabId(s.id)}
+                  aria-selected={isSelected}
+                  aria-controls={panelId}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => select(i)}
+                  data-cursor="link"
+                  className={cn(
+                    "group relative grid min-h-12 grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden rounded-lg border px-3.5 py-2.5 text-left transition-[background-color,border-color,color] duration-500 md:min-h-14",
+                    isSelected
+                      ? "mat-frost border-foreground/15 text-foreground"
+                      : "border-transparent text-muted-foreground hover:border-hairline hover:text-foreground",
+                  )}
+                >
+                  <span
+                    aria-hidden
                     className={cn(
-                      "group relative flex h-10 shrink-0 snap-start items-center gap-3 whitespace-nowrap rounded-full border px-4 text-sm transition-colors duration-300",
-                      "lg:h-auto lg:w-full lg:rounded-none lg:border-0 lg:border-b lg:border-hairline lg:px-1 lg:py-4 lg:text-left lg:text-base",
-                      selected
-                        ? "border-foreground bg-foreground text-background lg:bg-transparent lg:text-foreground"
-                        : "border-hairline text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                      "absolute inset-y-2 left-0 w-[3px] rounded-full transition-transform duration-500 ease-out-expo",
+                      isSelected ? "scale-y-100" : "scale-y-0",
+                    )}
+                    style={{ backgroundColor: s.color }}
+                  />
+                  <span aria-hidden className="font-mono text-[0.7rem] tracking-[0.14em]" style={{ color: s.color }}>
+                    {pad(i + 1)}
+                  </span>
+                  <span
+                    className={cn(
+                      "truncate text-base transition-colors md:text-lg",
+                      isSelected ? "font-medium text-foreground" : "",
                     )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "hidden font-mono text-[0.68rem] tracking-[0.14em] lg:inline",
-                        selected ? "text-signal" : "text-muted-foreground",
-                      )}
-                    >
-                      {pad(i + 1)}
-                    </span>
-                    <span>{cluster.label}</span>
-                    <span aria-hidden className="ml-auto hidden font-mono text-xs text-muted-foreground lg:inline">
-                      {cluster.skills.length}
-                    </span>
-                    {/* Active rule (desktop) */}
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute -bottom-px left-0 hidden h-px w-full origin-left bg-signal transition-transform duration-500 ease-out-expo lg:block",
-                        selected ? "scale-x-100" : "scale-x-0",
-                      )}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          </Reveal>
+                    {s.label}
+                  </span>
+                  <span aria-hidden className="flex items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.14em]">
+                    {isTraced && !isSelected ? <span className="size-1.5 rounded-full bg-signal" /> : null}
+                    <span className="hidden sm:inline">{pad(s.technologies.length)} tech</span>
+                    <span className="sm:hidden">{pad(s.technologies.length)}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-          {/* Selected cluster */}
+          {/* Orbit stage (decorative mirror of the tabs) */}
+          <div className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            <div className="lg:sticky lg:top-24">
+              <div className="relative mx-auto w-full max-w-[min(100%,52rem)] py-7">
+                <OrbitStage
+                  systems={systems}
+                  links={links}
+                  selected={selected}
+                  highlight={highlight}
+                  highlightDomains={highlightDomains}
+                  inspector={
+                    inspectedTech
+                      ? { tech: inspectedTech, domains: highlightDomains.map((d) => systems[d].label) }
+                      : null
+                  }
+                  onSelect={(i) => select(i)}
+                  onHover={setHovered}
+                />
+              </div>
+              {/* Keys: depth (orbit radius + glyph) and filament types */}
+              <div className="mt-4 grid gap-x-8 gap-y-3 rounded-xl border border-hairline bg-background/80 p-4 backdrop-blur-md sm:grid-cols-3 sm:p-5">
+                {DEPTH_ORDER.map((depth) => (
+                  <div key={depth} className="flex gap-2.5">
+                    <DepthGlyph depth={depth} className="mt-0.5 text-foreground" />
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      <span className="font-mono uppercase tracking-[0.16em] text-foreground">
+                        {DEPTH_INFO[depth].label}
+                      </span>{" "}
+                      · {depth === "core" ? "inner orbit" : depth === "working" ? "middle orbit" : "outer orbit"}.{" "}
+                      {DEPTH_INFO[depth].description}.
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 px-1 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="inline-flex items-center gap-2">
+                  <svg aria-hidden viewBox="0 0 24 4" className="h-1 w-6">
+                    <line x1="0" y1="2" x2="24" y2="2" stroke="currentColor" strokeDasharray="4 3" />
+                  </svg>
+                  Shared technology
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <svg aria-hidden viewBox="0 0 24 4" className="h-1 w-6">
+                    <line x1="0" y1="2" x2="24" y2="2" stroke="currentColor" strokeDasharray="1 4" strokeLinecap="round" />
+                  </svg>
+                  Shared case study
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* Detail panel */}
           <div
             role="tabpanel"
             id={panelId}
-            aria-labelledby={tabId(active.id)}
+            aria-labelledby={tabId(system.id)}
             tabIndex={0}
-            className="mt-10 rounded-md lg:mt-14"
+            className="mat-brushed relative min-w-0 overflow-hidden rounded-2xl p-5 sm:p-7 md:p-8 lg:col-span-5 lg:col-start-8 lg:row-start-2"
           >
             {reduce ? (
-              panelBody
+              <DomainPanel
+                universe={UNIVERSE}
+                system={system}
+                highlight={highlight}
+                pinned={pinned}
+                onHover={setHovered}
+                onTogglePin={(name) => setPinned((p) => (p === name ? null : name))}
+                onSelect={(i) => select(i)}
+              />
             ) : (
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
-                  key={active.id}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0, transition: { duration: DURATION.base, ease: EASE_OUT_EXPO } }}
-                  exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease: "easeIn" } }}
+                  key={system.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: DURATION.base, ease: EASE_OUT_EXPO, delay: 0.15 },
+                  }}
+                  exit={{ opacity: 0, y: -10, transition: { duration: 0.2, ease: "easeIn" } }}
                 >
-                  {panelBody}
+                  <DomainPanel
+                    universe={UNIVERSE}
+                    system={system}
+                    highlight={highlight}
+                    pinned={pinned}
+                    onHover={setHovered}
+                    onTogglePin={(name) => setPinned((p) => (p === name ? null : name))}
+                    onSelect={(i) => select(i)}
+                  />
                 </motion.div>
               </AnimatePresence>
             )}
           </div>
-
-          {/* Depth legend */}
-          <div className="mt-10">
-            <h3 className="label-mono">Depth key</h3>
-            <dl className="mt-4 grid gap-3 sm:grid-cols-3 sm:gap-6">
-              {(Object.keys(DEPTH) as Depth[]).map((depth) => (
-                <div key={depth}>
-                  <dt>
-                    <DepthMarker depth={depth} />
-                  </dt>
-                  <dd className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{DEPTH[depth].description}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-
-        {/* Decorative constellation (aria-hidden by contract), synced with the selector.
-            Not mounted on phones, where the chip list carries the whole interaction. */}
-        <div className="hidden md:block lg:col-span-5">
-          <div className="lg:sticky lg:top-28">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-hairline bg-surface/40 lg:aspect-[4/5]">
-              <div
-                aria-hidden
-                className="hairline-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
-              />
-              {caps.ready && !caps.compact ? (
-                <div className="absolute inset-0">
-                  <SkillConstellation clusters={clusters} activeId={active.id} onSelect={selectId} />
-                </div>
-              ) : null}
-              <span aria-hidden className="label-mono pointer-events-none absolute left-5 top-4 text-[0.62rem]">
-                fig. 02 — skill constellation
-              </span>
-              <span
-                aria-hidden
-                className="label-mono pointer-events-none absolute bottom-4 left-5 flex items-center gap-2 text-[0.62rem] text-foreground"
-              >
-                <span className="size-1.5 rounded-full bg-signal" />
-                {active.label}
-              </span>
-              <span aria-hidden className="label-mono pointer-events-none absolute bottom-4 right-5 text-[0.62rem]">
-                illustrative
-              </span>
-            </div>
-          </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 }

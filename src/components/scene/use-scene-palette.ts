@@ -9,42 +9,51 @@ import { useTheme } from "next-themes";
  */
 export interface ScenePalette {
   dark: boolean;
+  /** --background: the observatory's air (clear colour and fog). */
+  background: string;
   /** --foreground: ivory in dark, ink in light. */
   node: string;
   /** --signal: cyan in dark, deep blue in light. */
   signalA: string;
   /** --signal-2: electric blue in dark, teal in light. */
   signalB: string;
+  /** Structure / research / achievements / metal accents. */
+  cobalt: string;
+  violet: string;
+  warm: string;
+  silver: string;
 }
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-
-function readToken(style: CSSStyleDeclaration, name: string): string | null {
-  const value = style.getPropertyValue(name).trim();
-  return HEX.test(value) ? value : null;
-}
+const TOKENS = {
+  background: "--background",
+  node: "--foreground",
+  signalA: "--signal",
+  signalB: "--signal-2",
+  cobalt: "--cobalt",
+  violet: "--violet",
+  warm: "--warm",
+  silver: "--silver",
+} as const;
+type TokenKey = keyof typeof TOKENS;
 
 function readPalette(fallbackDark: boolean): ScenePalette | null {
   const root = document.documentElement;
   const style = getComputedStyle(root);
-  const node = readToken(style, "--foreground");
-  const signalA = readToken(style, "--signal");
-  const signalB = readToken(style, "--signal-2");
-  if (!node || !signalA || !signalB) return null;
+  const out: Partial<Record<TokenKey, string>> = {};
+  for (const [field, token] of Object.entries(TOKENS) as [TokenKey, string][]) {
+    const value = style.getPropertyValue(token).trim();
+    if (!HEX.test(value)) return null;
+    out[field] = value;
+  }
   const dark = root.classList.contains("dark") || (!root.classList.contains("light") && fallbackDark);
-  return { dark, node, signalA, signalB };
+  return { dark, ...(out as Record<TokenKey, string>) };
 }
 
 function samePalette(a: ScenePalette | null, b: ScenePalette | null) {
-  return (
-    a === b ||
-    (a !== null &&
-      b !== null &&
-      a.dark === b.dark &&
-      a.node === b.node &&
-      a.signalA === b.signalA &&
-      a.signalB === b.signalB)
-  );
+  if (a === b) return true;
+  if (!a || !b || a.dark !== b.dark) return false;
+  return (Object.keys(TOKENS) as TokenKey[]).every((k) => a[k] === b[k]);
 }
 
 /**

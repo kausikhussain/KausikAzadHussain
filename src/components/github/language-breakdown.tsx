@@ -39,15 +39,27 @@ export function LanguageBreakdown({
 
   return (
     <div>
-      {/* Proportional bar: 2px surface gaps between segments, rounded ends. */}
-      <div aria-hidden className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full" data-testid={`language-bar-${breakdown.basis}`}>
+      {/* Spectrum: proportional segments with 2px gaps; wide segments carry their name. */}
+      <div
+        aria-hidden
+        className="relative flex h-12 w-full gap-0.5 overflow-hidden rounded-xl p-0.5 ring-1 ring-hairline ring-inset"
+        data-testid={`language-bar-${breakdown.basis}`}
+      >
         {segments.map((s) => (
           <span
             key={s.key}
             title={`${s.label}: ${formatValue(s.value)} (${formatPercent(s.share)})`}
-            className="h-full min-w-1 first:rounded-l-full last:rounded-r-full"
+            className="relative flex h-full min-w-1 items-end overflow-hidden rounded-[0.55rem] p-1.5"
             style={{ ...s.style, flexGrow: s.value, flexBasis: 0 }}
-          />
+          >
+            {/* Sheen so the bar reads as a lit instrument, not a flat chart. */}
+            <span className="absolute inset-0 bg-linear-to-b from-white/25 via-transparent to-black/20" />
+            {s.share >= 0.14 ? (
+              <span className="relative truncate font-mono text-[0.6rem] uppercase tracking-[0.12em] text-signal-ink/90 mix-blend-normal">
+                {s.label}
+              </span>
+            ) : null}
+          </span>
         ))}
       </div>
 

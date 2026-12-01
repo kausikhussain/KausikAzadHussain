@@ -1,0 +1,161 @@
+{
+  "shots": [
+    {
+      "slug": "tripsync",
+      "name": "home",
+      "device": "desktop",
+      "src": "/assets/projects/tripsync/home-desktop.webp",
+      "capturedFrom": "https://trip-sync-omega.vercel.app/",
+      "capturedAt": "2026-11-07T23:40:19.824Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 86706,
+      "blurDataURL": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAQCdASoQAAoAA4BaJaQAAugtBIOMAAD+9ydP0xqC5Tj+WItEqvtazoYFU9Wq+wAAAA=="
+    },
+    {
+      "slug": "tripsync",
+      "name": "home",
+      "device": "mobile",
+      "src": "/assets/projects/tripsync/home-mobile.webp",
+      "capturedFrom": "https://trip-sync-omega.vercel.app/",
+      "capturedAt": "2026-11-07T23:40:19.824Z",
+      "width": 1170,
+      "height": 2532,
+      "bytes": 95168,
+      "blurDataURL": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBACdASoQACMAPt1cpU2opSOiNUgBEBuJaQAAeFM0UpefejVKXyccM68AAP7HapVfJPK2vMAXopYdFqb+1Cb9uda8cxmSNz4TBDHatXuHrOcKPWeG/Ra621a9aLR8QgjAIYnnv1Sm7QDHUdDFcwq1/KOqK/pzh0xm/7GAXP5q6erGnPoMTwgA"
+    },
+    {
+      "slug": "tripsync",
+      "name": "create-trip",
+      "device": "desktop",
+      "src": "/assets/projects/tripsync/create-trip-desktop.webp",
+      "capturedFrom": "https://trip-sync-omega.vercel.app/create",
+      "capturedAt": "2026-11-07T23:40:19.824Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 27284,
+      "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAACwAQCdASoQAAoAA4BaJaQAAude6KeQAP736NwfJJdv/T9qmT2UkFAA"
+    },
+    {
+      "slug": "variomex",
+      "name": "landing",
+      "device": "desktop",
+      "src": "/assets/projects/variomex/landing-desktop.webp",
+      "capturedFrom": "https://veriome-x-ui.vercel.app/",
+      "capturedAt": "2026-11-07T23:40:19.824Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 30964,
+      "blurDataURL": "data:image/webp;base64,UklGRjAAAABXRUJQVlA4ICQAAACwAQCdASoQAAoAA4BaJZwCdAEO+kKgAP735EgjAwTHFqPAAAA="
+    },
+    {
+      "slug": "variomex",
+      "name": "landing",
+      "device": "mobile",
+      "src": "/assets/projects/variomex/landing-mobile.webp",
+      "capturedFrom": "https://veriome-x-ui.vercel.app/",
+      "capturedAt": "2026-11-07T23:40:19.824Z",
+      "width": 1170,
+      "height": 2532,
+      "bytes": 44270,
+      "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAwBACdASoQACMAPulep02pJSOiNVgIASAdCWcAtshFbWJY5Yxtx3QmNIAA/vcA+JxretpDCuPQ7viBvloHK7fWaCW/LDuACHas1JLdli0yJRm5ANH4rEWmjst5FAAA"
+    },
+    {
+      "slug": "variomex",
+      "name": "sign-in",
+      "device": "desktop",
+      "src": "/assets/projects/variomex/sign-in-desktop.webp",
+      "capturedFrom": "https://veriome-x-ui.vercel.app/login",
+      "capturedAt": "2026-11-07T23:40:19.824Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 35802,
+      "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAABwAQCdASoQAAoAA4BaJZQCdAFAAAD+818Df7k3H2E6j0LXZnsXagAA"
+    },
+    {
+      "slug": "jansehat",
+      "name": "role-picker",
+      "device": "desktop",
+      "src": "/assets/projects/jansehat/role-picker-desktop.webp",
+      "capturedFrom": "https://jansehat.vercel.app/login",
+      "capturedAt": "2026-11-07T23:43:38.250Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 27040,
+      "blurDataURL": "data:image/webp;base64,UklGRioAAABXRUJQVlA4IB4AAAAwAQCdASoQAAoAA4BaJaQAA3AA/vUVk7N8/nWAAAA="
+    },
+    {
+      "slug": "jansehat",
+      "name": "role-picker",
+      "device": "mobile",
+      "src": "/assets/projects/jansehat/role-picker-mobile.webp",
+      "capturedFrom": "https://jansehat.vercel.app/login",
+      "capturedAt": "2026-11-07T23:43:38.250Z",
+      "width": 1170,
+      "height": 2532,
+      "bytes": 41204,
+      "blurDataURL": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoQACMAPu1mqE8ppaOiKqwBMB2JaQAAPZCJPnmEzATfCT4AAP7zfjo6Mh7L8IMIq/rOh4dDF3Kq2jgpXlnW0PFXNyvJdOBlOfqVql7JCzCe7KNV+QAAAA=="
+    },
+    {
+      "slug": "jansehat",
+      "name": "role-picker-hindi",
+      "device": "desktop",
+      "src": "/assets/projects/jansehat/role-picker-hindi-desktop.webp",
+      "capturedFrom": "https://jansehat.vercel.app/login",
+      "capturedAt": "2026-11-07T23:43:38.250Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 26116,
+      "blurDataURL": "data:image/webp;base64,UklGRioAAABXRUJQVlA4IB4AAAAwAQCdASoQAAoAA4BaJaQAA3AA/vUVk7N8/nX54AA="
+    },
+    {
+      "slug": "jansehat",
+      "name": "role-picker-hindi",
+      "device": "mobile",
+      "src": "/assets/projects/jansehat/role-picker-hindi-mobile.webp",
+      "capturedFrom": "https://jansehat.vercel.app/login",
+      "capturedAt": "2026-11-07T23:43:38.250Z",
+      "width": 1170,
+      "height": 2532,
+      "bytes": 37668,
+      "blurDataURL": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABwAwCdASoQACMAPu1mqU6ppaOiKqwBMB2JaQAAPY+wAwfHEmAA/vN+OjoHXLx+753jKzSQ+uHd8zzLcPxTuARM9b7xnT0BhEBmsP1MOYim1cyJu8f+e1Z0uuBR26kgAAA="
+    },
+    {
+      "slug": "school-website",
+      "name": "home",
+      "device": "desktop",
+      "src": "/assets/projects/school-website/home-desktop.webp",
+      "capturedFrom": "https://school-website-theta-virid.vercel.app/",
+      "capturedAt": "2026-11-07T23:44:28.663Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 179842,
+      "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAoAA4BaJZQC7AEO+JvkGAD+QT2xCmbDZRgrJIV/wBiAoLsioX6C2xGpAfob8F/w14oohajwiEIVJgAAAA=="
+    },
+    {
+      "slug": "school-website",
+      "name": "home",
+      "device": "mobile",
+      "src": "/assets/projects/school-website/home-mobile.webp",
+      "capturedFrom": "https://school-website-theta-virid.vercel.app/",
+      "capturedAt": "2026-11-07T23:44:28.663Z",
+      "width": 1170,
+      "height": 2532,
+      "bytes": 116458,
+      "blurDataURL": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABQBACdASoQACMAPt1apE2opSOiNUgBEBuJQBWABZtdu/+dDGVPS7Jb2AmAAP7KBmYJ4wD7DHEdXphjMedu9M7QS8IViZfG6/XPid7dZjl7ZzThs3IgaNQ4q62nInWpFdvct1eNYn5VDjvANagVPoDvDJZ2D8wcpn1rXpLJRj/4OTP4N65H/g5M/gPxRsYwmUx7ejbLs+86RCofwwVGOlpiSJFuiod8Rif3PtREAAA="
+    },
+    {
+      "slug": "school-website",
+      "name": "features",
+      "device": "desktop",
+      "src": "/assets/projects/school-website/features-desktop.webp",
+      "capturedFrom": "https://school-website-theta-virid.vercel.app/",
+      "capturedAt": "2026-11-07T23:44:28.663Z",
+      "width": 2400,
+      "height": 1500,
+      "bytes": 104172,
+      "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAABwAQCdASoQAAoAA4BaJaV2AAGIAAD+88f1qtsakYt2THmyWz8pCEwAAAA="
+    }
+  ],
+  "failures": []
+}

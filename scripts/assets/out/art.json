@@ -1,0 +1,162 @@
+{
+  "hero-poster": {
+    "id": "hero-poster",
+    "src": "/assets/site/hero-poster.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 116920,
+    "blurDataURL": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoQAAkAAwBSJQBOgCIe187IAAD++IfGlI7hfaQg0XlGy+E9BUX4tUe2kiDLVKtcjIAAAA==",
+    "generator": "scripts/assets/art/site.html?piece=hero-poster",
+    "renderedAt": "2026-11-08T07:24:35.431Z"
+  },
+  "cover-crowdshield": {
+    "id": "cover-crowdshield",
+    "slug": "crowdshield",
+    "src": "/assets/projects/crowdshield/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 186668,
+    "blurDataURL": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAQCdASoQAAkAAwBSJZQCdAEQFFX/bAAA/vkT6ioUQ21KOOUGavp/pDAAAA==",
+    "generator": "scripts/assets/art/covers.html?piece=crowdshield",
+    "renderedAt": "2026-11-08T07:51:50.023Z"
+  },
+  "cover-jansehat": {
+    "id": "cover-jansehat",
+    "slug": "jansehat",
+    "src": "/assets/projects/jansehat/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 51062,
+    "blurDataURL": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAABwAQCdASoQAAkAAwBSJYwCdAFAAAD+9Me8mXFMqLu+8ueDCUVZmTcYAAA=",
+    "generator": "scripts/assets/art/covers.html?piece=jansehat",
+    "renderedAt": "2026-11-08T07:52:13.877Z"
+  },
+  "cover-victus": {
+    "id": "cover-victus",
+    "slug": "victus",
+    "src": "/assets/projects/victus/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 64184,
+    "blurDataURL": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAQCdASoQAAkAAwBSJQBOgCgAAP70mZzY9AVh+B9vmSBLAtDu5i8JyFAfhQ0+bJ/bB5NxgAA=",
+    "generator": "scripts/assets/art/covers.html?piece=victus",
+    "renderedAt": "2026-11-08T07:52:37.428Z"
+  },
+  "cover-di-ugmt": {
+    "id": "cover-di-ugmt",
+    "slug": "di-ugmt",
+    "src": "/assets/projects/di-ugmt/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 100464,
+    "blurDataURL": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoQAAkAAwBSJYgAAuSFsxYaAAD++VEv0vhb6UdYlbk5Pi/mCwc//lv91W5D41tAAAA=",
+    "generator": "scripts/assets/art/covers.html?piece=di-ugmt",
+    "renderedAt": "2026-11-08T07:53:09.599Z"
+  },
+  "cover-devdocs-ai": {
+    "id": "cover-devdocs-ai",
+    "slug": "devdocs-ai",
+    "src": "/assets/projects/devdocs-ai/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 128908,
+    "blurDataURL": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAQCdASoQAAkAAwBSJYwCdAEPhpb6IgAA/viTi2kDwnxMD4e/OuEA9VvEHg2OTcYAAA==",
+    "generator": "scripts/assets/art/covers.html?piece=devdocs-ai",
+    "renderedAt": "2026-11-08T07:53:30.521Z"
+  },
+  "chamber-research": {
+    "id": "chamber-research",
+    "src": "/assets/site/chamber-research.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 208862,
+    "blurDataURL": "data:image/webp;base64,UklGRjIAAABXRUJQVlA4ICYAAABwAQCdASoQAAkAAwBSJY2M+AHJgAD+9ZD9X6FRo3A2kP1aSqMAAA==",
+    "generator": "scripts/assets/art/site.html?piece=chamber-research",
+    "renderedAt": "2026-11-08T08:05:49.882Z"
+  },
+  "chamber-contact": {
+    "id": "chamber-contact",
+    "src": "/assets/site/chamber-contact.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 243748,
+    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoQAAkAAwBSJYgCdAEPAIws6AD+98icrdR0vOxB2n2wDS3osRZ+v8T5T1Y26A9R8Z28/vzR7p+i+4AA",
+    "generator": "scripts/assets/art/site.html?piece=chamber-contact",
+    "renderedAt": "2026-11-08T08:06:04.209Z"
+  },
+  "texture-brushed": {
+    "id": "texture-brushed",
+    "src": "/assets/site/texture-brushed.webp",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 6602,
+    "blurDataURL": "data:image/webp;base64,UklGRioAAABXRUJQVlA4IB4AAABwAQCdASoQABAAAwBSJZwCdAFAAAD+827Y1CLQAAA=",
+    "generator": "scripts/assets/art/site.html?piece=texture-brushed",
+    "renderedAt": "2026-11-08T08:06:11.407Z"
+  },
+  "texture-topo": {
+    "id": "texture-topo",
+    "src": "/assets/site/texture-topo.webp",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 228708,
+    "blurDataURL": "data:image/webp;base64,UklGRhABAABXRUJQVlA4WAoAAAAQAAAADwAADwAAQUxQSE8AAAABH5AREXAbAADZhB94Tw6xJnMy/8hujahP60UR/Y9fSD+4JWRDHKIdl3OlsC+ebTyjS8R8gxb7uabkdqdruk+cXhI3MS6XPp41/l+G89A3AFZQOCCaAAAAUAMAnQEqEAAQAAMAUiWIAnSAnSaow/rM/zKzDqTPv421HMAA/vgLOBJrunQ06dg8AoHymqtP+npcBxm77FSmwkzfSSM+Zgaz53pg9lHvanA5bvXpMoJBSfDGqlHwNarW6HJEWR1aOzuxPxWGD8HwMrSenCOY6Zols2NO34pFtEfu7WftkJdobtpusqhAKgSJ40UIQaQfxgAAAA==",
+    "generator": "scripts/assets/art/site.html?piece=texture-topo",
+    "renderedAt": "2026-11-08T08:06:19.567Z"
+  },
+  "cover-tripsync": {
+    "id": "cover-tripsync",
+    "slug": "tripsync",
+    "src": "/assets/projects/tripsync/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 49546,
+    "blurDataURL": "data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAABwAQCdASoQAAkAAwBSJZQCdAGIQAD+9JFKqNxryqiMyNQdsBOU4AAA",
+    "generator": "scripts/assets/art/covers.html?piece=tripsync",
+    "renderedAt": "2026-11-08T08:06:31.183Z"
+  },
+  "cover-uber-clone": {
+    "id": "cover-uber-clone",
+    "slug": "uber-clone",
+    "src": "/assets/projects/uber-clone/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 69828,
+    "blurDataURL": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAABwAQCdASoQAAkAAwBSJYwCdAFAAAD+9CHx8f8O6MKaJQ1VMgyzuWx6Qy4AAA==",
+    "generator": "scripts/assets/art/covers.html?piece=uber-clone",
+    "renderedAt": "2026-11-08T08:06:42.082Z"
+  },
+  "cover-variomex": {
+    "id": "cover-variomex",
+    "slug": "variomex",
+    "src": "/assets/projects/variomex/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 74186,
+    "blurDataURL": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoQAAkAAwBSJYwAAujbP78QAP75EXf/z5lJdNL3g6L8352Pa4AAAA==",
+    "generator": "scripts/assets/art/covers.html?piece=variomex",
+    "renderedAt": "2026-11-08T08:06:53.519Z"
+  },
+  "cover-e-learning-platform": {
+    "id": "cover-e-learning-platform",
+    "slug": "e-learning-platform",
+    "src": "/assets/projects/e-learning-platform/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 34978,
+    "blurDataURL": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAABQAQCdASoQAAkAAwBSJQBOgCgAAP70z6x3ZYN+5Jmnl35WK3yjgV9trSVkZ/AA",
+    "generator": "scripts/assets/art/covers.html?piece=e-learning-platform",
+    "renderedAt": "2026-11-08T08:07:05.021Z"
+  },
+  "cover-school-website": {
+    "id": "cover-school-website",
+    "slug": "school-website",
+    "src": "/assets/projects/school-website/cover.webp",
+    "width": 2400,
+    "height": 1350,
+    "bytes": 45826,
+    "blurDataURL": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoQAAkAAwBSJZQCdAERHx/TJwAA/ve/nXefGR4xiFVXYRAz6nlMN/Bx2Zjaf7RFsYAAAA==",
+    "generator": "scripts/assets/art/covers.html?piece=school-website",
+    "renderedAt": "2026-11-08T08:07:12.246Z"
+  }
+}

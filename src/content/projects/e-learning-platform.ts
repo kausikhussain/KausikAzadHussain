@@ -14,7 +14,7 @@ export const eLearningPlatform: Project = {
     "A college learning-management system with separate student, faculty and admin portals. It began as a 2025 team hackathon prototype (static HTML, Tailwind and a small Express backend). Kausik later rewrote it in Next.js 16 with JWT authentication, role-based dashboards and a keyword-based course advisor, which is simulated and not AI. The dashboards still run on mock data.",
   categories: ["web"],
   featured: false,
-  order: 7,
+  order: 8,
   year: "2025–26",
   status: { label: "Prototype · repo only", tone: "prototype" },
   recognition: "IIT Bhubaneswar Hackathon 2025 — Participant",

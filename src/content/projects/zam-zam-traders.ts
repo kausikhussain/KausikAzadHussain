@@ -14,7 +14,7 @@ export const zamZamTraders: Project = {
     "An e-commerce storefront for Zam Zam Traders, a seller of construction materials. It has a catalogue of 50 kg cement bags, a cart saved in the browser, a checkout that creates orders through Next.js API routes, and order history with status filters. Payment runs through simulated gateway screens unless the server enables a Razorpay Checkout path.",
   categories: ["web", "freelance"],
   featured: false,
-  order: 8,
+  order: 9,
   year: "2026",
   status: { label: "Live · demo payments", tone: "live" },
   accent: "#d9a86c",

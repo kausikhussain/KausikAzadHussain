@@ -4,6 +4,8 @@ import {
   createContext,
   Fragment,
   useContext,
+  useEffect,
+  useRef,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -13,15 +15,16 @@ import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { profile } from "@/content";
 import { DURATION, EASE_OUT_EXPO } from "@/components/motion/reveal";
 import { useIntroGate } from "@/components/intro/intro-state";
+import { SECTION_IDS } from "@/components/scene/choreography";
 import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------------------------------------------
  * Derived copy. Every fact comes from `profile`; only presentation is decided here.
  * -----------------------------------------------------------------------------------------------*/
 
-/** Word in the statement that gets the italic + signal treatment. Purely stylistic: if the headline
- *  changes and the word is gone, the statement simply renders without emphasis. */
-const EMPHASIS = "intelligent";
+/** Word of the manifesto set in Instrument Serif italic with the signal gradient. Purely stylistic:
+ *  if the manifesto changes and the word is gone, the lines simply render without it. */
+const EMPHASIS = "future";
 
 /** "Computer Science & Engineering" → "CSE" */
 function initialism(value: string): string {
@@ -48,30 +51,51 @@ function buildStatusLine(): string {
 
 const STATUS_LINE = buildStatusLine();
 
-/** The statement as words, flagged for emphasis. */
-const STATEMENT_WORDS = profile.headline.split(" ").map((word) => ({
-  word,
-  emphasised: word.replace(/[^a-z]/gi, "").toLowerCase() === EMPHASIS,
-}));
+/**
+ * The manifesto as four display lines: each content line splits after its first word
+ * ("Engineering" / "the future.", "Designing" / "what's next.").
+ */
+type Treatment = "solid" | "ghost";
+interface DisplayLine {
+  words: { text: string; emphasised: boolean }[];
+  treatment: Treatment;
+  /** Horizontal placement per breakpoint (indent), tuned to cross the sculpture. */
+  indent: string;
+}
 
-/** Accessible name of the h1: the full name, then the statement. */
-const HERO_TITLE = `${profile.name} — ${profile.headline}`;
+const INDENTS = ["", "pl-[9%] md:pl-[16%] lg:pl-[19%]", "pl-[14%] md:pl-[22%] lg:pl-[31%]", "md:pl-[8%] lg:pl-[24%]"];
+
+const DISPLAY_LINES: DisplayLine[] = profile.manifesto.flatMap((line, li) => {
+  const [first, ...rest] = line.split(" ");
+  const toWords = (s: string) =>
+    s
+      .split(" ")
+      .filter(Boolean)
+      .map((text) => ({ text, emphasised: text.replace(/[^a-z]/gi, "").toLowerCase() === EMPHASIS }));
+  const out: DisplayLine[] = [{ words: toWords(first), treatment: li === 1 ? "ghost" : "solid", indent: INDENTS[li * 2] ?? "" }];
+  if (rest.length) out.push({ words: toWords(rest.join(" ")), treatment: "solid", indent: INDENTS[li * 2 + 1] ?? "" });
+  return out;
+});
+
+/** Accessible name of the h1: the full name, then the manifesto. */
+const HERO_TITLE = `${profile.name} — ${profile.manifesto.join(" ")}`;
+
+const SECTION_TOTAL = String(SECTION_IDS.length).padStart(2, "0");
 
 /*
- * Entrance timeline (seconds after the gate opens). Everything has started by 0.75 s and settles by
- * ~1.5 s. The gate opens right after hydration, or, on a first visit, as the intro overlay starts
+ * Entrance timeline (seconds after the gate opens). Everything has started by ~0.9 s and settles by
+ * ~1.7 s. The gate opens right after hydration, or, on a first visit, as the intro overlay starts
  * to wipe away (`intro:done`), so the hero is revealed into motion rather than already settled.
  */
 const T = {
-  status: 0,
-  nameLabel: 0.04,
-  name: 0.1,
-  roles: 0.3,
-  statement: 0.38,
-  wordStagger: 0.03,
-  intro: 0.5,
-  actions: 0.6,
-  chrome: 0.75,
+  chrome: 0,
+  label: 0.05,
+  line: 0.12,
+  lineStagger: 0.09,
+  statement: 0.55,
+  actions: 0.68,
+  identity: 0.62,
+  cue: 0.9,
 } as const;
 
 /* -------------------------------------------------------------------------------------------------
@@ -158,8 +182,8 @@ function Rise({
 }
 
 /**
- * Line-mask reveal: the content slides up from behind a clip. One mask per call, so a whole word
- * keeps its kerning (per-letter splitting would break pairs like "KA").
+ * Line-mask reveal: the line slides up from behind a clip. One mask per line, so words keep
+ * their kerning. The mask carries a little em-based padding so italic overhangs never clip.
  */
 function Mask({
   delay,
@@ -178,20 +202,20 @@ function Mask({
   const animate = useEntrance();
   if (reduce) {
     return (
-      <span className={cn("inline-block", className)}>
+      <span className={cn("block", className)}>
         <span className={cn("inline-block", innerClassName)}>{children}</span>
       </span>
     );
   }
   return (
-    <span className={cn("inline-block overflow-hidden", className)}>
+    <span className={cn("block overflow-hidden", className)}>
       <motion.span
         className={cn("inline-block will-change-transform", innerClassName)}
         initial="hidden"
         animate={animate}
         variants={{
-          hidden: { y: "110%" },
-          show: { y: "0%", transition: { duration, ease: EASE_OUT_EXPO, delay } },
+          hidden: { y: "112%", rotate: 2.5 },
+          show: { y: "0%", rotate: 0, transition: { duration, ease: EASE_OUT_EXPO, delay } },
         }}
       >
         {children}
@@ -226,12 +250,14 @@ function MagneticLink({
   href,
   className,
   children,
-  strength = 0.28,
+  strength = 0.3,
+  cursorLabel,
 }: {
   href: string;
   className?: string;
   children: ReactNode;
   strength?: number;
+  cursorLabel?: string;
 }) {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
@@ -254,6 +280,8 @@ function MagneticLink({
     <motion.a
       href={href}
       className={className}
+      data-cursor="link"
+      data-cursor-label={cursorLabel}
       style={reduce ? undefined : { x: springX, y: springY }}
       onPointerMove={onPointerMove}
       onPointerLeave={reset}
@@ -261,6 +289,42 @@ function MagneticLink({
     >
       {children}
     </motion.a>
+  );
+}
+
+/**
+ * Live pointer readout for the instrument panel. Writes straight to the DOM (no React state per
+ * move), so it costs nothing and never affects hydration: the server markup is the resting value.
+ */
+function PointerReadout({ className }: { className?: string }) {
+  const xRef = useRef<HTMLSpanElement>(null);
+  const yRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    const fmt = (v: number) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(3)}`;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      px = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      py = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (xRef.current) xRef.current.textContent = fmt(px);
+        if (yRef.current) yRef.current.textContent = fmt(py);
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+  return (
+    <span className={cn("tabular-nums", className)}>
+      X <span ref={xRef}>+0.000</span> <span className="text-signal">/</span> Y <span ref={yRef}>+0.000</span>
+    </span>
   );
 }
 
@@ -280,89 +344,104 @@ export function Hero() {
       >
         <HeroBackdrop />
 
-        <div className="container-x relative flex flex-1 flex-col justify-center pb-14 pt-28 md:pt-32 lg:pb-16">
-          <div className="min-w-0 max-w-2xl lg:w-[60%] lg:max-w-none">
-            {/* Status row */}
-            <Rise delay={T.status} className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <p className="label-mono text-ink-soft">{STATUS_LINE}</p>
-              <p className="inline-flex h-7 items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-success">
-                <span aria-hidden className="relative flex size-1.5">
-                  <span className="absolute inset-0 rounded-full bg-success opacity-60 motion-safe:animate-[ping_2.6s_cubic-bezier(0,0,0.2,1)_infinite]" />
-                  <span className="relative size-1.5 rounded-full bg-success" />
-                </span>
-                <span aria-hidden>Open to SWE &amp; AI roles</span>
-                <span className="sr-only">{profile.availability}</span>
-              </p>
-            </Rise>
-
-            {/* One h1 for the page. Visually it leads with KAUSIK; its accessible name is the
-                full name plus the statement, which is drawn (aria-hidden) further down. */}
-            <h1 id="hero-title" className="mt-10 md:mt-12">
-              <span className="sr-only">{HERO_TITLE}</span>
-              <span aria-hidden="true" className="block">
-                <Rise as="span" delay={T.nameLabel} className="label-mono flex items-center gap-3 text-ink-soft">
-                  <DrawLine delay={T.nameLabel} className="block h-px w-8 bg-signal" />
-                  {profile.name}
-                </Rise>
-                {/* Sized on the mask itself so its em-based padding matches the glyphs. Caps of
-                    Instrument Serif run ~3.1em for six letters: 24vw keeps it inside a 360px
-                    column with room to spare; 14.5vw keeps it inside the 60% column on desktop. */}
-                <Mask
-                  delay={T.name}
-                  className="display mt-3 block whitespace-nowrap pt-[0.04em] text-[clamp(4rem,24vw,9.5rem)] uppercase leading-[0.86] tracking-[-0.03em] text-foreground md:mt-4 lg:text-[clamp(7rem,14.5vw,11rem)] lg:tracking-[-0.035em]"
-                >
-                  {profile.shortName}
-                </Mask>
+        <div className="container-wide relative flex flex-1 flex-col pb-6 pt-24 md:pt-28 lg:pb-8">
+          {/* Instrument panel: figure caption, availability, live pointer and section index. */}
+          <Rise
+            delay={T.chrome}
+            className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-foreground/10 pb-3"
+          >
+            <p className="label-mono flex items-center gap-3 text-[0.62rem] text-ink-soft">
+              <span aria-hidden className="inline-block size-1.5 rounded-full bg-signal shadow-[0_0_10px_var(--signal)]" />
+              <span aria-hidden>Fig. 01 — Monolith / Realtime</span>
+            </p>
+            <p className="inline-flex min-h-7 max-w-full items-center gap-2 rounded-2xl border border-success/30 bg-success/10 px-3 py-1 font-mono text-[0.62rem] uppercase leading-snug tracking-[0.14em] text-success">
+              <span aria-hidden className="relative flex size-1.5 shrink-0">
+                <span className="absolute inset-0 rounded-full bg-success opacity-60 motion-safe:animate-[ping_2.6s_cubic-bezier(0,0,0.2,1)_infinite]" />
+                <span className="relative size-1.5 rounded-full bg-success" />
               </span>
-            </h1>
+              <span>{profile.availability}</span>
+            </p>
+            <p aria-hidden className="label-mono hidden items-center gap-5 text-[0.62rem] text-ink-soft lg:flex">
+              <PointerReadout />
+              <span className="h-3 w-px bg-foreground/20" />
+              <span>
+                <span className="text-foreground">01</span> / {SECTION_TOTAL} · Hero
+              </span>
+            </p>
+          </Rise>
 
-            {/* Roles. Phones: a stacked credits block (the joined line would wrap mid-list with a
-                dangling separator). sm+: one line, joined with signal-coloured " · ". */}
-            <Rise delay={T.roles} className="mt-5 md:mt-7">
-              <p className="flex flex-col gap-y-1 font-mono text-[0.72rem] uppercase leading-snug tracking-[0.14em] text-ink-soft sm:flex-row sm:flex-wrap sm:items-baseline sm:text-[0.78rem]">
+          {/* One h1 for the page: its accessible name is the full name plus the manifesto. The
+              visual composition (identity label + four masked display lines) is aria-hidden. */}
+          <h1 id="hero-title" className="mt-8 md:mt-10 lg:mt-[clamp(1.25rem,3.2vh,2.75rem)]">
+            <span className="sr-only">{HERO_TITLE}</span>
+            <span aria-hidden="true" className="block">
+              <Rise as="span" delay={T.label} className="label-mono flex items-center gap-3 text-ink-soft">
+                <DrawLine delay={T.label} className="block h-px w-10 bg-signal" />
+                <span className="text-foreground/85">{profile.name}</span>
+                <span className="hidden text-ink-soft sm:inline">— {STATUS_LINE}</span>
+              </Rise>
+              <span className="mt-4 block md:mt-5">
+                {DISPLAY_LINES.map((line, i) => (
+                  <Mask
+                    key={i}
+                    delay={T.line + i * T.lineStagger}
+                    className={cn("-mb-[0.06em] pb-[0.06em]", line.indent)}
+                    innerClassName={cn(
+                      "display-grotesk whitespace-nowrap text-[clamp(2.15rem,9.6vw,3.6rem)] md:text-[clamp(3.4rem,8.4vw,6.4rem)] lg:text-[clamp(5rem,7.35vw,8.9rem)]",
+                      line.treatment === "ghost"
+                        ? "text-outline [-webkit-text-stroke-width:1.25px]"
+                        : "text-foreground [text-shadow:0_2px_40px_color-mix(in_oklab,var(--background)_55%,transparent)]",
+                    )}
+                  >
+                    {line.words.map((word, w) => (
+                      <Fragment key={w}>
+                        {w > 0 ? " " : null}
+                        {word.emphasised ? (
+                          <span className="display text-gradient-signal inline-block pr-[0.06em] text-[1.12em] normal-case italic leading-[0.8] tracking-[-0.02em]">
+                            {word.text}
+                          </span>
+                        ) : (
+                          word.text
+                        )}
+                      </Fragment>
+                    ))}
+                  </Mask>
+                ))}
+              </span>
+            </span>
+          </h1>
+
+          {/* Lower composition: identity · statement + actions · profiles + scroll cue. */}
+          <div className="mt-auto grid gap-x-8 gap-y-8 pt-10 md:grid-cols-12 md:pt-12 lg:pt-[clamp(1.5rem,4vh,3.5rem)]">
+            <Rise delay={T.identity} className="md:col-span-5 lg:col-span-3 lg:self-end">
+              <p aria-hidden className="display-grotesk text-metal text-[2.6rem] leading-none md:text-[3rem]">
+                {profile.shortName}
+              </p>
+              <p className="mt-3 flex flex-col gap-y-1 font-mono text-[0.68rem] uppercase leading-snug tracking-[0.16em] text-ink-soft">
                 {profile.roles.map((role, i) => (
                   <Fragment key={role}>
-                    {i > 0 ? (
-                      <span aria-hidden className="hidden whitespace-pre text-signal sm:inline">
-                        {" · "}
+                    {i > 0 ? <span className="sr-only"> · </span> : null}
+                    <span className="flex items-center gap-2 whitespace-nowrap">
+                      <span aria-hidden className="text-signal">
+                        {String(i + 1).padStart(2, "0")}
                       </span>
-                    ) : null}
-                    <span className="whitespace-nowrap">{role}</span>
+                      {role}
+                    </span>
                   </Fragment>
                 ))}
               </p>
             </Rise>
 
-            {/* Statement: already part of the h1's accessible name, so hidden from AT here. */}
-            <p
-              aria-hidden="true"
-              className="display mt-7 max-w-[19ch] text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.02] text-foreground sm:max-w-[22ch] md:mt-9"
-            >
-              {STATEMENT_WORDS.map(({ word, emphasised }, i) => (
-                <Fragment key={`${word}-${i}`}>
-                  <Mask
-                    delay={T.statement + i * T.wordStagger}
-                    duration={0.95}
-                    className="-mb-[0.14em] pb-[0.14em] align-bottom"
-                    innerClassName={emphasised ? "italic text-gradient-signal pr-[0.08em]" : undefined}
-                  >
-                    {word}
-                  </Mask>
-                  {i < STATEMENT_WORDS.length - 1 ? " " : null}
-                </Fragment>
-              ))}
-            </p>
-
-            <Rise delay={T.intro} className="mt-6">
-              <p className="max-w-[34rem] text-base leading-relaxed text-muted-foreground md:text-[1.05rem]">
-                {profile.intro}
-              </p>
-            </Rise>
-
-            <Rise delay={T.actions} className="mt-9 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="md:col-span-7 lg:col-span-5 lg:col-start-5">
+              <Rise delay={T.statement}>
+                <p className="max-w-[36rem] text-[1.05rem] leading-relaxed text-foreground/85 md:text-[1.12rem]">
+                  {profile.headline}
+                </p>
+              </Rise>
+              <Rise delay={T.actions} className="mt-6 flex flex-wrap items-center gap-3">
                 <MagneticLink
                   href="#projects"
+                  cursorLabel="View"
                   className="group inline-flex h-12 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-sm font-medium text-signal-ink shadow-[var(--glow)] transition-colors hover:bg-signal/90"
                 >
                   Explore My Work
@@ -372,7 +451,7 @@ export function Hero() {
                 </MagneticLink>
                 <MagneticLink
                   href="#about"
-                  className="group inline-flex h-12 items-center gap-2 rounded-full border border-foreground/20 px-6 text-sm font-medium text-foreground transition-colors hover:border-foreground/50 hover:bg-foreground/5"
+                  className="mat-frost group inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-medium text-foreground transition-colors hover:border-foreground/40"
                 >
                   About Me
                   <ArrowRight
@@ -380,11 +459,14 @@ export function Hero() {
                     className="size-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-0.5"
                   />
                 </MagneticLink>
-              </div>
+              </Rise>
+            </div>
 
-              <span aria-hidden className="hidden h-8 w-px bg-hairline sm:block" />
-
-              <ul className="flex items-center gap-1.5" aria-label="Profiles">
+            <Rise
+              delay={T.cue}
+              className="flex items-end justify-between gap-6 md:col-span-12 lg:col-span-3 lg:col-start-10 lg:flex-col lg:items-end lg:justify-end"
+            >
+              <ul className="flex items-center gap-1" aria-label="Profiles">
                 {SOCIALS.map(({ name, href }) => (
                   <li key={name}>
                     <a
@@ -399,58 +481,70 @@ export function Hero() {
                   </li>
                 ))}
               </ul>
+              <a
+                href="#about"
+                className="group -mr-2 flex min-h-11 items-center gap-4 rounded-md px-2 py-1"
+                aria-label="Scroll to About"
+              >
+                <span aria-hidden className="label-mono text-[0.62rem] transition-colors group-hover:text-foreground">
+                  Scroll · Enter the core
+                </span>
+                <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-hairline">
+                  <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-transparent via-signal to-transparent motion-safe:animate-scroll-cue motion-reduce:hidden" />
+                </span>
+              </a>
             </Rise>
           </div>
         </div>
-
-        {/* Bottom chrome: scroll cue + figure caption */}
-        <Rise delay={T.chrome} className="container-x relative flex items-end justify-between pb-6 md:pb-8">
-          <a
-            href="#about"
-            className="group -ml-2 flex min-h-11 items-center gap-4 rounded-md px-2 py-1"
-            aria-label="Scroll to About"
-          >
-            <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-hairline">
-              <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-transparent via-signal to-transparent motion-safe:animate-scroll-cue motion-reduce:hidden" />
-            </span>
-            <span aria-hidden className="label-mono transition-colors group-hover:text-foreground">
-              Scroll
-            </span>
-          </a>
-          <p aria-hidden className="label-mono hidden text-[0.62rem] md:block">
-            fig. 01 — neural lattice · illustrative
-          </p>
-        </Rise>
       </section>
     </GateContext.Provider>
   );
 }
 
 /**
- * Legibility scrim + a technical viewfinder around the lattice. Works the same over the live
- * 3D scene and over its static fallback, so the hero always reads as a finished composition.
+ * Legibility scrims and the instrument frame around the realtime sculpture. Works the same over
+ * the live 3D scene and over its static poster, so the hero always reads as a finished composition.
  */
 function HeroBackdrop() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      {/* Mobile: dim the lattice evenly under the text. Desktop: fade only from the text side. */}
-      <div className="absolute inset-0 bg-background/60 lg:bg-transparent lg:bg-linear-to-r lg:from-background/95 lg:via-background/55 lg:to-transparent" />
-      <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-background/70 to-transparent" />
+      {/* Phones/tablets: the sculpture sits behind the type, so the whole frame is veiled evenly,
+          then more strongly under the reading copy at the bottom. */}
+      <div className="absolute inset-0 bg-background/45 lg:bg-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-linear-to-t from-background via-background/80 to-transparent lg:h-[42%] lg:from-background/95 lg:via-background/55" />
+      <div className="absolute inset-y-0 left-0 hidden w-[38%] bg-linear-to-r from-background/70 to-transparent lg:block" />
+      <div className="absolute inset-x-0 top-0 h-36 bg-linear-to-b from-background/80 to-transparent" />
 
-      {/* Measurement plane, masked to the lattice side. */}
-      <div className="hairline-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_42%_48%_at_76%_48%,black,transparent_72%)] max-lg:hidden" />
+      {/* Measurement plane, masked around the sculpture. */}
+      <div className="hairline-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_34%_44%_at_66%_46%,black,transparent_75%)] max-lg:hidden" />
 
-      {/* Viewfinder framing the lattice (desktop only). */}
-      <div className="absolute bottom-[17%] right-[4%] top-[17%] hidden w-[33%] lg:block">
-        <span className="absolute left-0 top-0 size-4 border-l border-t border-foreground/30" />
-        <span className="absolute right-0 top-0 size-4 border-r border-t border-foreground/30" />
-        <span className="absolute bottom-0 left-0 size-4 border-b border-l border-foreground/30" />
-        <span className="absolute bottom-0 right-0 size-4 border-b border-r border-foreground/30" />
-        <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-foreground/25" />
-        <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-foreground/25" />
-        <span className="label-mono absolute left-6 top-0 -translate-y-1/2 text-[0.6rem]">fig. 01</span>
-        {/* Bottom-left, so it never sits under the floating KAI launcher (bottom-right). */}
-        <span className="label-mono absolute bottom-0 left-6 translate-y-1/2 text-[0.6rem]">signal → system</span>
+      {/* Instrument frame: corner brackets, a vertical scale and the section index rail (desktop). */}
+      <div className="absolute inset-x-6 bottom-6 top-20 hidden lg:block">
+        <span className="absolute left-0 top-0 size-5 border-l border-t border-foreground/25" />
+        <span className="absolute right-0 top-0 size-5 border-r border-t border-foreground/25" />
+        <span className="absolute bottom-0 left-0 size-5 border-b border-l border-foreground/25" />
+        <span className="absolute bottom-0 right-0 size-5 border-b border-r border-foreground/25" />
+      </div>
+      <div className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col items-end gap-2.5 lg:flex">
+        {SECTION_IDS.map((id, i) => (
+          <span key={id} className="flex items-center gap-2">
+            <span className={cn("font-mono text-[0.55rem] tracking-[0.2em]", i === 0 ? "text-signal" : "text-foreground/25")}>
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span className={cn("h-px", i === 0 ? "w-6 bg-signal" : "w-3 bg-foreground/25")} />
+          </span>
+        ))}
+      </div>
+      <div className="absolute bottom-16 left-6 top-28 hidden w-3 flex-col justify-between lg:flex">
+        {Array.from({ length: 24 }, (_, i) => (
+          <span key={i} className={cn("h-px bg-foreground/25", i % 4 === 0 ? "w-3" : "w-1.5")} />
+        ))}
+      </div>
+      {/* Crosshair at the core, matching the camera's film offset. */}
+      <div className="absolute left-[65%] top-[46%] hidden lg:block">
+        <span className="absolute -left-6 top-0 h-px w-12 bg-foreground/20" />
+        <span className="absolute -top-6 left-0 h-12 w-px bg-foreground/20" />
+        <span className="label-mono absolute left-4 top-3 whitespace-nowrap text-[0.55rem] text-foreground/40">core · 00</span>
       </div>
     </div>
   );

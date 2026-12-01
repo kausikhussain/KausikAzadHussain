@@ -10,7 +10,8 @@ import {
 import { motion, type Transition } from "motion/react";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ArrowUp, ArrowUpRight, RotateCcw, Square, X } from "lucide-react";
-import { kaiCopy } from "@/content";
+import Link from "next/link";
+import { featuredProjects, kaiCopy } from "@/content";
 import { EASE_OUT_EXPO } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 import { useKaiConversation } from "./kai-context";
@@ -109,7 +110,8 @@ export function KaiPanel({ desktop, onClose }: KaiPanelProps) {
   // Keep the newest content in view while streaming, unless the visitor scrolled up to read.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el && stickRef.current) el.scrollTop = el.scrollHeight;
+    // The empty state reads from the top (greeting first); only a conversation pins to the bottom.
+    if (el && stickRef.current && messages.length > 0) el.scrollTop = el.scrollHeight;
   }, [messages]);
 
   // Auto-grow the textarea (up to ~6 lines, then it scrolls).
@@ -213,15 +215,22 @@ export function KaiPanel({ desktop, onClose }: KaiPanelProps) {
   const transition: Transition = reduce
     ? { duration: 0.15 }
     : desktop
-      ? { type: "spring", stiffness: 420, damping: 34, mass: 0.9 }
-      : { duration: 0.5, ease: EASE_OUT_EXPO };
+      ? { type: "spring", stiffness: 300, damping: 32, mass: 0.9 }
+      : { duration: 0.55, ease: EASE_OUT_EXPO };
+  // Desktop: the panel unfolds out of the launcher corner (clip + lift); mobile: a sheet rises.
   const motionProps = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : desktop
       ? {
-          initial: { opacity: 0, scale: 0.94, y: 14 },
-          animate: { opacity: 1, scale: 1, y: 0 },
-          exit: { opacity: 0, scale: 0.97, y: 10, transition: { duration: 0.2, ease: EASE_OUT_EXPO } },
+          initial: { opacity: 0, y: 18, scale: 0.96, clipPath: "inset(78% 0% 0% 62% round 28px)" },
+          animate: { opacity: 1, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0% round 26px)" },
+          exit: {
+            opacity: 0,
+            y: 12,
+            scale: 0.97,
+            clipPath: "inset(70% 0% 0% 55% round 28px)",
+            transition: { duration: 0.28, ease: EASE_OUT_EXPO },
+          },
         }
       : {
           initial: { y: "100%" },
@@ -243,36 +252,54 @@ export function KaiPanel({ desktop, onClose }: KaiPanelProps) {
       className={cn(
         "no-print fixed z-[70] flex flex-col overflow-hidden text-foreground",
         desktop
-          ? "glass bottom-[5.75rem] right-6 h-[min(680px,80vh,calc(100dvh-7.5rem))] w-[420px] rounded-2xl bg-background/85 shadow-2xl shadow-black/35"
+          ? "bottom-[5.75rem] right-6 h-[min(700px,82vh,calc(100dvh-7.5rem))] w-[440px] rounded-[1.6rem] border border-hairline bg-background/80 shadow-[0_50px_120px_-30px_rgb(0_0_0/0.75),0_0_0_1px_color-mix(in_oklab,var(--foreground)_4%,transparent)] backdrop-blur-2xl backdrop-saturate-150"
           : "inset-0 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl",
       )}
     >
-      {/* Identity wash + signal hairline: the only accent glow in the panel. */}
+      {/* Frosted body light + grain-free scanlines: the only accent wash in the panel. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_55%_at_100%_0%,color-mix(in_oklab,var(--signal)_11%,transparent),transparent_62%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_50%_at_100%_100%,color-mix(in_oklab,var(--signal)_9%,transparent),transparent_60%)]"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-signal/70 to-transparent"
+        className="pointer-events-none absolute inset-0 opacity-40 [background-image:repeating-linear-gradient(to_bottom,color-mix(in_oklab,var(--foreground)_3%,transparent)_0_1px,transparent_1px_4px)]"
       />
 
-      {/* Header */}
-      <header className="relative flex items-start gap-3 border-b border-hairline px-4 pt-4 pb-3.5 sm:px-5">
+      {/* Header: brushed metal */}
+      <header className="mat-brushed relative flex items-start gap-3 rounded-none border-0 border-b border-hairline px-4 pt-4 pb-3.5 sm:px-5">
         <span
           aria-hidden
-          className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full border border-signal/30 bg-signal/[0.07] text-signal"
+          className="pointer-events-none absolute inset-x-8 bottom-0 h-px bg-linear-to-r from-transparent via-signal/60 to-transparent"
+        />
+        <span
+          aria-hidden
+          className="relative mt-0.5 grid size-11 shrink-0 place-items-center rounded-2xl border border-signal/35 bg-background/60 text-signal shadow-[0_0_28px_-6px_color-mix(in_oklab,var(--signal)_70%,transparent)]"
         >
-          <KaiMark className="size-[1.15rem]" />
+          <KaiMark className="size-[1.2rem]" />
+          {isStreaming ? (
+            <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-[var(--charcoal)] bg-signal motion-safe:animate-pulse-soft" />
+          ) : null}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-            <h2 id="kai-title" className="display text-[1.85rem] leading-none text-foreground">
+            <h2 id="kai-title" className="display-grotesk text-[1.45rem] leading-none tracking-[-0.02em] text-metal">
               {kaiCopy.name}
             </h2>
             <p id="kai-subtitle" className="label-mono text-[0.6rem]">
               {kaiCopy.longName}
             </p>
+            {isStreaming ? (
+              <span aria-hidden className="ml-auto flex h-3 items-end gap-[2px]">
+                {[0, 1, 2, 3].map((i) => (
+                  <span
+                    key={i}
+                    className="w-[2px] rounded-full bg-signal motion-safe:animate-pulse-soft"
+                    style={{ height: `${40 + ((i * 37) % 60)}%`, animationDelay: `${i * 0.15}s` }}
+                  />
+                ))}
+              </span>
+            ) : null}
           </div>
           <div className="mt-2 min-h-[1.375rem]">
             {latestAnswer?.mode ? (
@@ -328,11 +355,17 @@ export function KaiPanel({ desktop, onClose }: KaiPanelProps) {
       <div
         ref={scrollRef}
         onScroll={onScroll}
+        data-lenis-prevent
         className="relative flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-5 [scrollbar-width:thin]"
       >
         {messages.length === 0 ? (
           <div className="flex flex-col gap-7">
-            <p className="text-[0.98rem] leading-relaxed text-foreground/90">{kaiCopy.greeting}</p>
+            <div className="relative border-l border-signal/40 pl-4">
+              <p aria-hidden className="mb-2 font-mono text-[0.6rem] tracking-[0.18em] text-signal uppercase">
+                kai › ready
+              </p>
+              <p className="text-[0.98rem] leading-relaxed text-foreground/90">{kaiCopy.greeting}</p>
+            </div>
             {starters.project ? (
               <SuggestionChips
                 id="kai-project-suggestions"
@@ -347,6 +380,29 @@ export function KaiPanel({ desktop, onClose }: KaiPanelProps) {
               items={starters.general}
               onPick={ask}
             />
+            <nav aria-labelledby="kai-case-studies">
+              <p id="kai-case-studies" className="mb-2.5 font-mono text-[0.6rem] tracking-[0.18em] text-muted-foreground uppercase">
+                Or open a case study
+              </p>
+              <ul className="grid grid-cols-2 gap-1.5">
+                {featuredProjects.map((project) => (
+                  <li key={project.slug} className="min-w-0">
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      onClick={onNavigate}
+                      className="group/proj flex min-h-10 items-center gap-2 rounded-xl border border-hairline bg-background/30 px-3 py-2 text-[0.8rem] text-ink-soft transition-colors hover:border-foreground/30 hover:text-foreground"
+                    >
+                      <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: project.accent }} />
+                      <span className="truncate">{project.title}</span>
+                      <ArrowUpRight
+                        aria-hidden
+                        className="ml-auto size-3 shrink-0 opacity-40 transition-opacity group-hover/proj:opacity-100"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         ) : (
           <>
@@ -369,11 +425,11 @@ export function KaiPanel({ desktop, onClose }: KaiPanelProps) {
       </div>
 
       {/* Composer */}
-      <form onSubmit={onSubmit} className="relative border-t border-hairline px-3 pt-3 pb-3 sm:px-4">
+      <form onSubmit={onSubmit} className="relative border-t border-hairline bg-surface/40 px-3 pt-3 pb-3 sm:px-4">
         <div
           className={cn(
-            "flex items-end gap-2 rounded-2xl border border-hairline bg-surface/70 p-1.5 pl-4 transition-[border-color,box-shadow]",
-            "focus-within:border-signal/55 focus-within:ring-2 focus-within:ring-signal/15",
+            "flex items-end gap-2 rounded-2xl border border-hairline bg-background/70 p-1.5 pl-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] transition-[border-color,box-shadow]",
+            "focus-within:border-signal/55 focus-within:ring-2 focus-within:ring-signal/15 focus-within:shadow-[0_0_30px_-10px_color-mix(in_oklab,var(--signal)_60%,transparent)]",
           )}
         >
           <label htmlFor={KAI_INPUT_ID} className="sr-only">

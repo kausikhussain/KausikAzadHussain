@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Project cover generator</title>
+<!-- Original procedural cover artwork, one composition per project. Render: node scripts/assets/render-art.mjs cover-<slug> -->
+<script src="lib.js"></script>
+<script src="terrain.js"></script>
+</head>
+<body>
+<script>
+const { V, P } = K;
+const COVERS = {};
+
+function base(W, H, o = {}) {
+  const c = K.stage(W, H);
+  const ctx = c.getContext("2d");
+  const em = K.canvas(W, H).getContext("2d");
+  K.background(ctx, o.top || "#03050a", o.bottom || "#05080f", [0.55, o.mid || "#081020"]);
+  return { ctx, em, px: W / 2400 };
+}
+function end(ctx, em, o = {}) {
+  K.bloom(ctx, em.canvas, o.bloom || [[0.25, 3, 0.6], [0.125, 5, 0.5], [0.0625, 7, 0.45], [0.03125, 6, 0.4]]);
+  K.finish(ctx, { grain: 3, vignette: 0.6, ...(o.finish || {}) });
+}
+/** Catmull-Rom through 2D/3D points, n samples per span. */
+function spline(pts, n = 24) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let s = 0; s < n; s++) {
+      const t = s / n, t2 = t * t, t3 = t2 * t;
+      out.push(p1.map((_, k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)));
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+function circle3(c, r, n = 96, y = 0, sx = 1, sz = 1) {
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * K.TAU;
+    out.push([c[0] + Math.cos(a) * r * sx, y, c[1] + Math.sin(a) * r * sz]);
+  }
+  return out;
+}
+
+/* ============================================================ CrowdShield */
+COVERS.crowdshield = (W, H) => {
+  const { ctx, em, px } = base(W, H, { mid: "#0c0b14", bottom: "#07060b" });
+  const cam = K.camera({ pos: [1.4, 6.4, 9.6], target: [0.3, 0, -0.7], fov: 38, W, H, shift: [0, 0.03] });
+  const N = K.noise(31);
+  const blobs = [[-1.7, 0.4, 1.15, 1.0], [1.15, -0.4, 0.85, 1.3], [2.7, 1.25, 0.7, 0.75], [-2.9, -1.1, 0.8, 0.65], [0.1, 1.7, 0.6, 0.55]];
+  const dens = (x, z) => {
+    let d = 0;
+    for (const [bx, bz, r, a] of blobs) d += a * Math.exp(-((x - bx) ** 2 + (z - bz) ** 2) / (r * r));
+    return d;
+  };
+  const field = (x, z) => {
+    const e = Math.sqrt((x / 4.7) ** 2 + (z / 2.9) ** 2);
+    let d = dens(x, z);
+    d += 0.32 * Math.exp(-((e - 1.0) ** 2) / 0.006) + 0.16 * Math.exp(-((e - 1.12) ** 2) / 0.004);
+    d += 0.1 * N.fbm(x * 0.7, z * 0.7, 4) + 0.05;
+    return d * 1.05 * K.smooth(1.75, 1.25, e);
+  };
+  const ramp = [[0, "#0b1020"], [0.1, "#21142a"], [0.32, "#8a3a2c"], [0.6, "#ff9a5c"], [0.95, "#ffd9b5"], [1.3, "#ffffff"]];
+  // warm key glow on the hotspot + cool fog
+  const hot = cam.project([1.15, 1.2, -0.4]);
+  K.radial(ctx, hot.x, hot.y, W * 0.38, [[0, "#ff9a5c", 0.14], [0.4, "#7a2f22", 0.08], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 5, color: "#151526", alpha: 0.5, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.8, blur: 10, mask: (u, v) => K.smooth(0.55, 0.0, v) });
+  K.terrain(ctx, cam, {
+    field, color: (h) => K.ramp(ramp, h), xr: [-9, 9], zr: [-7, 5.5], rows: 175, cols: 360, contour: 7, lineW: 1.1,
+    fill: "#06060b", fillA: 0.9, fogNear: 8, fogFar: 19, fogMax: 0.85, fogColor: "#141322", em, emAbove: 0.62,
+  });
+  // flow lines: away from density, toward the nearest gate
+  const gates = [0.32, 1.95, 3.35, 4.85].map((a) => [5.15 * Math.cos(a), 3.2 * Math.sin(a)]);
+  const r = K.rng(77);
+  for (let s = 0; s < 190; s++) {
+    let x = K.lerp(-4.2, 4.2, r()), z = K.lerp(-2.5, 2.5, r());
+    if ((x / 4.5) ** 2 + (z / 2.7) ** 2 > 0.95) continue;
+    const pts = [[x, z]];
+    for (let k = 0; k < 70; k++) {
+      const e = 0.02;
+      const gx = (dens(x + e, z) - dens(x - e, z)) / (2 * e);
+      const gz = (dens(x, z + e) - dens(x, z - e)) / (2 * e);
+      let best = gates[0], bd = 1e9;
+      for (const g of gates) { const d = (g[0] - x) ** 2 + (g[1] - z) ** 2; if (d < bd) { bd = d; best = g; } }
+      const tx = (best[0] - x) / Math.sqrt(bd), tz = (best[1] - z) / Math.sqrt(bd);
+      let vx = -gx * 0.9 + tx * 0.7, vz = -gz * 0.9 + tz * 0.7;
+      const l = Math.hypot(vx, vz) || 1;
+      x += (vx / l) * 0.07; z += (vz / l) * 0.07;
+      pts.push([x, z]);
+      if (bd < 0.05) break;
+    }
+    const sp = K.drape(cam, field, pts, 0.04);
+    K.glow([ctx], sp, { color: "#ffcf9e", width: 0.9 * px, a: 0.32, layers: [[3, 0.08], [1, 0.55]], coreMix: 0.2 });
+    const head = sp[Math.min(sp.length - 1, 8 + ((r() * 40) | 0))];
+    if (head) K.dot([ctx, em], head.x, head.y, 4 * px, "#ffd2a8", 0.55);
+  }
+  // hotspot warning rings
+  for (let k = 1; k <= 5; k++) {
+    const ring = K.drape(cam, field, circle3([1.15, -0.4], 0.32 * k, 120).map((p) => [p[0], p[2]]), 0.05);
+    K.glow([ctx, em], ring, { color: P.amber, width: 1.4 * px, a: 0.55 / k, layers: [[4, 0.1], [1, 0.8]] });
+  }
+  // evacuation route: skirts the crowd, out through the east gate
+  const route = spline([[-1.5, 0.15], [-1.05, -1.25], [0.15, -2.05], [1.9, -2.05], [3.4, -1.25], [4.35, 0.2], [gates[0][0], gates[0][1]]], 30);
+  const rp = K.drape(cam, field, route, 0.08);
+  K.glow([ctx, em], rp, { color: "#7fe9ff", width: 3.2 * px, a: 1, layers: [[9, 0.07], [3.5, 0.25], [1.3, 0.95]], coreMix: 0.6 });
+  for (let i = 6; i < rp.length; i += 9) K.dot([ctx, em], rp[i].x, rp[i].y, 7 * px, "#bff6ff", 0.75);
+  // gates; the chosen exit glows
+  gates.forEach((g, i) => {
+    const b = cam.project([g[0], field(g[0], g[1]), g[1]]);
+    const t = cam.project([g[0], field(g[0], g[1]) + (i ? 0.5 : 1.8), g[1]]);
+    const gr = ctx.createLinearGradient(b.x, b.y, t.x, t.y);
+    const col = i ? "#ffe3c8" : "#9ff2ff";
+    gr.addColorStop(0, K.rgba(col, i ? 0.5 : 0.9));
+    gr.addColorStop(1, K.rgba(col, 0));
+    for (const c of [ctx, em]) {
+      c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = gr; c.lineWidth = (i ? 3 : 6) * px; c.lineCap = "round"; K.line(c, b, t); c.restore();
+    }
+    K.dot([ctx, em], b.x, b.y, (i ? 14 : 30) * px, col, i ? 0.6 : 1);
+  });
+  K.motes(ctx, { n: 300, seed: 9, color: "#ffd8b8", alpha: 0.35, bokeh: 0.05, region: (u, v) => v < 0.6 });
+  end(ctx, em, { finish: { cx: 0.52, highTint: [0.03, 0.005, -0.03], vignette: 0.62 } });
+};
+
+/* ============================================================ JanSehat */
+COVERS.jansehat = (W, H) => {
+  const G = "#3ddc97";
+  const { ctx, em, px } = base(W, H, { mid: "#06131a", bottom: "#040a0d" });
+  const cam = K.camera({ pos: [0, 3.7, 10.5], target: [0, 0.7, -0.5], fov: 37, W, H });
+  const N = K.noise(44);
+  const hgt = (x, z) => 0.28 * N.fbm(x * 0.25, z * 0.25, 4) - 0.1;
+  K.radial(ctx, W * 0.52, H * 0.48, W * 0.5, [[0, "#1d6b5a", 0.16], [0.5, "#0c2f33", 0.08], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 8, color: "#0d2228", alpha: 0.45, lo: -0.5, hi: 0.8, scale: 1.1, stretch: 1.6, blur: 12 });
+  // map mesh: villages linked to nearest neighbours
+  // horizon glow behind the trace
+  K.radial(ctx, W * 0.5, H * 0.47, W * 0.42, [[0, "#2fae84", 0.12], [0.45, "#0f4a44", 0.07], [1, P.bg, 0]]);
+  const r = K.rng(12);
+  const pts = [];
+  const towns = [];
+  for (let t = 0; t < 10; t++) towns.push([K.lerp(-10, 10, r()), K.lerp(-9, 3.5, r())]);
+  for (let i = 0; i < 950; i++) {
+    let x, z;
+    if (r() < 0.55) { const t = towns[(r() * towns.length) | 0]; x = t[0] + K.gauss(r) * 1.1; z = t[1] + K.gauss(r) * 0.9; }
+    else { x = K.lerp(-12, 12, r()); z = K.lerp(-11, 4.8, r()); }
+    pts.push([x, hgt(x, z), z]);
+  }
+  const fogAt = (z) => K.smooth(6, 20, z);
+  ctx.save();
+  for (let i = 0; i < pts.length; i++) {
+    const d = pts.map((q, j) => [j, (q[0] - pts[i][0]) ** 2 + (q[2] - pts[i][2]) ** 2]).sort((a, b) => a[1] - b[1]).slice(1, 4);
+    for (const [j] of d) {
+      if (j < i) continue;
+      const seg = cam.segment(pts[i], pts[j]);
+      if (!seg) continue;
+      const f = fogAt((seg[0].z + seg[1].z) / 2);
+      ctx.strokeStyle = K.rgba(K.mix("#2b6e66", "#0e2228", f), 0.55 * (1 - f * 0.8));
+      ctx.lineWidth = Math.max(0.7, 1.1 * px);
+      K.line(ctx, seg[0], seg[1]);
+    }
+  }
+  ctx.restore();
+  pts.forEach((p, i) => {
+    const q = cam.project(p);
+    if (!q) return;
+    const f = fogAt(q.z);
+    const clinic = i % 37 === 0;
+    K.dot(clinic ? [ctx, em] : [ctx], q.x, q.y, (clinic ? 16 : 4) * px * Math.min(1.5, q.s / 120), clinic ? G : "#8fd9c8", (clinic ? 0.9 : 0.35) * (1 - f));
+    if (clinic) {
+      const ring = circle3([p[0], p[2]], 0.55, 64, p[1] + 0.01).map((c) => cam.project(c)).filter(Boolean);
+      K.glow([ctx], ring, { color: G, width: 1 * px, a: 0.35 * (1 - f), layers: [[1, 0.7]] });
+    }
+  });
+  // ECG waveform drawn like a monitor sweep
+  const ecg = (u) => {
+    const f = ((u % 1) + 1) % 1;
+    const g = (m, s, a) => a * Math.exp(-((f - m) ** 2) / (2 * s * s));
+    return g(0.16, 0.035, 0.12) + g(0.31, 0.01, -0.1) + g(0.345, 0.011, 1.0) + g(0.38, 0.012, -0.28) + g(0.6, 0.06, 0.22);
+  };
+  const headX = 4.2;
+  const trace = [];
+  for (let i = 0; i <= 2000; i++) {
+    const x = K.lerp(-10, 10, i / 2000);
+    trace.push([x, 1.05 + ecg((x + 10) / 3.4) * 1.05, -0.4]);
+  }
+  const proj = trace.map((p) => cam.project(p));
+  const refl = K.canvas(W, H).getContext("2d");
+  for (let i = 0; i < 2000; i += 20) {
+    const x = trace[i][0];
+    const behind = headX - x;
+    let a;
+    if (behind >= 0) a = K.smooth(13, 0, behind) * 0.85 + 0.15;
+    else if (behind > -0.9) a = 0;
+    else a = 0.16 * K.smooth(-6, -0.9, behind);
+    a *= K.smooth(-10, -7.5, x) * K.smooth(10, 8, x);
+    if (a < 0.01) continue;
+    const part = proj.slice(i, i + 21).filter(Boolean);
+    K.glow([ctx, em], part, { color: G, width: 2.4 * px, a, layers: [[10, 0.04], [4, 0.13], [1.6, 0.5], [0.7, 1]], coreMix: 0.5 });
+    const rpart = trace.slice(i, i + 21).map((p) => cam.project([p[0], -p[1] * 0.6 - 0.2, p[2]])).filter(Boolean);
+    K.glow([refl], rpart, { color: G, width: 2.4 * px, a: a * 0.5, layers: [[5, 0.1], [1.5, 0.6]] });
+  }
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.filter = `blur(${6 * px}px)`; ctx.globalAlpha = 0.5; ctx.drawImage(refl.canvas, 0, 0); ctx.restore();
+  // drop lines at R peaks + head
+  for (let k = 0; k < 6; k++) {
+    const x = -10 + 3.4 * (k + 0.345);
+    if (x > headX) continue;
+    const top = cam.project([x, 1.05 + 1.05, -0.4]);
+    const bot = cam.project([x, hgt(x, -0.4), -0.4]);
+    const gr = ctx.createLinearGradient(top.x, top.y, bot.x, bot.y);
+    gr.addColorStop(0, K.rgba(G, 0.0)); gr.addColorStop(0.3, K.rgba(G, 0.25)); gr.addColorStop(1, K.rgba(G, 0.05));
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = gr; ctx.lineWidth = 1.2 * px; K.line(ctx, top, bot); ctx.restore();
+    K.dot([ctx, em], bot.x, bot.y, 22 * px, G, 0.5);
+  }
+  const hp = cam.project([headX, 1.05 + ecg((headX + 10) / 3.4) * 1.05, -0.4]);
+  K.dot([ctx, em], hp.x, hp.y, 40 * px, G, 1);
+  K.motes(ctx, { n: 260, seed: 3, color: "#b8ffe0", alpha: 0.3, bokeh: 0.06 });
+  end(ctx, em, { finish: { cx: 0.5, shadowTint: [0, 0.015, 0.02], highTint: [-0.01, 0.01, 0], vignette: 0.62 } });
+};
+
+/* ============================================================ Victus */
+COVERS.victus = (W, H) => {
+  const C = P.cyan;
+  const { ctx, em, px } = base(W, H, { mid: "#071226" });
+  const cam = K.camera({ pos: [0.4, 3.4, 11.2], target: [0.8, -0.7, -0.5], fov: 41, W, H });
+  const r = K.rng(7);
+  K.radial(ctx, W * 0.55, H * 0.5, W * 0.55, [[0, "#1a3a7a", 0.2], [0.5, "#0b1a3d", 0.1], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 2, color: "#0d1b33", alpha: 0.5, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.5, blur: 12, lights: [{ x: 0.6, y: 0.45, r: 0.4, color: "#244a8f", k: 0.6 }] });
+  K.floorGrid(ctx, cam, { y: -3.0, a: 0.1, step: 0.7, zFade: [7, 24], color: "#7fb4ff" });
+  const centers = [[-4.8, 0.9, -1.5], [-2.0, -1.0, 1.2], [0.6, 1.4, -2.6], [2.6, -0.6, 0.6], [5.2, 0.8, -1.2], [1.0, -2.0, -4.5], [-1.8, 2.0, -5.5], [6.8, -1.4, -4]];
+  const nodes = [];
+  const clusters = centers.map((c, ci) => {
+    const hub = { p: c, hub: true, ci };
+    nodes.push(hub);
+    const list = [hub];
+    const n = 14 + ((r() * 12) | 0);
+    for (let i = 0; i < n; i++) {
+      const p = V.add(c, [K.gauss(r) * 0.9, K.gauss(r) * 0.7, K.gauss(r) * 0.9]);
+      const nd = { p, ci };
+      nodes.push(nd); list.push(nd);
+    }
+    return list;
+  });
+  const edges = [];
+  for (const list of clusters) {
+    for (const a of list) {
+      if (a.hub) continue;
+      edges.push([a, list[0], 0]);
+      const near = list.filter((b) => b !== a).map((b) => [b, V.len(V.sub(a.p, b.p))]).sort((x, y) => x[1] - y[1]).slice(0, 2);
+      for (const [b] of near) edges.push([a, b, 0]);
+    }
+  }
+  const links = [[0, 1], [1, 3], [3, 4], [0, 2], [2, 3], [1, 5], [5, 3], [2, 6], [6, 0], [4, 7], [5, 7], [2, 4]];
+  for (const [i, j] of links) edges.push([clusters[i][0], clusters[j][0], 1]);
+  const fogAt = (z) => K.smooth(9, 22, z);
+  const focus = 11.5;
+  const prims = [];
+  for (const [a, b, long] of edges) {
+    const mid = V.add(V.mul(V.add(a.p, b.p), 0.5), long ? [0, 0.9, 0] : [0, 0, 0]);
+    const S = long ? 40 : 6;
+    const pts = [];
+    for (let k = 0; k <= S; k++) {
+      const t = k / S;
+      const q = V.add(V.mul(a.p, (1 - t) * (1 - t)), V.add(V.mul(mid, 2 * t * (1 - t)), V.mul(b.p, t * t)));
+      pts.push(cam.project(q));
+    }
+    const ok = pts.filter(Boolean);
+    if (ok.length < 2) continue;
+    const z = ok[(ok.length / 2) | 0].z;
+    prims.push({ z, draw: () => {
+      const f = fogAt(z);
+      K.glow([ctx], ok, { color: long ? "#3f7dff" : "#2a64c8", width: (long ? 1.4 : 1) * px, a: (long ? 0.55 : 0.4) * (1 - f), layers: [[3, 0.12], [1, 0.7]], coreMix: 0.15 });
+      const packets = long ? 3 : r() < 0.35 ? 1 : 0;
+      for (let k = 0; k < packets; k++) {
+        const t0 = r() * 0.8;
+        const i0 = Math.floor(t0 * (ok.length - 1));
+        const i1 = Math.min(ok.length - 1, i0 + Math.max(2, Math.round(ok.length * 0.18)));
+        const seg = ok.slice(i0, i1 + 1);
+        const col = r() < 0.08 ? P.amber : C;
+        K.glow([ctx, em], seg, { color: col, width: 2 * px, a: 0.9 * (1 - f), layers: [[5, 0.1], [2, 0.35], [0.8, 1]] });
+        const hd = seg[seg.length - 1];
+        K.dot([ctx, em], hd.x, hd.y, 9 * px, col, 0.9 * (1 - f));
+      }
+    } });
+  }
+  for (const nd of nodes) {
+    const q = cam.project(nd.p);
+    if (!q) continue;
+    prims.push({ z: q.z - 0.001, draw: () => {
+      const f = fogAt(q.z);
+      const blur = Math.min(1, Math.abs(q.z - focus) / 7);
+      const s = (nd.hub ? 0.13 : 0.05) * q.s;
+      if (blur > 0.45 && !nd.hub) {
+        K.radial(ctx, q.x, q.y, s * 4 + 10 * px * blur, [[0, "#9fdcff", 0.16 * (1 - f)], [0.6, "#4c8cff", 0.06], [1, "#000000", 0]]);
+        return;
+      }
+      // little compute cube
+      const cube = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]]
+        .map((v) => cam.project(V.add(nd.p, V.mul(V.rotX(V.rotY(v, 0.6 + nd.ci), 0.5), nd.hub ? 0.16 : 0.06))));
+      if (cube.some((v) => !v)) return;
+      const faces = [[[3, 2, 6, 7], 0.55], [[4, 5, 6, 7], 0.3], [[1, 2, 6, 5], 0.2], [[0, 3, 7, 4], 0.2], [[0, 1, 2, 3], 0.3]];
+      for (const [fi, l] of faces) {
+        ctx.fillStyle = K.rgba(K.mix(K.mix("#1d2a40", "#bfe8ff", l), "#0d1b33", f), 0.9);
+        K.poly(ctx, fi.map((k) => cube[k])); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = K.rgba(C, (0.25 + l * 0.6) * (1 - f)); ctx.lineWidth = 0.8 * px; ctx.stroke();
+      }
+      K.dot(nd.hub ? [ctx, em] : [ctx], q.x, q.y, s * (nd.hub ? 3.2 : 2.2), C, (nd.hub ? 0.55 : 0.25) * (1 - f));
+      if (nd.hub) {
+        for (const c of [ctx, em]) {
+          c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = K.rgba(C, 0.35 * (1 - f)); c.lineWidth = 1.2 * px;
+          c.beginPath(); c.arc(q.x, q.y, s * 3.2, 0, K.TAU); c.stroke(); c.restore();
+        }
+      }
+    } });
+  }
+  prims.sort((a, b) => b.z - a.z).forEach((p) => p.draw());
+  K.motes(ctx, { n: 360, seed: 5, color: "#bfe6ff", alpha: 0.35, bokeh: 0.06 });
+  end(ctx, em, { finish: { cx: 0.55, vignette: 0.6 } });
+};
+
+/* ============================================================ DI-UGMT */
+COVERS["di-ugmt"] = (W, H) => {
+  const VI = "#a99bff";
+  const { ctx, em, px } = base(W, H, { mid: "#0b0a1f", bottom: "#06050e" });
+  const cam = K.camera({ pos: [-1.6, 7.8, 8.2], target: [0.5, 0, -0.4], fov: 40, W, H, shift: [0.02, 0.02] });
+  K.radial(ctx, W * 0.5, H * 0.5, W * 0.55, [[0, "#3a2f8a", 0.16], [0.5, "#15123a", 0.08], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 14, color: "#14123a", alpha: 0.4, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.5, blur: 12, mask: (u, v) => K.smooth(0.6, 0.0, v) });
+  const aps = [[-3.6, -1.7, 1.0], [1.6, 1.9, 0.85], [4.2, -2.0, 0.75]];
+  const walls = [
+    [[-6.2, -3.8], [6.2, -3.8]], [[6.2, -3.8], [6.2, 3.8]], [[6.2, 3.8], [-6.2, 3.8]], [[-6.2, 3.8], [-6.2, -3.8]],
+    [[-2.1, -3.8], [-2.1, -0.6]], [[-2.1, 0.5], [-2.1, 3.8]], [[-6.2, 0.4], [-4.4, 0.4]], [[-3.3, 0.4], [-2.1, 0.4]],
+    [[-2.1, 0.4], [-0.4, 0.4]], [[0.6, 0.4], [2.6, 0.4]], [[2.6, 0.4], [2.6, 3.8]], [[1.0, -3.8], [1.0, -1.9]],
+    [[1.0, -1.2], [6.2, -1.2]], [[3.8, -1.2], [3.8, -3.8]], [[4.3, 0.4], [6.2, 0.4]], [[2.6, 0.4], [3.4, 0.4]],
+  ];
+  // heat field (log-distance path loss + standing-wave ripple)
+  const heat = (x, z) => {
+    let m = 0;
+    for (const [ax, az, p] of aps) {
+      const d = Math.hypot(x - ax, z - az);
+      const v = p * (1 - Math.log10(1 + d * 2.2) / 1.25) * (0.86 + 0.14 * Math.cos(d * 10));
+      m = Math.max(m, v);
+    }
+    return K.clamp(m);
+  };
+  const ramp = [[0, "#070816"], [0.25, "#1d1747"], [0.5, "#4d3fb0"], [0.75, VI], [0.95, "#efeaff"], [1, "#ffffff"]];
+  const step = 0.08;
+  const hl = K.canvas(W, H).getContext("2d");
+  for (let x = -6.2; x < 6.2; x += step) {
+    for (let z = -3.8; z < 3.8; z += step) {
+      const q = [[x, 0, z], [x + step, 0, z], [x + step, 0, z + step], [x, 0, z + step]].map((p) => cam.project(p));
+      if (q.some((p) => !p)) continue;
+      const h = heat(x + step / 2, z + step / 2);
+      hl.fillStyle = K.rgba(K.ramp(ramp, h), 0.15 + h * 0.55);
+      hl.strokeStyle = hl.fillStyle; hl.lineWidth = 1.5;
+      K.poly(hl, q); hl.closePath(); hl.fill(); hl.stroke();
+    }
+  }
+  ctx.save(); ctx.filter = `blur(${3 * px}px)`; ctx.drawImage(hl.canvas, 0, 0); ctx.restore();
+  // hairline grid
+  ctx.save(); ctx.lineWidth = 0.8 * px;
+  for (let x = -6; x <= 6.01; x += 0.5) { ctx.strokeStyle = K.rgba(P.silver, 0.07); K.line(ctx, cam.project([x, 0.005, -3.8]), cam.project([x, 0.005, 3.8])); }
+  for (let z = -3.5; z <= 3.51; z += 0.5) { ctx.strokeStyle = K.rgba(P.silver, 0.07); K.line(ctx, cam.project([-6.2, 0.005, z]), cam.project([6.2, 0.005, z])); }
+  ctx.restore();
+  // RSSI rings
+  aps.forEach(([ax, az, p], ai) => {
+    for (let k = 1; k <= 12; k++) {
+      const ring = circle3([ax, az], 0.36 * k, 140, 0.02).filter((c) => Math.abs(c[0]) < 6.2 && Math.abs(c[2]) < 3.8);
+      const pr = ring.map((c) => cam.project(c)).filter(Boolean);
+      const a = p * 0.75 * Math.pow(0.8, k);
+      for (let i = 0; i < pr.length - 1; i++) {
+        if (Math.hypot(pr[i].x - pr[i + 1].x, pr[i].y - pr[i + 1].y) > 60 * px) continue;
+        K.glow(k < 4 ? [ctx, em] : [ctx], [pr[i], pr[i + 1]], { color: ai === 1 ? "#8fd8ff" : VI, width: 1.5 * px, a, layers: [[4, 0.12], [1, 0.85]] });
+      }
+    }
+  });
+  // walls: frosted extrusions with lit top edges
+  for (const [a, b] of walls) {
+    const q = [[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], 0.32, b[1]], [a[0], 0.32, a[1]]].map((p) => cam.project(p));
+    ctx.fillStyle = K.rgba("#cfc8ff", 0.07);
+    K.poly(ctx, q); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = K.rgba("#efeaff", 0.55); ctx.lineWidth = 1.3 * px; K.line(ctx, q[3], q[2]);
+    ctx.strokeStyle = K.rgba("#efeaff", 0.18); ctx.lineWidth = 1 * px; K.line(ctx, q[0], q[1]);
+  }
+  // survey sample points
+  const r = K.rng(3);
+  for (let x = -5.6; x < 6; x += 0.8) for (let z = -3.3; z < 3.6; z += 0.8) {
+    if (r() < 0.45) continue;
+    const q = cam.project([x + 0.2, 0.03, z + 0.2]);
+    K.dot([ctx], q.x, q.y, 5 * px, "#d8ecff", 0.45);
+  }
+  // access points: beams + nodes
+  aps.forEach(([ax, az], ai) => {
+    const b = cam.project([ax, 0, az]), t = cam.project([ax, 1.4, az]);
+    const gr = ctx.createLinearGradient(b.x, b.y, t.x, t.y);
+    const col = ai === 1 ? "#a6e3ff" : "#d9d2ff";
+    gr.addColorStop(0, K.rgba(col, 0.9)); gr.addColorStop(1, K.rgba(col, 0));
+    for (const c of [ctx, em]) { c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = gr; c.lineWidth = 4 * px; c.lineCap = "round"; K.line(c, b, t); c.restore(); }
+    const m = cam.project([ax, 0.55, az]);
+    K.dot([ctx, em], m.x, m.y, 26 * px, col, 1);
+    K.dot([ctx, em], b.x, b.y, 40 * px, col, 0.5);
+  });
+  K.motes(ctx, { n: 220, seed: 4, color: "#e2dcff", alpha: 0.3, bokeh: 0.05 });
+  end(ctx, em, { finish: { cx: 0.5, shadowTint: [0.01, 0, 0.03], vignette: 0.62 } });
+};
+
+/* ============================================================ DevDocs AI */
+COVERS["devdocs-ai"] = (W, H) => {
+  const T = "#5eead4";
+  const { ctx, em, px } = base(W, H, { mid: "#05141a", bottom: "#04090c" });
+  const cam = K.camera({ pos: [0.6, 2.6, 11.5], target: [0.5, 0.1, 0], fov: 38, W, H });
+  const r = K.rng(21);
+  K.radial(ctx, W * 0.5, H * 0.5, W * 0.5, [[0, "#145c5a", 0.15], [0.5, "#0a2a30", 0.07], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 6, color: "#0b2027", alpha: 0.45, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.5, blur: 12 });
+  // document strata (left): stacked frosted sheets with abstract line bars (no glyphs)
+  const sheets = [];
+  for (let k = 0; k < 8; k++) {
+    const y = -1.9 + k * 0.48;
+    const ox = -4.1 + K.gauss(r) * 0.15, oz = K.gauss(r) * 0.15, rot = -0.35 + K.gauss(r) * 0.06;
+    const corner = (u, v) => { const p = V.rotY([u * 1.45, 0, v * 1.0], rot); return [p[0] + ox, y, p[2] + oz]; };
+    sheets.push({ y, corner, cited: [] });
+  }
+  const cites = [];
+  for (const s of sheets) {
+    const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => cam.project(s.corner(u, v)));
+    ctx.fillStyle = K.rgba("#0b1c22", 0.82); K.poly(ctx, q); ctx.closePath(); ctx.fill();
+    K.frost(ctx, q, null, { tint: T, tintA: 0.08, edge: "#d9fff6", edgeA: 0.45, irid: 0.15 });
+    for (let j = 0; j < 8; j++) {
+      const v = -0.8 + j * 0.22;
+      let u = -0.88;
+      while (u < 0.8) {
+        const len = 0.12 + r() * 0.42;
+        const u1 = Math.min(0.88, u + len);
+        const a = cam.project(s.corner(u, v)), b = cam.project(s.corner(u1, v));
+        const hit = r() < 0.04 && cites.length < 9;
+        ctx.save(); ctx.lineCap = "round";
+        ctx.strokeStyle = K.rgba(hit ? T : "#cfe9e4", hit ? 0.95 : 0.2); ctx.lineWidth = (hit ? 2.4 : 1.6) * px; K.line(ctx, a, b); ctx.restore();
+        if (hit) { K.glow([ctx, em], [a, b], { color: T, width: 2 * px, a: 0.9 }); cites.push(s.corner((u + u1) / 2, v)); }
+        u = u1 + 0.06;
+      }
+    }
+  }
+  // embedding cloud (centre)
+  const cc = [[0.2, 0.6, 0.2], [1.3, -0.5, -0.6], [-0.6, -0.7, 0.5], [0.9, 1.2, -1.2], [-0.2, 0.0, -1.5]];
+  const pts = [];
+  for (let i = 0; i < 5200; i++) {
+    const c = cc[(r() * cc.length) | 0];
+    const sp = r() < 0.25 ? 2.2 : 1.15;
+    pts.push(V.add(V.add(c, [0.4, 0, 0]), [K.gauss(r) * sp, K.gauss(r) * sp * 0.75, K.gauss(r) * sp]));
+  }
+  const proj = pts.map((p) => cam.project(p)).filter(Boolean).sort((a, b) => b.z - a.z);
+  for (const q of proj) {
+    const near = K.smooth(14, 9, q.z);
+    const col = r() < 0.75 ? T : r() < 0.6 ? "#8fd8ff" : P.ivory;
+    ctx.fillStyle = K.rgba(col, 0.25 + near * 0.5);
+    const s = Math.max(0.7, 0.012 * q.s);
+    ctx.beginPath(); ctx.arc(q.x, q.y, s, 0, K.TAU); ctx.fill();
+  }
+  // answer node (right)
+  const ans = [4.9, 0.35, 0.6];
+  const pa = cam.project(ans);
+  // citation threads: cited passage -> retrieved neighbour in the cloud -> answer
+  const retrieved = [];
+  cites.forEach((cpt, i) => {
+    const via = V.add(cc[i % cc.length], [K.gauss(r) * 0.5, K.gauss(r) * 0.4, K.gauss(r) * 0.4]);
+    retrieved.push(via);
+    const curve = [];
+    for (let k = 0; k <= 80; k++) {
+      const t = k / 80;
+      const p = t < 0.5
+        ? K.bez3(cpt, V.add(cpt, [1.4, 0.2, 0]), V.add(via, [-1.2, 0, 0]), via, t * 2)
+        : K.bez3(via, V.add(via, [1.2, 0, 0]), V.add(ans, [-1.6, 0, 0]), ans, (t - 0.5) * 2);
+      curve.push(cam.project(p));
+    }
+    K.glow([ctx, em], curve.filter(Boolean), { color: T, width: 1.5 * px, a: 0.75, layers: [[6, 0.05], [2.5, 0.2], [1, 0.85]] });
+    const pv = cam.project(via);
+    K.dot([ctx, em], pv.x, pv.y, 18 * px, T, 0.95);
+  });
+  for (let k = 1; k <= 4; k++) {
+    for (const c of [ctx, em]) { c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = K.rgba(T, 0.4 / k); c.lineWidth = 1.2 * px; c.beginPath(); c.arc(pa.x, pa.y, 26 * px * k, 0, K.TAU); c.stroke(); c.restore(); }
+  }
+  K.dot([ctx, em], pa.x, pa.y, 90 * px, T, 1);
+  K.motes(ctx, { n: 240, seed: 6, color: "#c8fff3", alpha: 0.3, bokeh: 0.05 });
+  end(ctx, em, { finish: { cx: 0.5, shadowTint: [0, 0.012, 0.02], vignette: 0.6 } });
+};
+
+/* ============================================================ TripSync */
+COVERS.tripsync = (W, H) => {
+  const GOLD = "#f5b84b";
+  const { ctx, em, px } = base(W, H, { mid: "#0c0d18" });
+  const cam = K.camera({ pos: [0, 2.6, 10], target: [0, 0.2, 0], fov: 40, W, H });
+  const C0 = [0, -10.4, -3], R = 9.4;
+  // atmosphere rim
+  const top = cam.project([0, C0[1] + R, C0[2]]);
+  K.radial(ctx, top.x, top.y + H * 0.15, W * 0.62, [[0, "#3a2c18", 0.0], [0.62, "#f5b84b", 0.08], [0.72, "#2f56ff", 0.06], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 17, color: "#141426", alpha: 0.4, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.6, blur: 12 });
+  // dotted planet (fibonacci sphere, front hemisphere only)
+  const n = 26000, ga = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2, rr = Math.sqrt(1 - y * y), th = ga * i;
+    const nrm = [Math.cos(th) * rr, y, Math.sin(th) * rr];
+    const p = V.add(C0, V.mul(nrm, R));
+    const v = V.norm(V.sub(cam.pos, p));
+    const facing = V.dot(nrm, v);
+    if (facing < 0.02) continue;
+    const q = cam.project(p);
+    if (!q || q.y < 0 || q.y > H || q.x < 0 || q.x > W) continue;
+    const rim = Math.pow(1 - facing, 3);
+    const land = K.smooth(0.05, 0.25, Math.sin(th * 3.1) * Math.cos(y * 9.0) + Math.sin(th * 1.3 + y * 4));
+    ctx.fillStyle = K.rgba(K.mix("#5d6f9a", GOLD, rim * 0.7), (0.12 + land * 0.35) * (0.4 + rim * 1.4) * K.smooth(0, 0.3, facing + 0.1));
+    ctx.fillRect(q.x, q.y, Math.max(1, 1.6 * px), Math.max(1, 1.6 * px));
+  }
+  // horizon line glow
+  const hz = [];
+  for (let a = -1.2; a <= 1.2; a += 0.01) hz.push(cam.project(V.add(C0, [Math.sin(a) * R, Math.cos(a) * R * 0.999, 0])));
+  K.glow([ctx, em], hz.filter(Boolean), { color: GOLD, width: 2 * px, a: 0.6, layers: [[14, 0.03], [5, 0.1], [1, 0.5]] });
+  // routes converging on one destination
+  const dest = V.add(C0, V.mul(V.norm([0.2, 0.93, 0.33]), R));
+  const origins = [[-0.62, 0.8, 0.5], [-0.3, 0.9, 0.62], [0.55, 0.85, 0.55], [0.75, 0.7, 0.35], [-0.75, 0.62, 0.25], [0.1, 0.8, 0.75]].map((d) => V.add(C0, V.mul(V.norm(d), R)));
+  origins.forEach((o, i) => {
+    const pts = [];
+    for (let k = 0; k <= 90; k++) {
+      const t = k / 90;
+      const dir = V.norm(V.lerp(V.sub(o, C0), V.sub(dest, C0), t));
+      pts.push(cam.project(V.add(C0, V.mul(dir, R + Math.sin(Math.PI * t) * (0.9 + i * 0.12)))));
+    }
+    const ok = pts.filter(Boolean);
+    K.glow([ctx, em], ok, { color: GOLD, width: 1.8 * px, a: 0.8, layers: [[7, 0.05], [3, 0.18], [1, 0.9]] });
+    const po = cam.project(o);
+    K.dot([ctx, em], po.x, po.y, 16 * px, GOLD, 0.8);
+    const tr = ok[Math.floor(ok.length * (0.45 + 0.08 * i))];
+    if (tr) K.dot([ctx, em], tr.x, tr.y, 12 * px, "#fff1d0", 0.9);
+  });
+  const pd = cam.project(dest), pdt = cam.project(V.add(dest, [0, 2.2, 0]));
+  const gr = ctx.createLinearGradient(pd.x, pd.y, pdt.x, pdt.y);
+  gr.addColorStop(0, K.rgba("#ffe3a8", 0.9)); gr.addColorStop(1, K.rgba(GOLD, 0));
+  for (const c of [ctx, em]) { c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = gr; c.lineWidth = 5 * px; K.line(c, pd, pdt); c.restore(); }
+  K.dot([ctx, em], pd.x, pd.y, 60 * px, GOLD, 1);
+  K.motes(ctx, { n: 260, seed: 2, color: "#ffe9c4", alpha: 0.3, bokeh: 0.05, region: (u, v) => v < 0.7 });
+  end(ctx, em, { finish: { highTint: [0.02, 0.005, -0.02] } });
+};
+
+/* ============================================================ Uber clone (RideFlow) */
+COVERS["uber-clone"] = (W, H) => {
+  const IV = "#e6e1d6";
+  const { ctx, em, px } = base(W, H, { mid: "#0a0d14" });
+  const cam = K.camera({ pos: [2.5, 7.2, 9.2], target: [0, 0, -1.6], fov: 42, W, H });
+  const r = K.rng(5);
+  K.fog(ctx, { seed: 23, color: "#121826", alpha: 0.45, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.6, blur: 12, mask: (u, v) => K.smooth(0.6, 0.0, v) });
+  const B = 1.15, S = 0.28;
+  const fogAt = (z) => K.smooth(7, 22, z);
+  // streets glow
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (let i = -12; i <= 12; i++) {
+    const x = i * (B + S) - S / 2;
+    for (const [a, b] of [[[x, 0, -18], [x, 0, 7]], [[-18, 0, x], [18, 0, x]]]) {
+      for (let s = 0; s < 30; s++) {
+        const seg = cam.segment(V.lerp(a, b, s / 30), V.lerp(a, b, (s + 1) / 30));
+        if (!seg) continue;
+        const f = fogAt((seg[0].z + seg[1].z) / 2);
+        ctx.strokeStyle = K.rgba("#8da2c8", 0.14 * (1 - f)); ctx.lineWidth = 1.2 * px; K.line(ctx, seg[0], seg[1]);
+      }
+    }
+  }
+  ctx.restore();
+  // buildings
+  const boxes = [];
+  for (let i = -12; i < 12; i++) for (let j = -13; j < 5; j++) {
+    const x0 = i * (B + S), z0 = j * (B + S);
+    const split = r() < 0.5;
+    const parts = split ? [[x0, z0, B / 2 - 0.04, B], [x0 + B / 2 + 0.04, z0, B / 2 - 0.04, B]] : [[x0, z0, B, B]];
+    for (const [x, z, w, d] of parts) {
+      const h = 0.08 + Math.pow(r(), 3) * 1.4 * K.smooth(9, 1, Math.hypot(x, z + 3) );
+      boxes.push({ x, z, w, d, h, lit: r() });
+    }
+  }
+  const items = boxes.map((b) => ({ b, z: cam.depth([b.x + b.w / 2, 0, b.z + b.d / 2]) })).sort((a, b) => b.z - a.z);
+  for (const { b, z } of items) {
+    const f = fogAt(z);
+    const c = (x, y, zz) => cam.project([x, y, zz]);
+    const top = [c(b.x, b.h, b.z), c(b.x + b.w, b.h, b.z), c(b.x + b.w, b.h, b.z + b.d), c(b.x, b.h, b.z + b.d)];
+    const front = [c(b.x, 0, b.z + b.d), c(b.x + b.w, 0, b.z + b.d), c(b.x + b.w, b.h, b.z + b.d), c(b.x, b.h, b.z + b.d)];
+    const side = [c(b.x + b.w, 0, b.z), c(b.x + b.w, 0, b.z + b.d), c(b.x + b.w, b.h, b.z + b.d), c(b.x + b.w, b.h, b.z)];
+    if ([...top, ...front, ...side].some((p) => !p)) continue;
+    for (const [poly, col] of [[side, "#0b0f17"], [front, "#0e131c"], [top, "#161c27"]]) {
+      ctx.fillStyle = K.rgba(K.mix(col, "#111a2a", f), 1); K.poly(ctx, poly); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = K.rgba(IV, 0.12 * (1 - f)); ctx.lineWidth = 0.8 * px; K.poly(ctx, top); ctx.closePath(); ctx.stroke();
+    if (b.h > 0.5 && b.lit > 0.4) {
+      for (let k = 0; k < 6; k++) {
+        const wy = b.h * (0.15 + 0.7 * r()), wx = b.x + b.w * r();
+        const q = c(wx, wy, b.z + b.d + 0.001);
+        if (q) { ctx.fillStyle = K.rgba(r() < 0.8 ? "#ffd9a6" : "#bfe6ff", 0.5 * (1 - f)); ctx.fillRect(q.x, q.y, 2 * px, 1.4 * px); }
+      }
+    }
+  }
+  // route along the streets
+  const st = (i) => i * (B + S) - S / 2;
+  const route = [[st(-5), 0.05, st(3)], [st(-5), 0.05, st(0)], [st(-2), 0.05, st(0)], [st(-2), 0.05, st(-3)], [st(2), 0.05, st(-3)], [st(2), 0.05, st(-6)], [st(5), 0.05, st(-6)], [st(5), 0.05, st(-9)]];
+  const dense = [];
+  for (let i = 0; i < route.length - 1; i++) for (let s = 0; s < 30; s++) dense.push(cam.project(V.lerp(route[i], route[i + 1], s / 30)));
+  dense.push(cam.project(route[route.length - 1]));
+  K.glow([ctx, em], dense.filter(Boolean), { color: IV, width: 3 * px, a: 1, layers: [[10, 0.06], [3.5, 0.25], [1.2, 1]], coreMix: 0.4 });
+  // driver approach (cyan)
+  const drv = [[st(-9), 0.05, st(3)], [st(-5), 0.05, st(3)]];
+  const dd = []; for (let s = 0; s <= 40; s++) if (s % 4 < 2) dd.push([cam.project(V.lerp(drv[0], drv[1], s / 40)), cam.project(V.lerp(drv[0], drv[1], (s + 1) / 40))]);
+  for (const seg of dd) K.glow([ctx, em], seg, { color: P.cyan, width: 2 * px, a: 0.9 });
+  const pick = cam.project(route[0]), drop = cam.project(route[route.length - 1]), car = cam.project(drv[0]);
+  K.dot([ctx, em], pick.x, pick.y, 40 * px, P.cyan, 1);
+  K.dot([ctx, em], car.x, car.y, 18 * px, "#bff0ff", 1);
+  for (let k = 1; k <= 3; k++) for (const c of [ctx, em]) { c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = K.rgba(P.cyan, 0.5 / k); c.lineWidth = 1.4 * px; c.beginPath(); c.ellipse(pick.x, pick.y, 22 * px * k, 11 * px * k, 0, 0, K.TAU); c.stroke(); c.restore(); }
+  const dt = cam.project(V.add(route[route.length - 1], [0, 1.6, 0]));
+  const gr = ctx.createLinearGradient(drop.x, drop.y, dt.x, dt.y);
+  gr.addColorStop(0, K.rgba(IV, 0.9)); gr.addColorStop(1, K.rgba(IV, 0));
+  for (const c of [ctx, em]) { c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = gr; c.lineWidth = 4 * px; K.line(c, drop, dt); c.restore(); }
+  K.dot([ctx, em], drop.x, drop.y, 44 * px, IV, 1);
+  K.motes(ctx, { n: 200, seed: 7, color: "#f3eee4", alpha: 0.25, bokeh: 0.05, region: (u, v) => v < 0.5 });
+  end(ctx, em, { finish: { sat: 0.95 } });
+};
+
+/* ============================================================ VariomeX */
+COVERS.variomex = (W, H) => {
+  const PK = "#f0abfc";
+  const { ctx, em, px } = base(W, H, { mid: "#120a1c", bottom: "#07050c" });
+  const cam = K.camera({ pos: [0, 0.6, 10], target: [0.3, 0, 0], fov: 40, W, H });
+  const r = K.rng(9);
+  K.radial(ctx, W * 0.55, H * 0.5, W * 0.55, [[0, "#5a2a6e", 0.18], [0.5, "#24123a", 0.08], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 31, color: "#1a1030", alpha: 0.45, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.6, blur: 12 });
+  const A = [-9, -3.4, -6], Bp = [9, 3.0, 2.5];
+  const ax = V.norm(V.sub(Bp, A));
+  const n1 = V.norm(V.cross(ax, [0, 0, 1])), n2 = V.cross(ax, n1);
+  const L = V.len(V.sub(Bp, A)), R = 0.95;
+  const at = (s, ph) => { const c = V.add(A, V.mul(ax, s)); const th = s * 1.55 + ph; return V.add(c, V.add(V.mul(n1, Math.cos(th) * R), V.mul(n2, Math.sin(th) * R))); };
+  const fogAt = (z) => K.smooth(8, 20, z);
+  const focus = 10.2;
+  const prims = [];
+  for (const ph of [0, Math.PI * 0.8]) {
+    for (let s = 0; s < L; s += 0.05) {
+      const a = cam.project(at(s, ph)), b = cam.project(at(s + 0.05, ph));
+      if (!a || !b) continue;
+      const z = (a.z + b.z) / 2;
+      prims.push({ z, draw: () => { const f = fogAt(z); const blur = Math.min(1, Math.abs(z - focus) / 6); K.glow([ctx, em], [a, b], { color: PK, width: (2.2 + blur * 4) * px, a: (0.75 - blur * 0.45) * (1 - f), layers: [[5, 0.06], [2, 0.2], [1, 0.8]], coreMix: 0.35 }); } });
+    }
+  }
+  let rung = 0;
+  for (let s = 0.2; s < L; s += 0.34) {
+    rung++;
+    const a3 = at(s, 0), b3 = at(s, Math.PI * 0.8);
+    const variant = rung % 11 === 4 || rung % 17 === 9;
+    const steps = 10;
+    for (let k = 0; k < steps; k++) {
+      const p0 = cam.project(V.lerp(a3, b3, k / steps)), p1 = cam.project(V.lerp(a3, b3, (k + 1) / steps));
+      if (!p0 || !p1) continue;
+      const z = (p0.z + p1.z) / 2;
+      const col = variant ? (k < steps / 2 ? P.amber : P.cyan) : k < steps / 2 ? "#c58cff" : "#ffd2f5";
+      prims.push({ z, draw: () => { const f = fogAt(z); const blur = Math.min(1, Math.abs(z - focus) / 6); K.glow(variant ? [ctx, em] : [ctx], [p0, p1], { color: col, width: (variant ? 2.6 : 1.4) * px * (1 + blur * 2), a: (variant ? 1 : 0.5 - blur * 0.3) * (1 - f), layers: [[3, 0.12], [1, 0.8]] }); } });
+    }
+    for (const p3 of [a3, b3]) {
+      const q = cam.project(p3);
+      if (!q) continue;
+      prims.push({ z: q.z - 0.01, draw: () => { const f = fogAt(q.z); const blur = Math.min(1, Math.abs(q.z - focus) / 6); K.dot(variant || blur < 0.3 ? [ctx, em] : [ctx], q.x, q.y, (0.06 * q.s) * (1 + blur * 3), variant ? P.amber : PK, (variant ? 1 : 0.7 - blur * 0.4) * (1 - f)); } });
+    }
+    if (variant) {
+      const m = cam.project(V.lerp(a3, b3, 0.5));
+      prims.push({ z: m.z - 0.02, draw: () => { for (let k = 1; k <= 3; k++) for (const c of [ctx, em]) { c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = K.rgba(P.amber, 0.45 / k); c.lineWidth = 1.3 * px; c.beginPath(); c.arc(m.x, m.y, 0.22 * m.s * k, 0, K.TAU); c.stroke(); c.restore(); } } });
+    }
+  }
+  prims.sort((a, b) => b.z - a.z).forEach((p) => p.draw());
+  K.motes(ctx, { n: 380, seed: 12, color: "#ffd9fb", alpha: 0.3, bokeh: 0.07 });
+  end(ctx, em, { finish: { shadowTint: [0.015, 0, 0.025] } });
+};
+
+/* ============================================================ E-Learning Platform (Pravaah LMS) */
+COVERS["e-learning-platform"] = (W, H) => {
+  const BL = "#7aa2ff";
+  const { ctx, em, px } = base(W, H, { mid: "#0a1024" });
+  const cam = K.camera({ pos: [-1.5, 3.2, 10.5], target: [0.6, 0.7, -1], fov: 40, W, H });
+  K.radial(ctx, W * 0.72, H * 0.25, W * 0.5, [[0, "#3c5fd0", 0.22], [0.4, "#16245a", 0.1], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 41, color: "#121a38", alpha: 0.45, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.6, blur: 12 });
+  const goal = cam.project([5.4, 4.6, -5.5]);
+  const sh = K.shafts(ctx, { ox: goal.x, oy: goal.y, color: "#b9ccff", maskSeed: 4, maskMin: 0.3, beams: [
+    { ang: 2.35, w0: 10 * px, spread: 0.09, len: W * 0.75, a: 0.12 }, { ang: 2.0, w0: 10 * px, spread: 0.06, len: W * 0.7, a: 0.1 }, { ang: 2.7, w0: 10 * px, spread: 0.07, len: W * 0.7, a: 0.08 } ] });
+  K.floorGrid(ctx, cam, { y: -1.2, a: 0.07, step: 0.7, zFade: [6, 22], color: "#9db6ff" });
+  const plates = [];
+  for (let k = 0; k < 10; k++) {
+    const t = k / 9;
+    plates.push({ c: [K.lerp(-5.5, 5.0, t) + Math.sin(t * 3) * 0.6, -1.0 + t * 5.2, K.lerp(1.5, -5.2, t)], w: 1.3 - t * 0.35, d: 0.9 - t * 0.25, rot: 0.4 - t * 0.6 });
+  }
+  const order = plates.map((p, i) => ({ p, i, z: cam.depth(p.c) })).sort((a, b) => b.z - a.z);
+  // path through plate centres
+  const path = spline(plates.map((p) => V.add(p.c, [0, 0.06, 0])), 20).map((p) => cam.project(p)).filter(Boolean);
+  for (const { p, i } of order) {
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const q = V.rotY([u * p.w, 0, v * p.d], p.rot); return V.add(p.c, q); });
+    const top = corners.map((c) => cam.project(c));
+    const bot = corners.map((c) => cam.project(V.add(c, [0, -0.08, 0])));
+    ctx.fillStyle = K.rgba("#0d1530", 0.9); K.poly(ctx, [bot[0], bot[1], top[1], top[0]]); ctx.closePath(); ctx.fill();
+    K.poly(ctx, [bot[1], bot[2], top[2], top[1]]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = K.rgba("#0b1124", 0.85); K.poly(ctx, top); ctx.closePath(); ctx.fill();
+    K.frost(ctx, top, null, { tint: BL, tintA: 0.1 + i * 0.012, edge: "#e6edff", edgeA: 0.35 + i * 0.03, irid: 0.18 });
+    // module nodes on the plate
+    for (let m = 0; m < 3; m++) {
+      const q = cam.project(V.add(p.c, V.rotY([(m - 1) * p.w * 0.5, 0.01, p.d * 0.35], p.rot)));
+      K.dot(i >= 6 ? [ctx, em] : [ctx], q.x, q.y, 8 * px, BL, 0.5 + i * 0.04);
+    }
+  }
+  K.glow([ctx, em], path, { color: BL, width: 2 * px, a: 0.85, layers: [[7, 0.05], [3, 0.2], [1, 0.9]] });
+  K.dot([ctx, em], goal.x, goal.y, 140 * px, "#cfe0ff", 1);
+  K.motes(ctx, { n: 600, seed: 3, within: sh, boost: 6, color: "#dfe8ff", alpha: 0.6, em });
+  end(ctx, em, {});
+};
+
+/* ============================================================ School website (BCRS) */
+COVERS["school-website"] = (W, H) => {
+  const TE = "#7fd4c4";
+  const { ctx, em, px } = base(W, H, { mid: "#081418", bottom: "#05090b" });
+  const cam = K.camera({ pos: [0.6, 1.5, 6.5], target: [0, 1.6, -10], fov: 48, W, H });
+  const end0 = cam.project([0, 1.6, -26]);
+  K.radial(ctx, end0.x, end0.y, W * 0.5, [[0, "#d8fff6", 0.35], [0.08, TE, 0.22], [0.4, "#14403c", 0.1], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 52, color: "#0f2226", alpha: 0.5, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.6, blur: 12, lights: [{ x: end0.x / W, y: end0.y / H, r: 0.25, color: "#4fa596", k: 0.7 }] });
+  K.floorGrid(ctx, cam, { y: 0, a: 0.09, step: 1.0, zFade: [4, 26], color: "#a9e8dc", cz: -10 });
+  const fogAt = (z) => K.smooth(4, 28, z);
+  const prims = [];
+  const colH = 3.0, span = 2.2;
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 14; k++) {
+      const z = 2 - k * span, x = side * 2.4;
+      // column as a lit strut
+      prims.push({ z: cam.depth([x, 1.5, z]), draw: () => {
+        const a = cam.project([x, 0, z]), b = cam.project([x, colH, z]);
+        if (!a || !b) return;
+        const f = fogAt(a.z);
+        K.strut(ctx, a, b, { r: 0.13, spec: [0.55, 0.75], rimA: [0.35, 0.35], rim: TE, fog: f * 0.9, fogColor: "#0f2226", light: [side, -0.3], diffuse: 0.5 });
+      } });
+      // arch to the next column
+      const arch = [];
+      for (let s = 0; s <= 24; s++) {
+        const t = s / 24;
+        arch.push([x, colH + Math.sin(Math.PI * t) * span * 0.5, z - t * span]);
+      }
+      const pa = arch.map((p) => cam.project(p));
+      if (pa.some((p) => !p)) continue;
+      prims.push({ z: cam.depth(arch[12]), draw: () => {
+        const f = fogAt(pa[12].z);
+        ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeStyle = K.rgba(K.mix("#2b3a40", "#0f2226", f), 1); ctx.lineWidth = Math.max(1, 0.2 * pa[12].s); K.poly(ctx, pa); ctx.stroke();
+        ctx.strokeStyle = K.rgba("#eafff9", 0.5 * (1 - f)); ctx.lineWidth = Math.max(0.6, 0.03 * pa[12].s); K.poly(ctx, pa); ctx.stroke();
+        ctx.restore();
+        K.glow([em], pa, { color: TE, width: Math.max(0.6, 0.02 * pa[12].s), a: 0.4 * (1 - f), layers: [[1, 1]] });
+      } });
+    }
+  }
+  // entablature beams
+  for (const side of [-1, 1]) {
+    prims.push({ z: 30, draw: () => {
+      const pts = []; for (let z = 2; z > -28; z -= 0.5) pts.push(cam.project([side * 2.4, colH + span * 0.55, z]));
+      K.glow([ctx], pts.filter(Boolean), { color: "#cfeee8", width: 1.4 * px, a: 0.35, layers: [[1, 1]] });
+    } });
+  }
+  prims.sort((a, b) => b.z - a.z).forEach((p) => p.draw());
+  // low dawn light through the arches (from the right)
+  const sh = K.shafts(ctx, { ox: W * 1.05, oy: H * 0.18, color: "#d6fff5", maskSeed: 13, maskMin: 0.25, beams: [
+    { ang: 2.75, w0: 30 * px, spread: 0.05, len: W * 0.9, a: 0.11 }, { ang: 2.62, w0: 24 * px, spread: 0.04, len: W * 0.85, a: 0.09 }, { ang: 2.9, w0: 20 * px, spread: 0.04, len: W * 0.8, a: 0.07 } ] });
+  K.dot([ctx, em], end0.x, end0.y, 120 * px, TE, 0.8);
+  K.motes(ctx, { n: 700, seed: 21, within: sh, boost: 6, color: "#e6fff9", alpha: 0.55, em });
+  end(ctx, em, { finish: { shadowTint: [0, 0.012, 0.018] } });
+};
+
+const prm = K.params();
+requestAnimationFrame(() => {
+  const t0 = performance.now();
+  COVERS[prm.piece](prm.w, prm.h, prm.seed);
+  console.log(`${prm.piece} rendered in ${Math.round(performance.now() - t0)}ms`);
+  K.done();
+});
+</script>
+</body>
+</html>

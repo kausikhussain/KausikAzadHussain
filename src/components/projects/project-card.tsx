@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, PointerEvent } from "react";
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
@@ -7,6 +8,7 @@ import { ArrowUpRight } from "lucide-react";
 import { ProjectVisual } from "@/components/projects/visuals";
 import { ProjectStatusPill } from "@/components/projects/status-badge";
 import { categoryLabels, type Project } from "@/content";
+import { mediaFor, mediaLabel } from "@/components/projects/case-study/edition";
 import { useCapabilities } from "@/lib/hooks/use-capabilities";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +21,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /**
  * Project card: one `<Link>` wrapping the whole card (no nested interactive elements).
  *
- * - `feature` shows the project's illustrative visual as a thumbnail.
- * - `compact` replaces it with a typographic accent panel (outlined index numeral).
+ * - `feature` shows the project's cover (artwork or a real capture, labelled) or, until media
+ *   exists, its illustrative visual, under layered type: a giant outlined index numeral behind
+ *   a grotesk title.
+ * - `compact` replaces the media with a typographic accent panel (outlined index numeral).
  *
  * A pointer-following 3D tilt (spring-smoothed, max ~6°) runs only on fine pointers
  * and never with reduced motion. Until capabilities resolve the card is static.
@@ -73,11 +77,13 @@ export function ProjectCard({
         href={`/projects/${project.slug}`}
         aria-labelledby={titleId}
         aria-describedby={`${titleId}-desc`}
+        data-cursor="view"
+        data-cursor-label="Open"
         style={accentStyle}
         className={cn(
           "group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-card/70",
-          "transition-[border-color,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-          "hover:border-foreground/20 hover:bg-card focus-visible:rounded-2xl",
+          "transition-[border-color,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "hover:border-foreground/20 hover:bg-card hover:shadow-[0_30px_80px_-40px_color-mix(in_oklab,var(--project-accent)_45%,transparent)] focus-visible:rounded-2xl",
         )}
       >
         {/* Accent hairline along the top edge; extends on hover / focus. */}
@@ -88,10 +94,18 @@ export function ProjectCard({
 
         {compact ? <AccentPanel project={project} num={num} /> : <Thumbnail project={project} />}
 
-        <div className={cn("flex flex-1 flex-col", compact ? "gap-3 p-5 md:p-6" : "gap-4 p-6 md:p-7")}>
-          <p className="label-mono flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className={cn("relative flex flex-1 flex-col overflow-hidden", compact ? "gap-3 p-5 md:p-6" : "gap-4 p-6 md:p-7")}>
+          {!compact ? (
+            <span
+              aria-hidden
+              className="display-grotesk text-outline pointer-events-none absolute -right-2 -top-3 select-none text-[6.5rem] leading-none opacity-50 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:-translate-x-2"
+            >
+              {num}
+            </span>
+          ) : null}
+          <p className="label-mono relative flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-foreground/80">{num}</span>
-            <span aria-hidden className="h-px w-4 bg-hairline" />
+            <span aria-hidden className="h-px w-4 bg-[var(--project-accent)]" />
             <span>{project.categories.map((c) => categoryLabels[c]).join(" / ")}</span>
             <span aria-hidden>·</span>
             <span>{project.year}</span>
@@ -100,19 +114,19 @@ export function ProjectCard({
           <h3
             id={titleId}
             className={cn(
-              "display text-foreground",
-              compact ? "text-[clamp(1.9rem,3vw,2.4rem)]" : "text-[clamp(2.2rem,4vw,3.1rem)]",
+              "relative text-foreground",
+              compact ? "display text-[clamp(1.9rem,3vw,2.4rem)]" : "display-grotesk text-[clamp(1.55rem,2.4vw,2.1rem)] leading-[0.95]",
             )}
           >
             {project.title}
           </h3>
 
-          <p id={`${titleId}-desc`} className="text-sm leading-relaxed text-ink-soft md:text-[0.95rem]">
+          <p id={`${titleId}-desc`} className="relative text-sm leading-relaxed text-ink-soft md:text-[0.95rem]">
             {project.tagline}
             <span className="sr-only">. Status: {project.status.label}.</span>
           </p>
 
-          <div className="mt-auto flex items-end justify-between gap-4 pt-3">
+          <div className="relative mt-auto flex items-end justify-between gap-4 pt-3">
             <ProjectStatusPill project={project} />
             <span
               aria-hidden
@@ -136,11 +150,12 @@ export function ProjectCard({
 }
 
 /**
- * Feature thumbnail: the project's illustrative visual in a hairline frame.
- * `interactive={false}` because the whole card is one link: the visual must not contain
- * its own buttons. The visual renders its own "Illustrative" corner tag.
+ * Feature media: the cover if one exists, otherwise the illustrative visual
+ * (`interactive={false}`: the whole card is one link, so no nested buttons).
+ * A small tag says what the image is.
  */
 function Thumbnail({ project }: { project: Project }) {
+  const cover = mediaFor(project.slug).cover;
   return (
     <div
       aria-hidden
@@ -150,14 +165,27 @@ function Thumbnail({ project }: { project: Project }) {
           "radial-gradient(110% 80% at 50% 0%, color-mix(in oklab, var(--project-accent) 14%, transparent), transparent 70%)",
       }}
     >
-      <div className="pointer-events-none absolute inset-0 transition-transform duration-[1.1s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.035]">
-        <ProjectVisual
-          visual={project.visual}
-          accent={project.accent}
-          interactive={false}
-          className="h-full w-full"
-        />
+      <div className="pointer-events-none absolute inset-0 transition-transform duration-[1.1s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.04]">
+        {cover ? (
+          <Image
+            src={cover.src}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw"
+            placeholder={cover.blurDataURL ? "blur" : "empty"}
+            blurDataURL={cover.blurDataURL}
+            className="object-cover"
+          />
+        ) : (
+          <ProjectVisual visual={project.visual} accent={project.accent} interactive={false} className="h-full w-full" />
+        )}
       </div>
+      <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-card/80 to-transparent" />
+      {cover ? (
+        <span className="absolute bottom-3 left-3 rounded-full border border-hairline bg-background/70 px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
+          {mediaLabel(cover)}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -182,7 +210,7 @@ function AccentPanel({ project, num }: { project: Project; num: string }) {
         <span className="label-mono text-[0.62rem]">{project.status.tone}</span>
       </span>
       <span
-        className="display absolute -bottom-6 right-4 select-none text-[8.5rem] leading-none text-transparent transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:-translate-y-2"
+        className="display-grotesk absolute -bottom-5 right-4 select-none text-[7.5rem] leading-none text-transparent transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:-translate-y-2"
         style={{ WebkitTextStroke: "1px color-mix(in oklab, var(--project-accent) 70%, var(--foreground))" }}
       >
         {num}

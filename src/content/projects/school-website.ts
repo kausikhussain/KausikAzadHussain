@@ -14,7 +14,7 @@ export const schoolWebsite: Project = {
     "A single-page marketing website for Believers Church Residential School in Brajrajnagar, built with React 18, Vite and Tailwind CSS 3. Section components (hero, vision and mission, features, principal's message, news, a filterable photo gallery with a lightbox, and a footer with a newsletter box) all render from one static data module. It is a front end only, with no backend.",
   categories: ["web", "freelance"],
   featured: false,
-  order: 9,
+  order: 10,
   year: "2026",
   status: { label: "Live", tone: "live" },
   accent: "#7fd4c4",

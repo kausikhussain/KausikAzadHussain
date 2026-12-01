@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Section } from "@/components/layout/section";
 import { Reveal } from "@/components/motion/reveal";
 import { ContributionHeatmap } from "@/components/github/contribution-heatmap";
 import { formatDate, formatDateTime } from "@/components/github/format";
 import { LanguageBreakdown } from "@/components/github/language-breakdown";
 import { buildLanguageColors, languageStyle, type LanguageColors } from "@/components/github/palette";
 import { RelativeTime } from "@/components/github/relative-time";
+import { SignalTrace } from "@/components/github/signal-trace";
 import { profile } from "@/content";
 import {
   getGithubActivity,
@@ -34,14 +34,22 @@ function ExternalLink({ href, children, className }: { href: string; children: R
   );
 }
 
-function SubHeading({ id, children }: { id?: string; children: ReactNode }) {
+/** Instrument-panel heading: channel tag + mono label. */
+function PanelHeading({ channel, children, aside }: { channel: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <h3 id={id} className="label-mono flex items-center gap-3 text-foreground/80">
-      <span aria-hidden className="h-px w-6 bg-hairline" />
-      {children}
-    </h3>
+    <div className="flex items-center justify-between gap-4 border-b border-hairline pb-4">
+      <h3 className="label-mono flex items-center gap-3 text-foreground/85">
+        <span aria-hidden className="rounded-md border border-hairline bg-background/50 px-1.5 py-0.5 text-[0.58rem] text-signal">
+          {channel}
+        </span>
+        {children}
+      </h3>
+      {aside}
+    </div>
   );
 }
+
+const panel = "relative overflow-hidden rounded-[1.5rem] p-5 sm:p-7";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -61,7 +69,7 @@ function Stats({ data }: { data: GithubActivityData }) {
       value: (
         <>
           {repoCounts.original}
-          <span className="mx-2 text-muted-foreground">·</span>
+          <span className="mx-[0.12em] text-muted-foreground/60">/</span>
           {repoCounts.forked}
         </>
       ),
@@ -83,19 +91,18 @@ function Stats({ data }: { data: GithubActivityData }) {
   ];
 
   return (
-    <dl className="grid grid-cols-2 border-y border-hairline lg:grid-cols-4" data-testid="github-stats">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.5rem] border border-hairline bg-hairline lg:grid-cols-4" data-testid="github-stats">
       {stats.map((s, i) => (
-        <div
-          key={s.label}
-          className={cn(
-            "flex flex-col gap-2 px-1 py-6 sm:px-5 md:py-8",
-            i % 2 === 1 && "border-l border-hairline pl-4",
-            i >= 2 && "border-t border-hairline lg:border-t-0",
-            i === 2 && "lg:border-l",
-          )}
-        >
-          <dt className="label-mono">{s.label}</dt>
-          <dd className="order-first font-mono text-[clamp(2rem,4.5vw,3.25rem)] leading-none tabular-nums text-foreground">
+        <div key={s.label} className="mat-brushed relative flex min-w-0 flex-col gap-3 rounded-none border-0 px-4 py-6 sm:px-6 md:py-9">
+          <span
+            aria-hidden
+            className={cn(
+              "absolute left-4 top-4 size-1.5 rounded-full sm:left-6",
+              i === 0 ? "bg-signal shadow-[0_0_10px_var(--signal)]" : "bg-foreground/20",
+            )}
+          />
+          <dt className="label-mono mt-3 text-[0.62rem] sm:text-[0.7rem]">{s.label}</dt>
+          <dd className="text-metal order-first mt-5 font-mono text-[clamp(2.6rem,6.4vw,5.75rem)] font-medium leading-[0.9] tracking-[-0.04em] tabular-nums">
             {s.srValue ? (
               <>
                 <span aria-hidden>{s.value}</span>
@@ -105,7 +112,7 @@ function Stats({ data }: { data: GithubActivityData }) {
               s.value
             )}
           </dd>
-          <dd className="text-xs text-muted-foreground">{s.note}</dd>
+          <dd className="text-xs leading-relaxed text-muted-foreground">{s.note}</dd>
         </div>
       ))}
     </dl>
@@ -120,8 +127,8 @@ function Languages({ data, colors }: { data: GithubActivityData; colors: Languag
     (withoutLanguage > 0 ? `; ${withoutLanguage} more report no language.` : ".");
 
   return (
-    <div>
-      <SubHeading>Languages</SubHeading>
+    <div className={cn(panel, "mat-frost h-full")}>
+      <PanelHeading channel="CH·B">Language spectrum</PanelHeading>
       <div className="mt-6">
         <LanguageBreakdown breakdown={languages} colors={colors} caption={caption} />
       </div>
@@ -153,37 +160,66 @@ function LanguageTag({ language, colors }: { language: string | null; colors: La
 
 function RecentActivity({ repos, colors }: { repos: GithubRepo[]; colors: LanguageColors }) {
   return (
-    <div>
-      <SubHeading>Recently pushed</SubHeading>
+    <div className={cn(panel, "mat-brushed h-full")}>
+      <PanelHeading
+        channel="CH·C"
+        aside={
+          <span aria-hidden className="flex items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-success">
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 rounded-full bg-success opacity-60 motion-safe:animate-pulse-soft" />
+              <span className="relative m-auto size-1.5 rounded-full bg-success" />
+            </span>
+            Feed
+          </span>
+        }
+      >
+        Recently pushed
+      </PanelHeading>
       {repos.length ? (
-        <ol className="mt-4" aria-label="Most recently pushed original repositories">
-          {repos.map((repo) => (
-            <li key={repo.name} className="border-b border-hairline py-4 last:border-b-0">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <ExternalLink href={repo.url} className="min-w-0 break-all font-mono text-[0.95rem] no-underline hover:text-signal">
-                  {repo.name}
-                </ExternalLink>
-                {repo.pushedAt ? (
-                  <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                    <span className="sr-only">Last pushed </span>
-                    <RelativeTime iso={repo.pushedAt} />
-                  </span>
-                ) : null}
-              </div>
-              {repo.description ? (
-                <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{repo.description}</p>
-              ) : null}
-              {repo.language || repo.stars > 0 ? (
-                <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs text-ink-soft">
-                  <LanguageTag language={repo.language} colors={colors} />
-                  {repo.stars > 0 ? (
-                    <span>
-                      <span aria-hidden>★ </span>
-                      {plural(repo.stars, "star")}
+        <ol className="relative mt-2" aria-label="Most recently pushed original repositories">
+          {/* Feed spine */}
+          <span aria-hidden className="absolute bottom-6 left-[0.3rem] top-6 w-px bg-linear-to-b from-signal/60 via-hairline to-transparent" />
+          {repos.map((repo, i) => (
+            <li key={repo.name} className="relative grid grid-cols-[1.25rem_1fr] gap-x-3 border-b border-hairline py-4 last:border-b-0">
+              <span
+                aria-hidden
+                className={cn(
+                  "relative z-10 mt-[0.45rem] size-[0.65rem] rounded-full border",
+                  i === 0
+                    ? "border-signal bg-signal shadow-[0_0_12px_var(--signal)]"
+                    : "border-foreground/30 bg-[var(--charcoal)]",
+                )}
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <ExternalLink
+                    href={repo.url}
+                    className="min-h-8 min-w-0 break-all font-mono text-[0.98rem] text-foreground no-underline hover:text-signal"
+                  >
+                    {repo.name}
+                  </ExternalLink>
+                  {repo.pushedAt ? (
+                    <span className="shrink-0 rounded-full border border-hairline bg-background/40 px-2.5 py-0.5 font-mono text-[0.68rem] text-muted-foreground">
+                      <span className="sr-only">Last pushed </span>
+                      <RelativeTime iso={repo.pushedAt} />
                     </span>
                   ) : null}
-                </p>
-              ) : null}
+                </div>
+                {repo.description ? (
+                  <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{repo.description}</p>
+                ) : null}
+                {repo.language || repo.stars > 0 ? (
+                  <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs text-ink-soft">
+                    <LanguageTag language={repo.language} colors={colors} />
+                    {repo.stars > 0 ? (
+                      <span>
+                        <span aria-hidden>★ </span>
+                        {plural(repo.stars, "star")}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
+              </div>
             </li>
           ))}
         </ol>
@@ -196,19 +232,24 @@ function RecentActivity({ repos, colors }: { repos: GithubRepo[]; colors: Langua
 
 function Contributions({ data }: { data: GithubActivityData }) {
   return (
-    <div>
-      <SubHeading>Contribution calendar</SubHeading>
+    <div className={cn(panel, "mat-frost")}>
+      <PanelHeading channel="CH·D">Contribution calendar</PanelHeading>
       <div className="mt-6">
         {data.contributionsStatus === "ok" && data.contributions ? (
           <ContributionHeatmap calendar={data.contributions} />
         ) : (
-          <div className="flex flex-col gap-3 rounded-xl border border-dashed border-hairline p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <p className="text-sm leading-relaxed text-muted-foreground" data-testid="contributions-note">
+          <div className="relative flex flex-col gap-4 overflow-hidden rounded-xl border border-dashed border-hairline p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            {/* A blank calendar well: shows the instrument without inventing any readings. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle,color-mix(in_oklab,var(--foreground)_10%,transparent)_1.6px,transparent_2px)] [background-size:13px_13px] [mask-image:linear-gradient(to_right,black,transparent_85%)]"
+            />
+            <p className="relative text-sm leading-relaxed text-muted-foreground" data-testid="contributions-note">
               {data.contributionsStatus === "no-token"
                 ? "Contribution calendar appears when the site has a GitHub token."
                 : "GitHub's contribution calendar couldn't be loaded this time. It retries automatically."}
             </p>
-            <ExternalLink href={data.profileUrl} className="shrink-0">
+            <ExternalLink href={data.profileUrl} className="relative shrink-0">
               See contributions on GitHub
             </ExternalLink>
           </div>
@@ -222,25 +263,31 @@ function Pairs({ data, colors }: { data: GithubActivityData; colors: LanguageCol
   if (!data.pairs.length) return null;
   return (
     <div>
-      <SubHeading>Case study ↔ repository</SubHeading>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <PanelHeading channel="CH·E">Case study ↔ repository</PanelHeading>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data.pairs.map((pair) => (
-          <li key={pair.projectSlug} className="flex flex-col rounded-2xl border border-hairline bg-card/40 p-5">
-            <p className="label-mono">Case study</p>
+          <li key={pair.projectSlug} className="mat-frost group/pair relative flex flex-col overflow-hidden rounded-[1.35rem] p-5 sm:p-6">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-linear-to-r from-transparent via-signal/50 to-transparent"
+            />
+            <p className="label-mono text-[0.62rem]">Case study</p>
             <Link
               href={`/projects/${pair.projectSlug}`}
               className="group/link mt-2 inline-flex min-h-10 items-center gap-2 text-foreground"
             >
-              <span className="display text-[1.7rem] leading-tight">{pair.projectTitle}</span>
+              <span className="display-grotesk text-[1.35rem] leading-none tracking-[-0.02em]">{pair.projectTitle}</span>
               <ArrowRight
                 aria-hidden
                 className="size-4 shrink-0 text-muted-foreground transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/link:translate-x-1 group-hover/link:text-signal"
               />
             </Link>
-            <p aria-hidden className="my-3 font-mono text-xs text-muted-foreground">
-              ↕
-            </p>
-            <ul className="mt-auto space-y-3 border-t border-hairline pt-3" aria-label={`Repositories for ${pair.projectTitle}`}>
+            <span aria-hidden className="my-3 flex items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground">
+              <span className="h-px flex-1 bg-hairline" />
+              linked source
+              <span className="h-px flex-1 bg-hairline" />
+            </span>
+            <ul className="mt-auto space-y-3" aria-label={`Repositories for ${pair.projectTitle}`}>
               {pair.repos.map(({ repo }) => (
                 <li key={repo.name}>
                   <ExternalLink href={repo.url} className="break-all font-mono text-[0.85rem] no-underline hover:text-signal">
@@ -293,12 +340,22 @@ const REASON_LABEL: Record<GithubFailureReason, string> = {
 function Unavailable({ result }: { result: Extract<GithubActivityResult, { ok: false }> }) {
   return (
     <Reveal>
-      <div role="status" className="rounded-2xl border border-hairline bg-card/40 p-6 sm:p-10" data-testid="github-unavailable">
-        <p className="label-mono">
+      <div
+        role="status"
+        className="mat-brushed relative overflow-hidden rounded-[1.75rem] p-6 sm:p-10 md:p-14"
+        data-testid="github-unavailable"
+      >
+        {/* Flatline: the wall without a signal. Decorative, carries no data. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-linear-to-r from-transparent via-warning/40 to-transparent"
+        />
+        <p className="label-mono relative flex items-center gap-2.5 text-warning">
+          <span aria-hidden className="size-1.5 rounded-full bg-warning" />
           {REASON_LABEL[result.reason]}
           {result.status ? ` · ${result.status}` : ""}
         </p>
-        <p className="display mt-4 max-w-2xl text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight text-foreground">
+        <p className="display relative mt-5 max-w-3xl text-[clamp(1.8rem,4vw,3.2rem)] leading-tight text-foreground">
           GitHub data is temporarily unavailable —{" "}
           <a
             href={profile.links.github}
@@ -311,7 +368,7 @@ function Unavailable({ result }: { result: Extract<GithubActivityResult, { ok: f
           </a>
           .
         </p>
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="relative mt-5 max-w-2xl text-sm text-muted-foreground">
           No numbers are shown rather than stale or estimated ones. Last checked{" "}
           <time dateTime={result.fetchedAt}>{formatDateTime(result.fetchedAt)}</time>; it retries automatically.
         </p>
@@ -323,15 +380,15 @@ function Unavailable({ result }: { result: Extract<GithubActivityResult, { ok: f
 function ActivityBody({ data }: { data: GithubActivityData }) {
   const colors = buildLanguageColors(data.languages);
   return (
-    <div className="space-y-16 md:space-y-20">
+    <div className="space-y-4 md:space-y-5">
       <Reveal>
         <Stats data={data} />
       </Reveal>
-      <div className="grid gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-        <Reveal>
+      <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <Reveal className="min-w-0">
           <Languages data={data} colors={colors} />
         </Reveal>
-        <Reveal delay={0.08}>
+        <Reveal delay={0.08} className="min-w-0">
           <RecentActivity repos={data.recent} colors={colors} />
         </Reveal>
       </div>
@@ -339,32 +396,67 @@ function ActivityBody({ data }: { data: GithubActivityData }) {
         <Contributions data={data} />
       </Reveal>
       {data.pairs.length ? (
-        <Reveal>
+        <Reveal className="pt-8 md:pt-12">
           <Pairs data={data} colors={colors} />
         </Reveal>
       ) : null}
-      <Provenance fetchedAt={data.fetchedAt} graphql={data.contributionsStatus === "ok"} />
+      <div className="pt-8">
+        <Provenance fetchedAt={data.fetchedAt} graphql={data.contributionsStatus === "ok"} />
+      </div>
     </div>
   );
 }
 
 /** Pure presentational section: renders exactly what `data` contains (or the honest fallback). */
 export function GithubActivityView({ data }: { data: GithubActivityResult }) {
+  // Note for the fallback: every digit in this header sits *before* the title.
   return (
-    <Section
-      id="github"
-      index="06"
-      eyebrow="Open source"
-      title="Commits, not claims."
-      intro={
-        <p>
-          Pulled server-side from GitHub&apos;s public API and refreshed every few hours. Every number here comes
-          straight from the response; when GitHub can&apos;t be reached, this section says so instead of guessing.
-        </p>
-      }
-    >
-      {data.ok ? <ActivityBody data={data.data} /> : <Unavailable result={data} />}
-    </Section>
+    <section id="github" aria-labelledby="github-title" className="relative isolate scroll-mt-20 overflow-hidden py-28 md:py-40">
+      <div
+        aria-hidden
+        className="hairline-grid pointer-events-none absolute inset-0 -z-20 opacity-30 [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_70%,transparent)]"
+      />
+      <div className="container-wide">
+        <header className="relative mb-12 grid gap-8 md:mb-16 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <Reveal y={12}>
+              <p className="label-mono flex flex-wrap items-center gap-3">
+                <span className="text-signal">06</span>
+                <span aria-hidden className="h-px w-8 bg-hairline" />
+                <span>Open source</span>
+                <span aria-hidden className="text-foreground/25">/</span>
+                <span>Telemetry</span>
+              </p>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <h2 id="github-title" className="mt-6 text-foreground">
+                <span className="display-grotesk block text-[clamp(2.6rem,7.4vw,8.5rem)]">Commits,</span>{" "}
+                <span className="display block text-[clamp(2.4rem,6vw,6rem)] italic leading-[0.95]">
+                  not <span className="text-gradient-signal pr-[0.08em]">claims</span>.
+                </span>
+              </h2>
+            </Reveal>
+          </div>
+          <Reveal delay={0.12} className="lg:col-span-4 lg:pb-3">
+            <p className="text-base leading-relaxed text-muted-foreground md:text-lg">
+              Pulled server-side from GitHub&apos;s public API and refreshed every few hours. Every number here comes
+              straight from the response; when GitHub can&apos;t be reached, this section says so instead of guessing.
+            </p>
+            <p
+              className={cn(
+                "mt-5 inline-flex items-center gap-2.5 rounded-full border px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.18em]",
+                data.ok ? "border-success/30 bg-success/10 text-success" : "border-warning/35 bg-warning/10 text-warning",
+              )}
+            >
+              <span aria-hidden className="size-1.5 rounded-full bg-current" />
+              {data.ok ? "Signal · live from GitHub" : "Signal lost · showing no data"}
+            </p>
+          </Reveal>
+          <SignalTrace className="lg:col-span-12" calm={data.ok} />
+        </header>
+        {data.ok ? <ActivityBody data={data.data} /> : <Unavailable result={data} />}
+      </div>
+    </section>
   );
 }
 

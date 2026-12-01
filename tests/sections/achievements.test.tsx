@@ -32,22 +32,33 @@ const EXPECTED_LABEL = {
   milestone: "Milestone",
 } as const;
 
-function rowFor(event: string): HTMLElement {
+/** The entry (hero plate or ledger row) that owns an event heading. */
+function entryFor(event: string): HTMLElement {
   const heading = screen.getByRole("heading", { name: event });
-  const row = heading.closest("li");
-  if (!row) throw new Error(`No list item for ${event}`);
-  return row;
+  const entry = heading.closest<HTMLElement>("[data-standing]");
+  if (!entry) throw new Error(`No entry for ${event}`);
+  return entry;
 }
 
 describe("Achievements", () => {
-  it("renders every standing with its exact label", () => {
+  it("renders every standing with its exact label, once per achievement", () => {
     render(<Achievements />);
     expect(profile.achievements.length).toBeGreaterThan(0);
     for (const a of profile.achievements) {
-      const row = rowFor(a.event);
-      expect(row).toHaveAttribute("data-standing", a.standing);
-      expect(within(row).getByTestId("standing-label").textContent).toBe(EXPECTED_LABEL[a.standing]);
+      const entry = entryFor(a.event);
+      expect(entry).toHaveAttribute("data-standing", a.standing);
+      expect(within(entry).getByTestId("standing-label").textContent).toBe(EXPECTED_LABEL[a.standing]);
     }
+    expect(screen.getAllByTestId("standing-label")).toHaveLength(profile.achievements.length);
+  });
+
+  it("features the top standing (SIH 2025 National Finalist) as the hero plate", () => {
+    render(<Achievements />);
+    const top = profile.achievements.find((a) => a.standing === "national-finalist");
+    expect(top).toBeDefined();
+    const hero = entryFor(top!.event);
+    expect(hero.tagName).toBe("ARTICLE");
+    expect(within(hero).getByTestId("standing-label").textContent).toBe("National Finalist");
   });
 
   it("never presents a participant as a finalist", () => {
@@ -55,11 +66,10 @@ describe("Achievements", () => {
     const participants = profile.achievements.filter((a) => a.standing === "participant");
     expect(participants.length).toBeGreaterThan(0);
     for (const a of participants) {
-      const row = rowFor(a.event);
-      expect(row.textContent ?? "").not.toMatch(/finalist/i);
-      expect(within(row).getByTestId("standing-label").textContent).toBe("Participant");
+      const entry = entryFor(a.event);
+      expect(entry.textContent ?? "").not.toMatch(/finalist/i);
+      expect(within(entry).getByTestId("standing-label").textContent).toBe("Participant");
     }
-    // The number of finalist-style labels matches the content exactly.
     const labels = screen.getAllByTestId("standing-label").map((el) => el.textContent);
     const finalistCount = profile.achievements.filter(
       (a) => a.standing === "finalist" || a.standing === "national-finalist",
@@ -67,11 +77,17 @@ describe("Achievements", () => {
     expect(labels.filter((l) => /finalist/i.test(l ?? "")).length).toBe(finalistCount);
   });
 
+  it("does not fabricate certificates", () => {
+    const { container } = render(<Achievements />);
+    expect(container.textContent ?? "").not.toMatch(/certificate/i);
+    expect(container.querySelector("img")).toBeNull();
+  });
+
   it("links achievements to their related case study", () => {
     render(<Achievements />);
     for (const a of profile.achievements.filter((x) => x.projectSlug)) {
-      const row = rowFor(a.event);
-      const link = within(row).getByRole("link", { name: new RegExp(`Project ${a.projectSlug}`) });
+      const entry = entryFor(a.event);
+      const link = within(entry).getByRole("link", { name: new RegExp(`Project ${a.projectSlug}`) });
       expect(link).toHaveAttribute("href", `/projects/${a.projectSlug}`);
     }
   });

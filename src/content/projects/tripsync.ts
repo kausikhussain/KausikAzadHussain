@@ -13,7 +13,7 @@ export const tripsync: Project = {
     "A real-time collaborative checklist for group trips. Travellers join with a 6-character trip code, then add, claim and check off packing items, log expenses and follow a shared activity feed. Every change goes through an Express + Socket.IO server and is pushed to everyone in the trip.",
   categories: ["web", "realtime"],
   featured: false,
-  order: 5,
+  order: 6,
   year: "2026",
   status: { label: "Live", tone: "live" },
   accent: "#f5b84b",

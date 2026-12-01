@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categoryLabels, featuredProjects, getProject, projectSlugs, projects, statusLabels } from "@/content";
+import { mediaFor, mediaLabel, projectEdition, workflowNodeMap } from "@/components/projects/case-study/edition";
 
 const STATUSES = Object.keys(statusLabels);
 const CATEGORIES = Object.keys(categoryLabels);
@@ -86,6 +87,39 @@ describe("project content integrity", () => {
       expect(project.role.contributions.length).toBeGreaterThan(0);
       expect(project.kaiPrompts.length).toBeGreaterThan(0);
     });
+  });
+
+  it("assigns each project a case-study edition", () => {
+    const edition = Object.fromEntries(projects.map((p) => [p.slug, projectEdition(p)]));
+    expect(edition["di-ugmt"]).toBe("research");
+    expect(edition.crowdshield).toBe("systems");
+    expect(edition.victus).toBe("systems");
+    for (const slug of ["devdocs-ai", "tripsync", "uber-clone", "jansehat", "variomex", "e-learning-platform", "zam-zam-traders", "school-website"]) {
+      expect(edition[slug], slug).toBe("product");
+    }
+  });
+
+  it("maps every workflow step to at least one real architecture node", () => {
+    for (const p of projects) {
+      const ids = new Set(p.architecture.nodes.map((n) => n.id));
+      const map = workflowNodeMap(p);
+      expect(map).toHaveLength(p.workflow.length);
+      for (const step of map) {
+        expect(step.length).toBeGreaterThan(0);
+        for (const id of step) expect(ids.has(id)).toBe(true);
+      }
+    }
+  });
+
+  it("never exposes Zam Zam screenshots (privacy hold) and labels media honestly", () => {
+    expect(mediaFor("zam-zam-traders").screenshots).toHaveLength(0);
+    expect(mediaFor("zam-zam-traders").cover?.kind ?? "artwork").toBe("artwork");
+    expect(mediaFor("does-not-exist")).toEqual({ screenshots: [], artwork: [] });
+    const base = { src: "/x.webp", width: 1, height: 1, alt: "x" };
+    expect(mediaLabel({ ...base, kind: "artwork" })).toBe("Illustration");
+    expect(mediaLabel({ ...base, kind: "screenshot", capturedFrom: "https://www.example.com/a", capturedAt: "2026-11-04" })).toBe(
+      "Live capture · example.com · 4 Nov 2026",
+    );
   });
 
   it("keeps the DI-UGMT manuscript explicitly unpublished", () => {

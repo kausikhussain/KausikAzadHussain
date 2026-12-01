@@ -81,7 +81,10 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
   return (
     <div>
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-mono text-2xl tabular-nums text-foreground md:text-3xl" data-testid="contribution-total">
+        <span
+          className="text-metal font-mono text-[clamp(2.2rem,5vw,4rem)] font-medium leading-none tracking-[-0.04em] tabular-nums"
+          data-testid="contribution-total"
+        >
           {calendar.total.toLocaleString("en-US")}
         </span>
         <span className="text-sm text-muted-foreground">
@@ -94,7 +97,8 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
         role="region"
         aria-label="Contribution calendar (scrolls horizontally on small screens)"
         tabIndex={0}
-        className="mt-5 overflow-x-auto rounded-xl border border-hairline bg-surface/40 p-4"
+        data-lenis-prevent
+        className="mt-5 overflow-x-auto rounded-xl border border-hairline bg-background/50 p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]"
       >
         <svg
           role="img"

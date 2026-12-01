@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { siteArtwork } from "@/content";
 import { useCapabilities } from "@/lib/hooks/use-capabilities";
 import { cn } from "@/lib/utils";
 import { SceneErrorBoundary } from "./scene-error-boundary";
 import { useCanvasLive } from "./scene-store";
-import { StaticLattice } from "./static-lattice";
+import { StaticMonolith } from "./static-monolith";
 
-/** The WebGL bundle (three + R3F + drei) is split out and only fetched once we decide to run it. */
+/** The WebGL bundle (three + R3F + drei + postprocessing) is split out and only fetched once we decide to run it. */
 const loadSceneCanvas = () => import("./scene-canvas");
 const SceneCanvas = dynamic(loadSceneCanvas, { ssr: false, loading: () => null });
 
@@ -67,38 +69,57 @@ function usePastFirstScreen(): boolean {
   );
 }
 
+/** Soft edge vignette. Theme-aware via tokens. */
+const VIGNETTE = {
+  background:
+    "radial-gradient(130% 100% at 62% 46%, transparent 58%, color-mix(in oklab, var(--background) 70%, transparent) 100%)",
+} as const;
+
+const POSTER = siteArtwork["hero-poster"];
+const POSTER_MOBILE = siteArtwork["hero-poster-mobile"];
+
 /**
- * Is the Expertise section the one being read? Its skill constellation is drawn by this
- * canvas behind a translucent panel in the right-hand column, so the content scrim must
- * lift there or it would veil the constellation unevenly.
+ * The rendered hero poster (when the asset pipeline has produced one), art-directed:
+ * the sculpture sits right of centre on wide screens and centred, lower, on phones.
+ * Otherwise the static SVG Monolith (same structure and camera as the first WebGL frame).
  */
-function useExpertiseInView(enabled: boolean): boolean {
-  return useSyncExternalStore(
-    subscribeScroll,
-    () => {
-      if (!enabled) return false;
-      const el = document.getElementById("expertise");
-      if (!el) return false;
-      const rect = el.getBoundingClientRect();
-      return rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3;
-    },
-    () => false,
+function StaticLayer({ isHome }: { isHome: boolean }) {
+  if (!POSTER) return <StaticMonolith variant={isHome ? "home" : "ambient"} />;
+  return (
+    <>
+      <Image
+        src={POSTER.src}
+        alt=""
+        fill
+        preload={isHome}
+        sizes="100vw"
+        placeholder={POSTER.blurDataURL ? "blur" : "empty"}
+        blurDataURL={POSTER.blurDataURL}
+        className={cn("object-cover object-[68%_50%]", POSTER_MOBILE && "max-md:hidden")}
+      />
+      {POSTER_MOBILE ? (
+        <Image
+          src={POSTER_MOBILE.src}
+          alt=""
+          fill
+          sizes="100vw"
+          placeholder={POSTER_MOBILE.blurDataURL ? "blur" : "empty"}
+          blurDataURL={POSTER_MOBILE.blurDataURL}
+          className="object-cover object-[50%_60%] md:hidden"
+        />
+      ) : null}
+    </>
   );
 }
 
-/** Soft edge vignette (kept clear of the hero viewfinder on the right). Theme-aware via tokens. */
-const VIGNETTE = {
-  background:
-    "radial-gradient(135% 100% at 60% 48%, transparent 60%, color-mix(in oklab, var(--background) 65%, transparent) 100%)",
-} as const;
-
 /**
- * Site-wide background layer: the neural lattice.
+ * Site-wide background layer: the Monolith Observatory.
  *
- * - Always server-renders the static SVG lattice (same composition as the first 3D frame),
- *   so there is no layout shift and nothing waits on WebGL.
+ * - Always server-renders a static layer (rendered poster, or the static SVG Monolith),
+ *   so there is no layout shift and nothing waits on WebGL. Reduced-motion, low-power and
+ *   no-WebGL visitors keep it.
  * - When the device allows 3D, mounts the WebGL canvas after first paint + idle and
- *   crossfades to it. Any WebGL failure falls back to the static lattice.
+ *   crossfades to it. Any WebGL failure falls back to the static layer.
  * - Decorative and inert: aria-hidden, pointer-events: none, painted beneath all content.
  */
 export function SceneRoot() {
@@ -116,14 +137,12 @@ export function SceneRoot() {
   // Behind content (past the hero, or any other route) the layer is ambience only.
   const past = usePastFirstScreen();
   const behindContent = !isHome || past;
-  const constellationInView = useExpertiseInView(isHome && showCanvas && !caps.compact);
-  const scrim = behindContent && !constellationInView;
-  // Static fallback: full presence behind the hero, ~30% behind content (an instant change
-  // with reduced motion). The live canvas dims itself through the scroll choreography.
-  const staticOpacity = showCanvas ? 0 : behindContent ? 0.3 : 1;
+  // Static layer: full presence behind the hero, ~28% behind content. The live canvas dims
+  // itself through the scroll choreography.
+  const staticOpacity = showCanvas ? 0 : behindContent ? 0.28 : 1;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background select-none">
       <div
         className="absolute inset-0 transition-[opacity,visibility] duration-700 ease-out-expo"
         style={{
@@ -133,13 +152,13 @@ export function SceneRoot() {
           transitionDelay: showCanvas ? "0.2s, 0.9s" : "0s",
         }}
       >
-        <StaticLattice variant={isHome ? "home" : "ambient"} />
+        <StaticLayer isHome={isHome} />
       </div>
 
       {mount ? (
         <div
           className={cn(
-            "absolute inset-0 transition-opacity duration-[800ms] ease-out-expo",
+            "absolute inset-0 transition-opacity duration-[1200ms] ease-out-expo",
             showCanvas ? "opacity-100" : "opacity-0",
           )}
         >
@@ -149,15 +168,15 @@ export function SceneRoot() {
         </div>
       ) : null}
 
-      {/* Content scrim: once text sections are on screen, the content column is masked so body
-          copy never sits on lattice strokes. Phones (lattice centred) get an even veil; wider
-          screens keep only the right-hand margin open. Never relied on for contrast: the text
+      {/* Content mask: once text sections are on screen the scene recedes behind a scrim, so body
+          copy never sits on bright structure. Phones get an even veil; wider screens keep the
+          right-hand margin open for the distant sculpture. Never relied on for contrast: text
           above already meets AA on the plain background. */}
       <div
         className={cn(
           "absolute inset-0 transition-opacity duration-700 ease-out-expo",
-          "bg-background/60 md:bg-transparent md:bg-linear-to-r md:from-background md:from-30% md:via-background/80 md:via-55% md:to-transparent md:to-90%",
-          scrim ? "opacity-100" : "opacity-0",
+          "bg-background/72 md:bg-transparent md:bg-linear-to-r md:from-background/95 md:from-25% md:via-background/78 md:via-58% md:to-background/20",
+          behindContent ? "opacity-100" : "opacity-0",
         )}
       />
       <div className="absolute inset-0" style={VIGNETTE} />

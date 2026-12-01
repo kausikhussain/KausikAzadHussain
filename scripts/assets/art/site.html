@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Site artwork generator</title>
+<!-- Original procedural artwork for the Monolith Observatory site. Render: node scripts/assets/render-art.mjs -->
+<script src="lib.js"></script>
+<script src="monolith.js"></script>
+<script src="terrain.js"></script>
+</head>
+<body>
+<script>
+const { V, P } = K;
+const PIECES = {};
+
+/* ---------------------------------------------------------------- hero-poster */
+PIECES["hero-poster"] = (W, H) => {
+  const c = K.stage(W, H);
+  const ctx = c.getContext("2d");
+  const em = K.canvas(W, H).getContext("2d");
+  const px = W / 2400;
+  K.background(ctx, "#03050a", "#060a12", [0.6, "#0a1120"]);
+  const cam = K.camera({ pos: [2.7, -2.0, 7.6], target: [0.2, 0.25, 0], fov: 37, W, H, shift: [0.14, 0.02] });
+  const pc = cam.project([0, 0, 0]);
+  // deep cobalt halo + far fog
+  K.radial(ctx, pc.x, pc.y, H * 1.0, [[0, P.cobalt, 0.2], [0.35, "#132463", 0.12], [1, P.bg, 0]]);
+  K.fog(ctx, {
+    seed: 3, color: "#101d35", alpha: 0.6, scale: 1.3, stretch: 1.7, lo: -0.5, hi: 0.8, warp: 0.7, blur: 10,
+    lights: [
+      { x: pc.x / W, y: pc.y / H, r: 0.42, color: "#2c4f95", k: 0.9 },
+      { x: 0.12, y: 0.05, r: 0.55, color: "#7d98c0", k: 0.45 },
+    ],
+  });
+  K.pillars(ctx, cam, [
+    { x: -7.5, z: -6, w: 0.3, f: 0.9 }, { x: -4.6, z: -10, w: 0.28, f: 0.94 }, { x: 7.4, z: -8, w: 0.32, f: 0.9 },
+  ]);
+  K.floorGrid(ctx, cam, { y: -3.1, a: 0.085, step: 0.6, zFade: [6, 19] });
+  // floor pool of light under the core
+  const pf = cam.project([0, -3.1, 0]);
+  K.radial(ctx, pf.x, pf.y, W * 0.22, [[0, "#3a6fd0", 0.16], [0.5, "#1a2f66", 0.07], [1, P.bg, 0]]);
+  // volumetric shafts from high left
+  const shaftLayer = K.shafts(ctx, {
+    ox: W * 0.2, oy: -H * 0.3, color: "#c4dbff", maskSeed: 9, maskMin: 0.18, maskAngle: 0.5,
+    beams: [
+      { ang: 1.02, w0: W * 0.03, spread: 0.055, len: H * 1.9, a: 0.2 },
+      { ang: 1.16, w0: W * 0.018, spread: 0.035, len: H * 1.8, a: 0.15 },
+      { ang: 0.9, w0: W * 0.04, spread: 0.05, len: H * 1.9, a: 0.11 },
+      { ang: 1.3, w0: W * 0.012, spread: 0.03, len: H * 1.6, a: 0.09, color: "#9c8cff" },
+    ],
+  });
+  const geo = K.buildMonolith({ seed: 11, cutAz: Math.atan2(7.6, 2.7), cutW: 0.62 });
+  K.renderMonolith(ctx, em, cam, geo, { fogNear: 6, fogFar: 15, fogMax: 0.75, coreI: 0.62, coreR: 0.3, filI: 0.62, rimK: 0.8 });
+  // low fog bank in front
+  K.fog(ctx, { seed: 21, color: "#1a2a46", alpha: 0.4, lo: -0.4, hi: 0.8, scale: 1.2, stretch: 2.2, warp: 0.6, blur: 10, mask: (u, v) => K.smooth(0.62, 1.0, v), lights: [{ x: pc.x / W, y: 0.85, r: 0.35, color: "#2f56ff", k: 0.35 }] });
+  K.motes(ctx, { n: 900, seed: 4, within: shaftLayer, boost: 5, alpha: 0.75, em, bokeh: 0.03 });
+  K.motes(ctx, { n: 260, seed: 8, alpha: 0.35, color: "#9fd8ff", region: (u, v) => Math.hypot(u - pc.x / W, v - pc.y / H) < 0.3, bokeh: 0.05 });
+  K.bloom(ctx, em.canvas, [[0.25, 3, 0.55], [0.125, 5, 0.45], [0.0625, 7, 0.42], [0.03125, 6, 0.38]]);
+  K.finish(ctx, { cx: 0.58, cy: 0.48, vignette: 0.6, grain: 3 });
+};
+
+/* ---------------------------------------------------------------- chamber-about: inside the core, looking up */
+PIECES["chamber-about"] = (W, H) => {
+  const c = K.stage(W, H);
+  const ctx = c.getContext("2d");
+  const em = K.canvas(W, H).getContext("2d");
+  K.background(ctx, "#04060c", "#05070d", [0.5, "#08101e"]);
+  const cam = K.camera({ pos: [0.97, -0.35, 0.22], target: [1.4, 3.2, -1.6], fov: 70, W, H, shift: [0.1, 0] });
+  K.fog(ctx, { seed: 61, color: "#0f1b33", alpha: 0.5, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.4, blur: 12 });
+  const geo = K.buildMonolith({ seed: 23, rings: true, spine: true, fils: 50, cables: 0 });
+  K.renderMonolith(ctx, em, cam, geo, { fogNear: 1.5, fogFar: 9, fogMax: 0.7, coreI: 0.3, coreR: 0.18, filI: 0.45, rimK: 0.6, panelI: 1.1 });
+  // a warm work-lamp accent low right, fog veil over the left third for type
+  K.radial(ctx, W * 0.92, H * 1.0, W * 0.4, [[0, P.amber, 0.14], [0.5, "#5a2a18", 0.06], [1, P.bg, 0]]);
+  const veil = ctx.createLinearGradient(0, 0, W * 0.55, 0);
+  veil.addColorStop(0, K.rgba("#05070d", 0.78)); veil.addColorStop(1, K.rgba("#05070d", 0));
+  ctx.fillStyle = veil; ctx.fillRect(0, 0, W, H);
+  K.motes(ctx, { n: 380, seed: 14, alpha: 0.35, color: "#bfe6ff", bokeh: 0.08, region: (u) => u > 0.35 });
+  K.bloom(ctx, em.canvas, [[0.25, 3, 0.5], [0.125, 5, 0.42], [0.0625, 7, 0.4], [0.03125, 6, 0.35]]);
+  K.finish(ctx, { cx: 0.62, vignette: 0.6 });
+};
+
+/* ---------------------------------------------------------------- chamber-research: Wi-Fi signal terrain */
+PIECES["chamber-research"] = (W, H) => {
+  const c = K.stage(W, H);
+  const ctx = c.getContext("2d");
+  const em = K.canvas(W, H).getContext("2d");
+  const px = W / 2400;
+  K.background(ctx, "#04040b", "#05050c", [0.5, "#0b0a1d"]);
+  const cam = K.camera({ pos: [-0.8, 3.0, 10.5], target: [0.4, 0.4, -2.5], fov: 40, W, H });
+  const N = K.noise(71);
+  const aps = [[-3.8, -1.0, 1.15], [1.2, -3.8, 1.35], [4.6, 0.6, 0.95], [-0.6, 2.2, 0.7]];
+  const field = (x, z) => {
+    let m = 0;
+    for (const [ax, az, p] of aps) {
+      const d = Math.hypot(x - ax, z - az);
+      m = Math.max(m, p * Math.max(0, 1 - Math.log10(1 + d * 1.6) / 1.15) * (0.9 + 0.1 * Math.cos(d * 7)));
+    }
+    return m * 1.5 + 0.12 * N.fbm(x * 0.4, z * 0.4, 4);
+  };
+  const ramp = [[0, "#0a0a1c"], [0.25, "#241c58"], [0.6, "#6c5ce0"], [1.0, "#a99bff"], [1.4, "#9fe4ff"], [1.8, "#ffffff"]];
+  K.radial(ctx, W * 0.5, H * 0.3, W * 0.55, [[0, "#3b2f9a", 0.14], [0.5, "#16123e", 0.07], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 72, color: "#141236", alpha: 0.45, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.6, blur: 12, mask: (u, v) => K.smooth(0.55, 0.05, v) });
+  K.terrain(ctx, cam, { field, color: (h) => K.ramp(ramp, h), xr: [-11, 11], zr: [-12, 5], rows: 190, cols: 380, contour: 5, contourBoost: 0.9, lineW: 1.05, fill: "#05050c", fillA: 0.9, fogNear: 8, fogFar: 24, fogMax: 0.85, fogColor: "#100f28", em, emAbove: 0.6 });
+  // access-point beacons
+  for (const [ax, az] of aps) {
+    const h = field(ax, az);
+    const b = cam.project([ax, h, az]), t = cam.project([ax, h + 2.6, az]);
+    const gr = ctx.createLinearGradient(b.x, b.y, t.x, t.y);
+    gr.addColorStop(0, K.rgba("#e7e2ff", 0.85)); gr.addColorStop(1, K.rgba(P.violet, 0));
+    for (const cc of [ctx, em]) { cc.save(); cc.globalCompositeOperation = "lighter"; cc.strokeStyle = gr; cc.lineWidth = 3 * px; K.line(cc, b, t); cc.restore(); }
+    K.dot([ctx, em], b.x, b.y, 34 * px, "#cfc6ff", 0.9);
+    for (let k = 1; k <= 6; k++) {
+      const ring = [];
+      for (let s = 0; s <= 120; s++) { const a = (s / 120) * K.TAU; const x = ax + Math.cos(a) * k * 0.55, z = az + Math.sin(a) * k * 0.55; ring.push([x, z]); }
+      K.glow(k < 3 ? [ctx, em] : [ctx], K.drape(cam, field, ring, 0.03), { color: k % 2 ? "#cfc6ff" : "#9fe4ff", width: 1.1 * px, a: 0.6 / k, layers: [[3, 0.12], [1, 0.9]] });
+    }
+  }
+  K.motes(ctx, { n: 240, seed: 5, color: "#e0dbff", alpha: 0.3, bokeh: 0.05, region: (u, v) => v < 0.55 });
+  K.bloom(ctx, em.canvas, [[0.25, 3, 0.55], [0.125, 5, 0.45], [0.0625, 7, 0.42], [0.03125, 6, 0.38]]);
+  K.finish(ctx, { vignette: 0.6, shadowTint: [0.01, 0, 0.03] });
+};
+
+/* ---------------------------------------------------------------- chamber-contact: convergence to one node */
+PIECES["chamber-contact"] = (W, H) => {
+  const c = K.stage(W, H);
+  const ctx = c.getContext("2d");
+  const em = K.canvas(W, H).getContext("2d");
+  const px = W / 2400;
+  K.background(ctx, "#03050a", "#05070d", [0.5, "#081022"]);
+  const cam = K.camera({ pos: [0, 0.9, 9.5], target: [0, 0.35, 0], fov: 46, W, H });
+  const node = [0, 0.55, 0];
+  const pn = cam.project(node);
+  K.radial(ctx, pn.x, pn.y, W * 0.6, [[0, "#1f3f8f", 0.22], [0.4, "#0f1d48", 0.1], [1, P.bg, 0]]);
+  K.fog(ctx, { seed: 81, color: "#0f1a33", alpha: 0.5, lo: -0.5, hi: 0.8, scale: 1.2, stretch: 1.6, blur: 12, lights: [{ x: pn.x / W, y: pn.y / H, r: 0.3, color: "#2f56ff", k: 0.6 }] });
+  K.floorGrid(ctx, cam, { y: -2.4, a: 0.08, step: 0.6, zFade: [5, 20] });
+  const pf = cam.project([0, -2.4, 0]);
+  K.radial(ctx, pf.x, pf.y, W * 0.25, [[0, "#4cc9ff", 0.12], [0.5, "#16306b", 0.05], [1, P.bg, 0]]);
+  const r = K.rng(8);
+  const fogAt = (z) => K.smooth(6, 22, z);
+  const prims = [];
+  // broken lattice fragments orbiting at distance
+  for (let i = 0; i < 160; i++) {
+    const a = r() * K.TAU, rad = 3.2 + r() * 4.5, y = K.gauss(r) * 2.2;
+    const p = [Math.cos(a) * rad, y + 0.5, Math.sin(a) * rad - 2];
+    const d = V.mul(V.norm([K.gauss(r), K.gauss(r), K.gauss(r)]), 0.4 + r() * 0.9);
+    const A = p, B = V.add(p, d);
+    const seg = cam.segment(A, B);
+    if (!seg) continue;
+    const z = (seg[0].z + seg[1].z) / 2;
+    const e = V.norm(d);
+    const v = V.norm(V.sub(cam.pos, p));
+    const lc = V.norm(V.sub(node, p));
+    const sp = Math.min(1, 0.1 + K.cylSpec(e, lc, v, 20) * 0.9);
+    prims.push({ z, draw: () => K.strut(ctx, seg[0], seg[1], { r: 0.025, spec: [sp, sp * 0.7], rimA: [0.5, 0.3], fog: fogAt(z), em, light: [Math.sign(pn.x - seg[0].x) || 1, Math.sign(pn.y - seg[0].y) || 1] }) });
+  }
+  // filaments converging, with a slight spiral
+  for (let i = 0; i < 240; i++) {
+    const a = r() * K.TAU, el = K.gauss(r) * 0.9;
+    const rad = 7 + r() * 9;
+    const s = [Math.cos(a) * Math.cos(el) * rad, Math.sin(el) * rad * 0.6 + 0.5, Math.sin(a) * Math.cos(el) * rad - 3];
+    const tw = 0.7 + r() * 0.6;
+    const c1 = V.add(V.rotY(V.mul(V.sub(s, node), 0.55), tw * 0.6), node);
+    const c2 = V.add(V.rotY(V.mul(V.sub(s, node), 0.18), tw * 1.2), node);
+    const S = 60;
+    const pts = [];
+    for (let k = 0; k <= S; k++) pts.push(cam.project(K.bez3(s, c1, c2, node, k / S)));
+    const col = r() < 0.75 ? P.cyan : r() < 0.5 ? P.ivory : r() < 0.6 ? P.violet : P.amber;
+    for (let k = 0; k < S; k += 6) {
+      const part = pts.slice(k, k + 7).filter(Boolean);
+      if (part.length < 2) continue;
+      const z = part[0].z;
+      const prox = k / S;
+      prims.push({ z, draw: () => K.glow([ctx, em], part, { color: col, width: (0.9 + prox * 0.6) * px, a: (0.12 + prox * 0.55) * (1 - fogAt(z)), layers: [[5, 0.05], [2, 0.2], [1, 0.8]] }) });
+    }
+  }
+  prims.sort((a, b) => b.z - a.z).forEach((p) => p.draw());
+  for (const cc of [ctx, em]) K.radial(cc, pn.x, pn.y, 260 * px, [[0, "#ffffff", 1], [0.06, "#dff6ff", 0.9], [0.18, P.cyan, 0.45], [0.45, P.cobalt, 0.12], [1, P.cobalt, 0]]);
+  K.radial(ctx, pn.x, pn.y, 60 * px, [[0, P.amber, 0.25], [1, P.amber, 0]]);
+  for (let k = 1; k <= 3; k++) for (const cc of [ctx, em]) { cc.save(); cc.globalCompositeOperation = "lighter"; cc.strokeStyle = K.rgba(P.cyan, 0.3 / k); cc.lineWidth = 1.2 * px; cc.beginPath(); cc.arc(pn.x, pn.y, 70 * px * k, 0, K.TAU); cc.stroke(); cc.restore(); }
+  K.motes(ctx, { n: 420, seed: 6, alpha: 0.35, color: "#cfeeff", bokeh: 0.06 });
+  K.bloom(ctx, em.canvas, [[0.25, 3, 0.55], [0.125, 5, 0.45], [0.0625, 7, 0.42], [0.03125, 6, 0.38]]);
+  K.finish(ctx, { cx: pn.x / W, cy: pn.y / H, vignette: 0.62 });
+};
+
+/* ---------------------------------------------------------------- tileable textures */
+PIECES["texture-brushed"] = (W, H) => {
+  const c = K.stage(W, H);
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(W, H);
+  const N = K.noise(91);
+  const N2 = K.noise(92);
+  const r = K.rng(93);
+  const rowJ = new Float32Array(H);
+  for (let j = 0; j < H; j++) rowJ[j] = (r() - 0.5) * 5;
+  const base = K.hex(P.charcoal);
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < W; i++) {
+      const u = i / W, v = j / H;
+      const streak = N.fbm(u * 3, v * 220, 3, 2, 0.55, 3, 220);
+      const broad = N2.fbm(u * 2, v * 2, 3, 2, 0.5, 2, 2);
+      const sheen = 0.5 + 0.5 * Math.cos((v + broad * 0.15) * K.TAU);
+      const d = streak * 9 + rowJ[j] + broad * 7 + sheen * 6;
+      const k = 4 * (j * W + i);
+      img.data[k] = base[0] + d; img.data[k + 1] = base[1] + d; img.data[k + 2] = base[2] + d * 1.12; img.data[k + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+};
+
+PIECES["texture-topo"] = (W, H) => {
+  const c = K.stage(W, H);
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(W, H);
+  const N = K.noise(101);
+  const L = 16;
+  const h = new Float32Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) h[j * W + i] = N.fbm((i / W) * 3, (j / H) * 3, 4, 2, 0.5, 3, 3);
+  const iv = K.hex(P.ivory);
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < W; i++) {
+      const k = j * W + i;
+      const hx = h[j * W + ((i + 1) % W)] - h[j * W + ((i - 1 + W) % W)];
+      const hy = h[((j + 1) % H) * W + i] - h[((j - 1 + H) % H) * W + i];
+      const g = Math.hypot(hx, hy) * 0.5 * L + 1e-6;
+      const f = h[k] * L + 100;
+      const fr = f - Math.floor(f);
+      const dist = Math.min(fr, 1 - fr) / g;
+      const idx = Math.round(f) % 5 === 0;
+      const a = K.clamp(1 - dist / (idx ? 1.1 : 0.75)) * (idx ? 0.26 : 0.13);
+      img.data[4 * k] = iv[0]; img.data[4 * k + 1] = iv[1]; img.data[4 * k + 2] = iv[2]; img.data[4 * k + 3] = a * 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+};
+
+const prm = K.params();
+requestAnimationFrame(() => {
+  const t0 = performance.now();
+  PIECES[prm.piece](prm.w, prm.h, prm.seed);
+  console.log(`${prm.piece} rendered in ${Math.round(performance.now() - t0)}ms`);
+  K.done();
+});
+</script>
+</body>
+</html>

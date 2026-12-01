@@ -13,7 +13,7 @@ export const uberClone: Project = {
     "A full-stack ride-booking prototype with separate rider and driver apps. Riders pick pickup and destination with Google Places, and the server finds available drivers within 5 km using a MongoDB $nearSphere query, then offers the ride to all of them over Socket.IO. The first driver to accept gets it. Payments, surge pricing and driver GPS movement are simulated.",
   categories: ["web", "realtime"],
   featured: false,
-  order: 6,
+  order: 7,
   year: "2026",
   status: { label: "Prototype · not deployed", tone: "prototype" },
   accent: "#e6e1d6",

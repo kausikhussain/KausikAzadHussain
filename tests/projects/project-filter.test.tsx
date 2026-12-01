@@ -53,6 +53,21 @@ describe("ProjectFilter", () => {
     await waitFor(() => expect(cardHrefs()).toHaveLength(projects.length));
   });
 
+  it("switches between the index and grid layouts without losing the filter", async () => {
+    const user = userEvent.setup();
+    render(<ProjectFilter projects={projects} />);
+    const layout = screen.getByRole("group", { name: /^layout$/i });
+    const index = within(layout).getByRole("button", { name: /index/i });
+    const grid = within(layout).getByRole("button", { name: /grid/i });
+    expect(index).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: /^Research/ }));
+    await user.click(grid);
+    expect(grid).toHaveAttribute("aria-pressed", "true");
+    const expected = projects.filter((p) => p.categories.includes("research")).map((p) => `/projects/${p.slug}`);
+    await waitFor(() => expect(cardHrefs().sort()).toEqual([...expected].sort()));
+  });
+
   it("chips sit in a labelled group", () => {
     render(<ProjectFilter projects={projects} />);
     const group = screen.getByRole("group", { name: /filter by category/i });

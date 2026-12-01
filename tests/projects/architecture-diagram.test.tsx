@@ -54,7 +54,40 @@ describe("ArchitectureDiagram", () => {
   });
 });
 
+describe("ArchitectureDiagram presentation and highlighting", () => {
+  it("lights up the nodes passed as activeNodes", () => {
+    const p = projects.find((x) => x.slug === "crowdshield") ?? projects[0];
+    const ids = p.architecture.nodes.slice(0, 2).map((n) => n.id);
+    render(<ArchitectureDiagram architecture={p.architecture} accent={p.accent} activeNodes={ids} />);
+    for (const node of p.architecture.nodes) {
+      const el = document.querySelector(`[data-node="${node.id}"]`);
+      if (ids.includes(node.id)) expect(el).toHaveAttribute("data-active", "true");
+      else expect(el).not.toHaveAttribute("data-active");
+    }
+  });
+
+  it("figure presentation is decorative: no toolbar, no tab stops, hidden from assistive tech", () => {
+    const p = projects[0];
+    const { container } = render(<ArchitectureDiagram architecture={p.architecture} accent={p.accent} presentation="figure" />);
+    expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("button", { name: /view as list/i, hidden: true })).toBeNull();
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(0);
+  });
+});
+
 describe("layoutArchitecture", () => {
+  it("draws group lanes that contain their members and never swallow another group's node", () => {
+    for (const p of projects) {
+      const layout = layoutArchitecture(p.architecture);
+      for (const lane of layout.lanes) {
+        for (const n of layout.nodes) {
+          const inside = n.cx > lane.x && n.cx < lane.x + lane.w && n.cy > lane.y && n.cy < lane.y + lane.h;
+          expect(inside, `${p.slug}: lane ${lane.groupId} vs node ${n.node.id}`).toBe(n.node.group === lane.groupId);
+        }
+      }
+    }
+  });
+
   it("keeps nodes from overlapping and routes bidirectional pairs apart", () => {
     for (const p of projects) {
       const layout = layoutArchitecture(p.architecture);

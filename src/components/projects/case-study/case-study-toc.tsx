@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { ChevronDown } from "lucide-react";
@@ -13,7 +13,7 @@ import type { CaseSectionMeta } from "./case-section";
  * reading line ~30% down the viewport. IntersectionObserver only tells us *when* to recompute,
  * so we never do layout reads on every scroll frame.
  */
-function useActiveSection(ids: string[]): string | null {
+export function useActiveSection(ids: string[]): string | null {
   const [active, setActive] = useState<string | null>(ids[0] ?? null);
 
   useEffect(() => {
@@ -51,7 +51,16 @@ function useActiveSection(ids: string[]): string | null {
  * Mobile: a compact sticky bar with a reading-progress line and a disclosure menu listing
  * every section.
  */
-export function CaseStudyToc({ sections, title }: { sections: CaseSectionMeta[]; title: string }) {
+export function CaseStudyToc({
+  sections,
+  title,
+  variant = "rail",
+}: {
+  sections: CaseSectionMeta[];
+  title: string;
+  /** `rail`: sticky vertical list in a left column (lg+). `bar`: sticky horizontal chapter strip (lg+). */
+  variant?: "rail" | "bar";
+}) {
   const idKey = sections.map((s) => s.id).join("|");
   const ids = useMemo(() => idKey.split("|"), [idKey]);
   const active = useActiveSection(ids);
@@ -60,9 +69,95 @@ export function CaseStudyToc({ sections, title }: { sections: CaseSectionMeta[];
 
   return (
     <>
-      <DesktopToc sections={sections} active={active} activeIndex={activeIndex} />
-      <MobileToc sections={sections} active={active} activeIndex={activeIndex} title={title} reduce={reduce ?? false} />
+      {variant === "rail" ? (
+        <DesktopToc sections={sections} active={active} activeIndex={activeIndex} />
+      ) : (
+        <DesktopBar sections={sections} active={active} activeIndex={activeIndex} reduce={reduce ?? false} />
+      )}
+      <MobileToc
+        sections={sections}
+        active={active}
+        activeIndex={activeIndex}
+        title={title}
+        reduce={reduce ?? false}
+        bleed={variant === "rail"}
+      />
     </>
+  );
+}
+
+/**
+ * Product edition: a horizontal, sticky chapter strip under the site header, with a reading
+ * progress line. The active chapter is kept in view by scrolling the strip itself (never the page).
+ */
+function DesktopBar({
+  sections,
+  active,
+  activeIndex,
+  reduce,
+}: {
+  sections: CaseSectionMeta[];
+  active: string | null;
+  activeIndex: number;
+  reduce: boolean;
+}) {
+  const stripRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    const item = strip?.querySelector<HTMLElement>(`[data-toc="${active}"]`);
+    if (!strip || !item) return;
+    const left = item.offsetLeft - strip.clientWidth / 2 + item.clientWidth / 2;
+    strip.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+  }, [active, reduce]);
+
+  return (
+    <nav aria-label="Case study sections" className="container-wide sticky top-[4.6rem] z-30 hidden lg:block">
+      <div className="overflow-hidden rounded-full border border-hairline bg-background/90 shadow-[0_16px_40px_-24px_rgb(0_0_0/0.7)] backdrop-blur-xl">
+        <div className="flex items-center gap-4 pl-5">
+          <span className="label-mono shrink-0 text-[0.6rem]">
+            <span className="text-[var(--accent-ink)] tabular-nums">{String(activeIndex + 1).padStart(2, "0")}</span>
+            <span aria-hidden> / {String(sections.length).padStart(2, "0")}</span>
+          </span>
+          <ol
+            ref={stripRef}
+            className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-1.5 pr-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {sections.map((s, i) => {
+              const isActive = s.id === active;
+              return (
+                <li key={s.id} data-toc={s.id} className="shrink-0">
+                  <a
+                    href={`#${s.id}`}
+                    aria-current={isActive ? "true" : undefined}
+                    className={cn(
+                      "flex h-9 items-center gap-2 rounded-full px-3.5 text-[0.8rem] whitespace-nowrap transition-colors duration-300",
+                      isActive
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:bg-surface-2/60 hover:text-foreground",
+                    )}
+                  >
+                    <span className={cn("font-mono text-[0.6rem] tabular-nums", isActive ? "text-background/60" : "text-muted-foreground/60")}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    {s.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <div className="relative h-px w-full bg-hairline">
+          <motion.span
+            aria-hidden
+            className="absolute inset-0 origin-left bg-[var(--accent-ink)]"
+            style={{ scaleX: reduce ? scrollYProgress : scaleX }}
+          />
+        </div>
+      </div>
+    </nav>
   );
 }
 
@@ -127,12 +222,15 @@ function MobileToc({
   activeIndex,
   title,
   reduce,
+  bleed,
 }: {
   sections: CaseSectionMeta[];
   active: string | null;
   activeIndex: number;
   title: string;
   reduce: boolean;
+  /** Cancel the parent container's padding (when rendered inside .container-x). */
+  bleed: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -151,7 +249,7 @@ function MobileToc({
   }, [open]);
 
   return (
-    <nav aria-label="Case study sections" className="sticky top-[var(--header-h,4.75rem)] z-30 -mx-4 sm:-mx-6 lg:hidden">
+    <nav aria-label="Case study sections" className={cn("sticky top-[var(--header-h,4.75rem)] z-30 lg:hidden", bleed && "-mx-4 sm:-mx-6")}>
       <div className="glass border-x-0 border-t-0">
         <button
           type="button"

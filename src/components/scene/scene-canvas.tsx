@@ -2,41 +2,39 @@
 
 /**
  * The one WebGL canvas of the site. Loaded lazily (see scene-root.tsx), so
- * three.js, React Three Fiber and drei never sit on the critical path.
+ * three.js, React Three Fiber, drei and postprocessing never sit on the critical path.
  *
- * Render order per frame:
- *   priority 1 — MainPass draws the neural lattice over the whole canvas
- *   priority 2 — drei <View>s (the skill constellation) draw into their own
- *                scissored rectangles, tracked from DOM placeholders
- * Because a positive-priority frame callback exists, R3F's automatic render is
- * off; MainPass replaces it and also resets the viewport the Views leave behind.
+ * Rendering is on demand: a small driver invalidates once per animation frame
+ * while anything moves, and every other frame once the scene has settled behind
+ * content. Nothing renders while the tab is hidden.
+ *
+ * Quality tiers (stepped down by drei's PerformanceMonitor, and back up):
+ *   3 — bloom + vignette + filmic tone mapping, full particles, full DPR
+ *   2 — no post-processing (compact screens start here)
+ *   1 — half the particle field
+ *   0 — DPR 1
  */
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { PerformanceMonitor, View } from "@react-three/drei";
-import { PerspectiveCamera, type WebGLRenderer } from "three";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { PerformanceMonitor } from "@react-three/drei";
+import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode, type BloomEffect } from "postprocessing";
+import { ACESFilmicToneMapping, type WebGLRenderer } from "three";
 import { featuredProjects } from "@/content";
-import { NeuralLattice } from "./neural-lattice";
-import { CLUSTER_COUNT } from "./lattice-geometry";
-import { CAMERA_FOV, CAMERA_Z, MAIN_PASS_PRIORITY } from "./framing";
+import { Monolith, type SceneRuntime } from "./monolith";
+import { CAMERA_FOV, SCENE_STATES } from "./choreography";
 import { setCanvasLive } from "./scene-store";
 import { useScenePalette } from "./use-scene-palette";
 import { useScrollChoreography } from "./use-scroll-choreography";
 
-/** Featured-project accents (from content) tint the four "projects" clusters. */
-const ACCENTS = featuredProjects.slice(0, CLUSTER_COUNT).map((p) => p.accent);
-
-/** Lattice budget per layout. Density is further capped by the performance monitor. */
-const BUDGET = {
-  wide: { nodes: 900, pulses: 160, maxDpr: 1.75 },
-  narrow: { nodes: 350, pulses: 70, maxDpr: 1 },
-} as const;
+/** Featured-project accents (from content) light the projects chamber. */
+const ACCENTS = featuredProjects.map((p) => p.accent);
 
 export interface SceneCanvasProps {
   compact: boolean;
   isHome: boolean;
   routeKey: string;
-  /** WebGL became unusable (context lost, shader failure): switch to the static lattice. */
+  /** WebGL became unusable (context lost, shader failure): switch to the static poster. */
   onFailure: () => void;
 }
 
@@ -56,25 +54,31 @@ function useDocumentHidden() {
   );
 }
 
-/**
- * Draws the main scene full-frame (see file header).
- * It also re-asserts the main camera's aspect: drei's View clears its rectangle on
- * mount using the camera it captured before the constellation's own camera took
- * over, which would otherwise leave the main camera with the panel's aspect and
- * stretch the whole lattice horizontally.
- */
-function MainPass() {
-  useFrame(({ gl, scene, camera, size }) => {
-    const aspect = size.width / Math.max(1, size.height);
-    if (camera instanceof PerspectiveCamera && Math.abs(camera.aspect - aspect) > 1e-4) {
-      camera.aspect = aspect;
-      camera.updateProjectionMatrix();
-    }
-    gl.setScissorTest(false);
-    gl.setViewport(0, 0, size.width, size.height);
-    gl.autoClear = true;
-    gl.render(scene, camera);
-  }, MAIN_PASS_PRIORITY);
+const noopSubscribe = () => () => {};
+/** `?scene=max` pins the top quality tier (visual QA on slow/software GPUs). */
+function usePinnedQuality() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => new URLSearchParams(window.location.search).get("scene") === "max",
+    () => false,
+  );
+}
+
+/** Invalidates the on-demand canvas: every frame while moving, every other frame once settled. */
+function FrameDriver({ runtime }: { runtime: RefObject<SceneRuntime> }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    let raf = 0;
+    let n = 0;
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      n++;
+      if (runtime.current.settled && n % 2 === 1) return;
+      invalidate();
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [invalidate, runtime]);
   return null;
 }
 
@@ -90,20 +94,46 @@ function LiveSignal() {
   return null;
 }
 
+/** Selective bloom (only HDR emissives cross the threshold), vignette and filmic tone mapping, at half-res bloom. */
+function Post({ runtime }: { runtime: RefObject<SceneRuntime> }) {
+  const bloomRef = useRef<BloomEffect | null>(null);
+  useFrame(() => {
+    if (bloomRef.current) bloomRef.current.intensity = 1.25 * runtime.current.state.bloom;
+  });
+  return (
+    <EffectComposer multisampling={4}>
+      <Bloom
+        ref={bloomRef}
+        mipmapBlur
+        luminanceThreshold={0.85}
+        luminanceSmoothing={0.2}
+        intensity={1.2}
+        radius={0.72}
+        resolutionScale={0.5}
+      />
+      <Vignette offset={0.28} darkness={0.6} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+    </EffectComposer>
+  );
+}
+
 /* ------------------------------------------------------------------------ */
 
 export default function SceneCanvas({ compact, isHome, routeKey, onFailure }: SceneCanvasProps) {
   const layout = compact ? "narrow" : "wide";
-  const budget = BUDGET[layout];
   const hidden = useDocumentHidden();
   const palette = useScenePalette();
   const scrollRef = useScrollChoreography(isHome, routeKey);
+  const runtime = useRef<SceneRuntime>({ state: { ...SCENE_STATES.hero }, settled: false });
 
-  // 0..1 quality from drei's PerformanceMonitor: steps DPR and node density down (and back up).
-  const [quality, setQuality] = useState(1);
+  const pinned = usePinnedQuality();
+  const maxTier = compact ? 2 : 3;
+  const [tier, setTier] = useState(3);
+  const level = pinned ? maxTier : Math.min(tier, maxTier);
+  const post = level >= 3 && (palette?.dark ?? true);
+  const particleFraction = level >= 2 ? 1 : 0.5;
   const deviceDpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
-  const dpr = Math.max(1, Math.min(deviceDpr, 1 + (budget.maxDpr - 1) * quality));
-  const densityCap = 0.55 + 0.45 * quality;
+  const dpr = level === 0 ? 1 : Math.min(deviceDpr, compact ? 1.5 : 1.75);
 
   // Keep the latest failure handler without re-creating the renderer hooks.
   const failRef = useRef(onFailure);
@@ -111,10 +141,15 @@ export default function SceneCanvas({ compact, isHome, routeKey, onFailure }: Sc
     failRef.current = onFailure;
   }, [onFailure]);
 
+  const updateRuntime = useCallback((state: (typeof SCENE_STATES)["hero"], settled: boolean) => {
+    runtime.current.state = state;
+    runtime.current.settled = settled;
+  }, []);
+
   const onCreated = ({ gl }: { gl: WebGLRenderer }) => {
-    gl.setClearColor(0x000000, 0);
+    gl.toneMapping = ACESFilmicToneMapping;
     gl.debug.onShaderError = () => {
-      if (process.env.NODE_ENV !== "production") console.warn("[scene] shader failed to compile; using the static lattice.");
+      if (process.env.NODE_ENV !== "production") console.warn("[scene] shader failed to compile; using the static poster.");
       failRef.current();
     };
     gl.domElement.addEventListener(
@@ -129,38 +164,40 @@ export default function SceneCanvas({ compact, isHome, routeKey, onFailure }: Sc
 
   return (
     <Canvas
-      // Events come from the page itself so drei Views receive the pointer while
-      // the canvas stays pointer-events: none and never blocks the content above it.
       eventSource={document.body}
       eventPrefix="client"
-      frameloop={hidden ? "never" : "always"}
+      frameloop={hidden ? "never" : "demand"}
       dpr={dpr}
-      gl={{ antialias: false, powerPreference: "high-performance", alpha: true }}
-      camera={{ fov: CAMERA_FOV, position: [0, 0, CAMERA_Z], near: 0.1, far: 80 }}
+      gl={{ antialias: true, powerPreference: "high-performance", alpha: false, stencil: false }}
+      camera={{ fov: CAMERA_FOV, position: [0, 0, 14], near: 0.1, far: 120 }}
       onCreated={onCreated}
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >
       <PerformanceMonitor
-        factor={1}
-        step={0.25}
-        flipflops={4}
-        onChange={({ factor }) => setQuality(Math.round(factor * 4) / 4)}
-        onFallback={() => setQuality(0)}
+        flipflops={3}
+        onDecline={() => {
+          // Settled frames run at half rate on purpose: that is not a performance problem.
+          if (runtime.current.settled || pinned) return;
+          setTier((t) => Math.max(0, t - 1));
+        }}
+        onIncline={() => setTier((t) => Math.min(3, t + 1))}
+        onFallback={() => {
+          if (!pinned) setTier(0);
+        }}
       >
-        <NeuralLattice
+        <Monolith
           layout={layout}
-          nodeCount={budget.nodes}
-          pulseCount={budget.pulses}
-          accents={ACCENTS}
           palette={palette}
           isHome={isHome}
-          densityCap={densityCap}
+          particleFraction={particleFraction}
+          accents={ACCENTS}
           scrollRef={scrollRef}
+          onRuntime={updateRuntime}
         />
       </PerformanceMonitor>
-      <MainPass />
+      {post ? <Post runtime={runtime} /> : null}
+      <FrameDriver runtime={runtime} />
       <LiveSignal />
-      <View.Port />
     </Canvas>
   );
 }

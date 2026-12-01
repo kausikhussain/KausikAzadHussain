@@ -96,11 +96,17 @@ describe("engine", () => {
     expect(chunkText(text).join("")).toBe(text);
   });
 
-  it("system prompt states the honesty rules", () => {
+  it("system prompt states the honesty, safety and adaptive playbook rules", () => {
     const prompt = buildSystemPrompt([], { projectSlug: "victus" });
     expect(prompt).toMatch(/unpublished/);
     expect(prompt).toMatch(/planned, not built yet/);
     expect(prompt).toMatch(/phone number/);
     expect(prompt).toMatch(/Victus case study/);
+    expect(prompt).toMatch(/JanSehat is an AI-assisted preliminary healthcare prototype/);
+    expect(prompt).toMatch(/CrowdShield is a crowd-safety prototype/);
+    expect(prompt).toMatch(/demonstrated alignment/i);
+    expect(prompt).toMatch(/Never output Markdown tables/);
+    expect(prompt).toContain("/resume");
+    expect(prompt).toContain("/resume/pdf");
   });
 });

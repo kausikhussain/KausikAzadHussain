@@ -77,13 +77,47 @@ export interface EdgeRoute {
   };
 }
 
+/** A tinted region behind the members of one group, with its label in the top padding. */
+export interface Lane extends Rect {
+  groupId: string;
+  groupIndex: number;
+  label: string;
+}
+
 export interface DiagramLayout {
   viewBox: string;
   width: number;
   height: number;
   nodes: NodeBox[];
   edges: EdgeRoute[];
+  /** Group regions. Groups whose region would swallow another group's node are left out. */
+  lanes: Lane[];
   byId: Map<string, NodeBox>;
+}
+
+/** Lane titles: 10px mono, uppercase, tracked (≈ 0.75em advance). */
+export const LANE_FONT = 10;
+export const laneLabelWidth = (label: string) => Math.ceil(label.length * LANE_FONT * 0.75) + 8;
+
+const LANE_PAD_X = 14;
+const LANE_PAD_TOP = 30;
+const LANE_PAD_BOTTOM = 14;
+
+function laneRects(arch: Architecture, nodes: NodeBox[]): Lane[] {
+  const lanes: Lane[] = [];
+  arch.groups.forEach((g, groupIndex) => {
+    const members = nodes.filter((n) => n.node.group === g.id);
+    if (members.length === 0) return;
+    const x = Math.min(...members.map((n) => n.x)) - LANE_PAD_X;
+    const y = Math.min(...members.map((n) => n.y)) - LANE_PAD_TOP;
+    const r = Math.max(...members.map((n) => n.x + n.w)) + LANE_PAD_X;
+    const b = Math.max(...members.map((n) => n.y + n.h)) + LANE_PAD_BOTTOM;
+    const rect = { x, y, w: r - x, h: b - y };
+    // A region that covers a node of another group would mislead; skip it.
+    const swallows = nodes.some((n) => n.node.group !== g.id && inside({ x: n.cx, y: n.cy }, rect, 0));
+    if (!swallows) lanes.push({ ...rect, groupId: g.id, groupIndex, label: g.label });
+  });
+  return lanes;
 }
 
 /** Greedy word wrap by estimated character width, capped at `maxLines` (ellipsis on overflow). */
@@ -252,7 +286,9 @@ export function layoutArchitecture(arch: Architecture): DiagramLayout {
   const nodes = boxNodes(arch);
   const byId = new Map(nodes.map((n) => [n.node.id, n]));
   const pairKeys = new Set(arch.edges.map((e) => `${e.from}->${e.to}`));
-  const placedLabels: Rect[] = [];
+  const lanes = laneRects(arch, nodes);
+  // Lane titles are obstacles for edge labels, so the two never print over each other.
+  const placedLabels: Rect[] = lanes.map((l) => ({ x: l.x + 8, y: l.y + 6, w: laneLabelWidth(l.label), h: 16 }));
   const edges: EdgeRoute[] = [];
 
   arch.edges.forEach((edge, index) => {
@@ -352,6 +388,7 @@ export function layoutArchitecture(arch: Architecture): DiagramLayout {
     maxY = Math.max(maxY, r.y + r.h);
   };
   nodes.forEach(grow);
+  lanes.forEach(grow);
   placedLabels.forEach(grow);
   for (const e of edges) {
     // Sample the curve so strongly bent edges stay inside the frame.
@@ -374,5 +411,5 @@ export function layoutArchitecture(arch: Architecture): DiagramLayout {
   const width = Math.ceil(maxX + (maxX > VIEW_W ? margin : 0)) - vx;
   const height = Math.ceil(maxY + margin) - vy;
 
-  return { viewBox: `${vx} ${vy} ${width} ${height}`, width, height, nodes, edges, byId };
+  return { viewBox: `${vx} ${vy} ${width} ${height}`, width, height, nodes, edges, lanes, byId };
 }

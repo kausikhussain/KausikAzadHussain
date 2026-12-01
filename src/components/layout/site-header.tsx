@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { useReducedMotion } from "@/lib/hooks/use-reduced-motion";
 import { navItems, profile } from "@/content";
 import { useKai } from "@/components/kai/kai-context";
 import { EASE_OUT_EXPO } from "@/components/motion/reveal";
-import { MobileNav, navHref } from "@/components/layout/mobile-nav";
+import { Magnetic } from "@/components/layout/footer-client";
+import { CHAMBER_INDEX, MobileNav, navHref } from "@/components/layout/mobile-nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -89,7 +90,7 @@ export function KaiLaunchButton({ className, children }: { className?: string; c
       type="button"
       onClick={open}
       className={cn(
-        "group inline-flex h-10 shrink-0 items-center gap-2.5 rounded-full border border-signal/30 bg-signal/[0.08] pl-3.5 pr-4 text-[0.8rem] font-medium text-foreground transition-colors hover:border-signal/60 hover:bg-signal/[0.14]",
+        "group relative inline-flex h-10 shrink-0 items-center gap-2.5 overflow-hidden rounded-full border border-signal/30 bg-signal/[0.08] pl-3.5 pr-4 text-[0.8rem] font-medium text-foreground transition-[border-color,background-color,box-shadow] duration-500 ease-out-expo hover:border-signal/60 hover:bg-signal/[0.14] hover:shadow-[0_0_24px_-6px_color-mix(in_oklab,var(--signal)_60%,transparent)]",
         className,
       )}
     >
@@ -106,10 +107,25 @@ export function KaiLaunchButton({ className, children }: { className?: string; c
  * Header
  * -----------------------------------------------------------------------------------------------*/
 
+/** Label that rolls up to a twin on hover (the twin is decorative). */
+function RollLabel({ children }: { children: string }) {
+  return (
+    <span className="relative block overflow-hidden">
+      <span className="block transition-transform duration-500 ease-out-expo group-hover:-translate-y-full">{children}</span>
+      <span
+        aria-hidden
+        className="absolute inset-0 block translate-y-full text-foreground transition-transform duration-500 ease-out-expo group-hover:translate-y-0"
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
+
 /**
- * Fixed site header. Transparent over the hero, condenses into a glass bar after 24px of scroll,
- * hides while scrolling down and returns on the way up (never with reduced motion, never while the
- * mobile menu is open, and always when focus moves into it).
+ * Fixed site header. Wide and transparent over the hero; once scrolled it condenses into a
+ * narrower frosted bar with a scroll-progress seam. Hides while scrolling down and returns on the
+ * way up (never with reduced motion, never while the mobile menu is open, always on focus).
  */
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
@@ -122,7 +138,8 @@ export function SiteHeader() {
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
   useMotionValueEvent(scrollY, "change", (y) => {
     const previous = scrollY.getPrevious() ?? y;
     if (reduce || menuOpen || y < 140) {
@@ -146,26 +163,49 @@ export function SiteHeader() {
     <motion.header
       className="no-print fixed inset-x-0 top-0 z-50"
       initial={false}
-      animate={{ y: isHidden ? "-110%" : "0%" }}
+      animate={{ y: isHidden ? "-120%" : "0%" }}
       transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
       onFocusCapture={() => setHidden(false)}
     >
-      <div className="container-x pt-2.5 sm:pt-3">
+      <div
+        className={cn(
+          "mx-auto w-full px-3 transition-[max-width,padding] duration-700 ease-out-expo sm:px-4",
+          scrolled ? "max-w-[1240px] pt-2.5 sm:pt-3" : "max-w-[1680px] pt-3 sm:px-6 sm:pt-5 lg:px-10",
+        )}
+      >
         <div
           className={cn(
-            "flex items-center justify-between gap-4 rounded-2xl border px-2.5 transition-[height,background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-out-expo sm:px-3",
+            "relative flex items-center justify-between gap-4 rounded-[1.25rem] border px-2.5 transition-[height,background-color,border-color,box-shadow,backdrop-filter] duration-700 ease-out-expo sm:px-3",
             scrolled
-              ? "glass h-14 shadow-[0_12px_40px_-24px_rgb(0_0_0/0.6)]"
+              ? "h-14 border-hairline bg-background/65 shadow-[0_18px_50px_-28px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.05)] backdrop-blur-xl backdrop-saturate-150"
               : "h-16 border-transparent bg-transparent",
           )}
         >
+          {/* Scroll-progress seam along the bottom edge of the condensed bar */}
+          <motion.span
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute inset-x-5 -bottom-px h-px origin-left bg-linear-to-r from-signal/0 via-signal to-signal/40 transition-opacity duration-500",
+              scrolled ? "opacity-100" : "opacity-0",
+            )}
+            style={reduce ? { scaleX: scrollYProgress } : { scaleX: progress }}
+          />
+
           <Link href="/" className="group flex min-h-11 items-center gap-3 rounded-full pr-2" aria-label={`${profile.name}, home`}>
-            <span className="relative grid size-9 place-items-center rounded-full border border-foreground/15 bg-background/40 transition-colors group-hover:border-foreground/35">
-              <span className="display text-[1.02rem] leading-none tracking-[-0.01em] text-foreground">{MONOGRAM}</span>
-              <span aria-hidden className="absolute -right-0.5 top-0.5 size-1.5 rounded-full bg-signal shadow-[0_0_10px_var(--signal)]" />
+            <span className="relative grid size-9 place-items-center rounded-xl border border-foreground/15 bg-background/40 transition-colors group-hover:border-signal/45">
+              <span className="display-grotesk text-[0.8rem] leading-none tracking-[-0.02em] text-foreground">{MONOGRAM}</span>
+              <span aria-hidden className="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-signal shadow-[0_0_10px_var(--signal)]" />
             </span>
-            <span className="hidden text-[0.92rem] font-medium tracking-tight text-foreground sm:block lg:hidden xl:block">
-              {WORDMARK}
+            <span className="hidden flex-col sm:flex lg:hidden xl:flex">
+              <span className="text-[0.9rem] font-medium leading-tight tracking-tight text-foreground">{WORDMARK}</span>
+              <span
+                className={cn(
+                  "font-mono text-[0.55rem] uppercase leading-tight tracking-[0.2em] text-muted-foreground transition-opacity duration-500",
+                  scrolled ? "opacity-0" : "opacity-100",
+                )}
+              >
+                Signal → System
+              </span>
             </span>
           </Link>
 
@@ -174,9 +214,10 @@ export function SiteHeader() {
               {NAV_LINKS.map((item) => {
                 const active = activeId === item.id;
                 const href = navHref(item, isHome);
+                const index = CHAMBER_INDEX[item.id];
                 const className = cn(
-                  "relative flex h-9 items-center rounded-full px-3 text-[0.8rem] transition-colors xl:px-3.5",
-                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  "group relative flex h-10 items-center gap-1.5 rounded-full px-3 text-[0.8rem] transition-colors xl:px-3.5",
+                  active ? "text-foreground" : "text-muted-foreground",
                 );
                 const content = (
                   <>
@@ -189,14 +230,27 @@ export function SiteHeader() {
                           layoutId="site-nav-active"
                           className="absolute inset-0 -z-10 rounded-full bg-foreground/[0.07] ring-1 ring-inset ring-hairline"
                           transition={{ type: "spring", bounce: 0.18, duration: 0.55 }}
-                        />
+                        >
+                          <span className="absolute -bottom-px left-1/2 h-px w-5 -translate-x-1/2 bg-signal shadow-[0_0_8px_var(--signal)]" />
+                        </motion.span>
                       )
                     ) : null}
-                    {item.label}
+                    {index ? (
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "hidden font-mono text-[0.55rem] tracking-[0.1em] 2xl:inline",
+                          active ? "text-signal" : "text-muted-foreground/60",
+                        )}
+                      >
+                        {index}
+                      </span>
+                    ) : null}
+                    <RollLabel>{item.label}</RollLabel>
                   </>
                 );
                 return (
-                  <li key={item.id} className="relative isolate">
+                  <Magnetic as="li" key={item.id} strength={0.22} className="relative isolate">
                     {isHome ? (
                       <a href={href} className={className} aria-current={active ? "location" : undefined}>
                         {content}
@@ -206,14 +260,16 @@ export function SiteHeader() {
                         {content}
                       </Link>
                     )}
-                  </li>
+                  </Magnetic>
                 );
               })}
             </ul>
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <KaiLaunchButton className="hidden sm:inline-flex" />
+            <Magnetic strength={0.18} className="hidden sm:block">
+              <KaiLaunchButton />
+            </Magnetic>
             <ThemeToggle className="hidden lg:inline-flex" />
             <MobileNav links={NAV_LINKS} isHome={isHome} activeId={activeId} onOpenChange={onMenuOpenChange} />
           </div>
